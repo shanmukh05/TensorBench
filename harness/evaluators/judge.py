@@ -156,54 +156,55 @@ async def evaluate_with_llm_judge(
     else:
         user_content = user_text
 
-    resp = await judge_provider.generate(
-        [
-            {"role": "system", "content": JUDGE_SYSTEM_PROMPT},
-            {"role": "user", "content": user_content},
-        ],
-        temperature=0.1,
-        max_tokens=max(8192, judge_provider.config.defaults.max_tokens),
-    )
-
-    if resp.error:
-        return JudgeResult(
-            judge_model=judge_model_name,
-            overall_score=0.0,
-            normalized_score=0.0,
-            visually_judged=bool(attached_images),
-            error=resp.error,
+    extra_params = {"responseMimeType": "application/json"} if judge_provider.config.provider == "gemini" else None
+    last_err = ""
+    for _attempt in range(2):
+        resp = await judge_provider.generate(
+            [
+                {"role": "system", "content": JUDGE_SYSTEM_PROMPT},
+                {"role": "user", "content": user_content},
+            ],
+            temperature=0.1,
+            max_tokens=max(16384, judge_provider.config.defaults.max_tokens),
+            extra_params=extra_params,
         )
 
-    try:
-        parsed = _extract_json_obj(resp.content)
-        overall = _score(parsed["overall_score"])
-        criteria = [
-            JudgeCriterionScore(
-                criterion=str(c.get("criterion", "")),
-                score=_score(c["score"]),
-                comment=str(c.get("comment", "")),
+        if resp.error:
+            last_err = resp.error
+            continue
+
+        try:
+            parsed = _extract_json_obj(resp.content)
+            overall = _score(parsed["overall_score"])
+            criteria = [
+                JudgeCriterionScore(
+                    criterion=str(c.get("criterion", "")),
+                    score=_score(c["score"]),
+                    comment=str(c.get("comment", "")),
+                )
+                for c in parsed.get("criteria", [])
+                if isinstance(c, dict)
+            ]
+            return JudgeResult(
+                judge_model=judge_model_name,
+                overall_score=round(overall, 2),
+                normalized_score=round(overall / 10.0, 3),
+                visually_judged=bool(attached_images),
+                summary=str(parsed.get("summary", "")),
+                strengths=[str(s) for s in parsed.get("strengths", [])],
+                weaknesses=[str(w) for w in parsed.get("weaknesses", [])],
+                criteria=criteria,
             )
-            for c in parsed.get("criteria", [])
-            if isinstance(c, dict)
-        ]
-        return JudgeResult(
-            judge_model=judge_model_name,
-            overall_score=round(overall, 2),
-            normalized_score=round(overall / 10.0, 3),
-            visually_judged=bool(attached_images),
-            summary=str(parsed.get("summary", "")),
-            strengths=[str(s) for s in parsed.get("strengths", [])],
-            weaknesses=[str(w) for w in parsed.get("weaknesses", [])],
-            criteria=criteria,
-        )
-    except Exception as exc:
-        return JudgeResult(
-            judge_model=judge_model_name,
-            overall_score=0.0,
-            normalized_score=0.0,
-            visually_judged=bool(attached_images),
-            error=f"Judge JSON parse error: {exc} | raw={resp.content[:240]}",
-        )
+        except Exception as exc:
+            last_err = f"Judge JSON parse error: {exc} | raw={resp.content[:240]}"
+
+    return JudgeResult(
+        judge_model=judge_model_name,
+        overall_score=0.0,
+        normalized_score=0.0,
+        visually_judged=bool(attached_images),
+        error=last_err or "Judge returned empty response",
+    )
 
 
 async def evaluate_with_judge_panel(

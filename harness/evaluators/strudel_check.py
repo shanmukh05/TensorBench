@@ -5,9 +5,12 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from pathlib import Path
 from typing import Any
 
 from harness.models_schema import VerificationResult
+
+STRUDEL_EVAL_SCRIPT = Path(__file__).resolve().parent / "strudel_runtime" / "eval_strudel.mjs"
 
 STRUDEL_PRIMITIVES = [
     "note(",
@@ -61,6 +64,34 @@ def check_js_syntax_node(code: str) -> tuple[bool, str]:
         return False, "Node.js is required for Strudel syntax verification"
     except Exception as exc:
         return False, str(exc)
+
+
+def check_strudel_runtime(code: str) -> tuple[bool, str, int]:
+    """Transpile and evaluate Strudel code against the real @strudel/core + @strudel/mini runtime."""
+    node_modules = STRUDEL_EVAL_SCRIPT.parent / "node_modules" / "@strudel" / "core"
+    if not STRUDEL_EVAL_SCRIPT.is_file() or not node_modules.exists():
+        return False, "Strudel runtime not installed (run npm install in harness/evaluators/strudel_runtime)", 0
+    try:
+        proc = subprocess.run(
+            ["node", str(STRUDEL_EVAL_SCRIPT)],
+            input=code,
+            text=True,
+            capture_output=True,
+            timeout=20,
+        )
+        lines = [ln.strip() for ln in (proc.stdout or "").splitlines() if ln.strip()]
+        for ln in reversed(lines):
+            if ln.startswith("{") and ln.endswith("}"):
+                data = json.loads(ln)
+                return bool(data.get("ok")), str(data.get("error", "")), int(data.get("event_count", 0))
+        err = (proc.stderr or proc.stdout or "Strudel runtime returned no output").strip()
+        return False, err[:300], 0
+    except FileNotFoundError:
+        return False, "Node.js is required for Strudel runtime verification", 0
+    except subprocess.TimeoutExpired:
+        return False, "Strudel runtime evaluation timed out after 20s", 0
+    except Exception as exc:
+        return False, str(exc), 0
 
 
 def check_mini_notation_balance(code: str) -> tuple[bool, list[str]]:
@@ -124,6 +155,16 @@ def verify_strudel(code: str, contract: dict[str, Any] | None = None) -> Verific
     checks["uses_strudel_primitives"] = has_strudel_api
     score_parts.append(1.0 if has_strudel_api else 0.0)
 
+    if js_ok and has_strudel_api:
+        rt_ok, rt_err, rt_events = check_strudel_runtime(code)
+    else:
+        rt_ok, rt_err, rt_events = False, js_err or "Skipped runtime eval due to JS/API failure", 0
+    checks["strudel_runtime_ok"] = rt_ok
+    checks["strudel_event_count"] = rt_events
+    if rt_err:
+        checks["strudel_runtime_error"] = rt_err
+    score_parts.append(1.0 if rt_ok else 0.0)
+
     # Contract constraints (inspired by TuneLM GRPO reward contracts)
     contract_issues: list[str] = []
 
@@ -162,14 +203,14 @@ def verify_strudel(code: str, contract: dict[str, Any] | None = None) -> Verific
 
     checks["contract_issues"] = contract_issues
     score = round(sum(score_parts) / max(len(score_parts), 1), 3)
-    if not js_ok or not mini_ok or not has_strudel_api or checks.get("no_drums_enforced") is False:
+    if not js_ok or not mini_ok or not has_strudel_api or not rt_ok or checks.get("no_drums_enforced") is False:
         score = 0.0
-    passed = js_ok and mini_ok and has_strudel_api and len(contract_issues) == 0
+    passed = js_ok and mini_ok and has_strudel_api and rt_ok and len(contract_issues) == 0
     summary = (
-        "JS syntax and static pattern checks passed. Playback and musical quality unverified."
+        f"Strudel compiled and evaluated cleanly ({rt_events} events across 16 cycles) with all contract checks passed."
         if passed
         else "; ".join(
-            [x for x in [js_err, *mini_errs, *contract_issues] if x]
+            [x for x in [js_err, rt_err, *mini_errs, *contract_issues] if x]
         )
         or "Strudel check failed"
     )

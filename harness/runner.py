@@ -45,6 +45,20 @@ def _compute_final_score(res: TaskRunResult) -> float | None:
         if render.page_errors or render.console_errors or not all(render.interactions.values()):
             score = min(score, 0.5)
         return score
+    if res.artifact_type == "strudel":
+        if not res.verification or res.verification.score is None:
+            return res.judge.normalized_score if (res.judge and not res.judge.error) else None
+        if res.verification.score == 0.0:
+            return 0.0
+        if res.judge and not res.judge.error:
+            return round(0.5 * res.verification.score + 0.5 * res.judge.normalized_score, 3)
+        return res.verification.score
+    if res.task_id == "wrt_02_speculative_world" and res.verification and res.verification.score is not None:
+        if res.verification.score == 0.0:
+            return 0.0
+        if res.judge and not res.judge.error:
+            return round(res.verification.score * res.judge.normalized_score, 3)
+        return res.verification.score
     if res.verification and res.verification.score is not None:
         return res.verification.score
     if res.judge and not res.judge.error:

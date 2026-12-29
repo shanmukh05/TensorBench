@@ -118,6 +118,9 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
     call_names = set(re.findall(r"\b([a-zA-Z_$][\w$]*)\s*\(", calls_only))
 
     js_ok = bool(base.details.get("js_syntax_ok"))
+    rt_ok = bool(base.details.get("strudel_runtime_ok"))
+    rt_err = str(base.details.get("strudel_runtime_error") or "")
+    rt_events = int(base.details.get("strudel_event_count") or 0)
     mini_ok = bool(base.details.get("mini_notation_balanced"))
     has_api = bool(base.details.get("uses_strudel_primitives"))
 
@@ -156,6 +159,7 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
 
     checks = {
         "js_syntax_ok": js_ok,
+        "strudel_runtime_ok": rt_ok,
         "mini_notation_balanced": mini_ok,
         "uses_strudel_primitives": has_api,
         "zero_drums_enforced": no_drums,
@@ -172,8 +176,8 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
 
     passed_count = sum(1 for v in checks.values() if v)
     total = len(checks)
-    # Zero tolerance on syntax, mini-notation, drums, or harsh timbres
-    if not (js_ok and mini_ok and has_api and no_drums and no_harsh_timbres):
+    # Zero tolerance on syntax, Strudel runtime compilation, mini-notation, drums, or harsh timbres
+    if not (js_ok and rt_ok and mini_ok and has_api and no_drums and no_harsh_timbres):
         score = 0.0
     else:
         score = round(passed_count / total, 3)
@@ -187,9 +191,11 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
         extra_notes.append(f"harsh={timbre_hits}")
     if base.details.get("js_error"):
         extra_notes.append(str(base.details["js_error"]))
+    if rt_err:
+        extra_notes.append(rt_err)
 
     summary = (
-        f"Zero-drum modal polyrhythm passed all {total}/{total} checks (BPM={bpm}, euclid={sorted(euclid_pairs)})."
+        f"Zero-drum modal polyrhythm compiled ({rt_events} events) and passed all {total}/{total} checks (BPM={bpm}, euclid={sorted(euclid_pairs)})."
         if passed
         else f"Failed {len(failed)}/{total}: {', '.join(failed)}" + (f" ({'; '.join(extra_notes)})" if extra_notes else "")
     )
@@ -201,6 +207,8 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
         details={
             "checks": checks,
             "detected_bpm": bpm,
+            "strudel_event_count": rt_events,
+            "strudel_runtime_error": rt_err,
             "drum_hits": drum_hits,
             "harsh_timbre_hits": timbre_hits,
             "euclidean_pairs": sorted(euclid_pairs),

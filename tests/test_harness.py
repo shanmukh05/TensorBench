@@ -93,6 +93,15 @@ def test_strudel_verifier_and_nodrums_contract() -> None:
     bad_drums = 'stack(s("bd sd hh"), note("d3").euclid(3,8).slow(2))'
     assert verify_strudel(bad_drums, contract={"forbid_drums": True}).passed is False
 
+    # Broken Strudel runtime APIs (valid JS syntax, but invalid Strudel runtime) must score 0.0
+    bad_sine_call = 'setcpm(84/4); sine("f1 ~ f2 ~").gain(0.5)'
+    res_bad_rt = verify_strudel(bad_sine_call)
+    assert res_bad_rt.passed is False and res_bad_rt.score == 0.0
+
+    bad_jux_str = 'setcps(124/60/4); note("a4 c5 e5").s("triangle").jux("pan", sine.range(-0.5, 0.5))'
+    res_bad_jux = verify_strudel(bad_jux_str)
+    assert res_bad_jux.passed is False and res_bad_jux.score == 0.0
+
 
 def test_logic_math_and_vision_verifiers() -> None:
     tasks = {t.id: t for t in discover_tasks()}

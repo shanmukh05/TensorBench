@@ -124,6 +124,9 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
     call_names = set(re.findall(r"\b([a-zA-Z_$][\w$]*)\s*\(", calls_only))
 
     js_ok = bool(base.details.get("js_syntax_ok"))
+    rt_ok = bool(base.details.get("strudel_runtime_ok"))
+    rt_err = str(base.details.get("strudel_runtime_error") or "")
+    rt_events = int(base.details.get("strudel_event_count") or 0)
     mini_errs = list(base.details.get("mini_notation_errors", [])) + _check_all_mini_parens(source)
     mini_ok = len(mini_errs) == 0
     has_api = bool(base.details.get("uses_strudel_primitives"))
@@ -196,6 +199,7 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
 
     checks = {
         "js_syntax_ok": js_ok,
+        "strudel_runtime_ok": rt_ok,
         "mini_notation_balanced": mini_ok,
         "uses_strudel_primitives": has_api,
         "exact_tempo_84bpm": bpm_ok,
@@ -213,7 +217,7 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
 
     passed_count = sum(1 for v in checks.values() if v)
     total = len(checks)
-    if not js_ok or not mini_ok or not has_api or not no_external_urls:
+    if not js_ok or not rt_ok or not mini_ok or not has_api or not no_external_urls:
         score = 0.0
     else:
         score = round(passed_count / total, 3)
@@ -221,10 +225,11 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
     failed = [k for k, v in checks.items() if not v]
 
     summary = (
-        f"Strudel jazz-hop suite passed all {total}/{total} contract checks (BPM={bpm}, voices={voice_calls})."
+        f"Strudel jazz-hop suite compiled ({rt_events} events) and passed all {total}/{total} checks (BPM={bpm}, voices={voice_calls})."
         if passed
         else f"Failed {len(failed)}/{total}: {', '.join(failed)}"
         + (f" | {base.details.get('js_error')}" if base.details.get("js_error") else "")
+        + (f" | {rt_err}" if rt_err else "")
         + (f" | {mini_errs[0]}" if mini_errs else "")
     )
     return VerificationResult(
@@ -232,5 +237,5 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
         passed=passed,
         score=score,
         summary=summary,
-        details={"checks": checks, "detected_bpm": bpm, "voice_calls": voice_calls, "mini_errors": mini_errs[:5]},
+        details={"checks": checks, "detected_bpm": bpm, "voice_calls": voice_calls, "strudel_event_count": rt_events, "strudel_runtime_error": rt_err, "mini_errors": mini_errs[:5]},
     )

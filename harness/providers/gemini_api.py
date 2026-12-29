@@ -121,7 +121,13 @@ class GeminiProvider(BaseProvider):
         if self.config.defaults.extra_body:
             payload.update(self.config.defaults.extra_body)
         if extra_params:
-            payload.update(extra_params)
+            for k, v in extra_params.items():
+                if k == "generationConfig" and isinstance(v, dict):
+                    gen_cfg.update(v)
+                elif k in {"responseMimeType", "responseSchema", "thinkingConfig", "topK", "stopSequences"}:
+                    gen_cfg[k] = v
+                else:
+                    payload[k] = v
 
         url = f"{self.base_url}/models/{self.config.model}:generateContent"
         headers = {

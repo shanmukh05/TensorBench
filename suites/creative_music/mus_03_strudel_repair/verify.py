@@ -125,6 +125,9 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
     call_names = set(re.findall(r"\b([a-zA-Z_$][\w$]*)\s*\(", calls_only))
 
     js_ok = bool(base.details.get("js_syntax_ok"))
+    rt_ok = bool(base.details.get("strudel_runtime_ok"))
+    rt_err = str(base.details.get("strudel_runtime_error") or "")
+    rt_events = int(base.details.get("strudel_event_count") or 0)
     mini_errs = list(base.details.get("mini_notation_errors", [])) + _check_all_mini_syntax(source)
     mini_ok = len(mini_errs) == 0
     has_api = bool(base.details.get("uses_strudel_primitives"))
@@ -189,6 +192,7 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
 
     checks = {
         "js_syntax_ok": js_ok,
+        "strudel_runtime_ok": rt_ok,
         "mini_notation_balanced": mini_ok,
         "uses_strudel_primitives": has_api,
         "all_bug_typos_removed": no_typos,
@@ -203,7 +207,7 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
 
     passed_count = sum(1 for v in checks.values() if v)
     total = len(checks)
-    if not js_ok or not mini_ok or not has_api:
+    if not js_ok or not rt_ok or not mini_ok or not has_api:
         score = 0.0
     else:
         score = round(passed_count / total, 3)
@@ -219,11 +223,13 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
         notes.append(f"gains={gain_vals}")
     if base.details.get("js_error"):
         notes.append(str(base.details["js_error"]))
+    if rt_err:
+        notes.append(rt_err)
     if mini_errs:
         notes.append(mini_errs[0])
 
     summary = (
-        f"All 8 Strudel bugs repaired and transformations verified ({total}/{total}, BPM={bpm})."
+        f"All 8 Strudel bugs repaired, compiled ({rt_events} events), and verified ({total}/{total}, BPM={bpm})."
         if passed
         else f"Failed {len(failed)}/{total}: {', '.join(failed)}" + (f" ({'; '.join(notes)})" if notes else "")
     )
@@ -235,6 +241,8 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
         details={
             "checks": checks,
             "detected_bpm": bpm,
+            "strudel_event_count": rt_events,
+            "strudel_runtime_error": rt_err,
             "leftover_flats": leftover_flats,
             "undefined_arrange_refs": undefined_arrange_refs,
             "gain_values": gain_vals,
