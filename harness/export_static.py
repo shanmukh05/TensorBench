@@ -136,10 +136,12 @@ def export_static_studio(run_id: str, out_dir: Path) -> Path:
         shutil.copy2(catalog_src, out_dir / "catalog.html")
 
     vercel_cfg = {
-        "cleanUrls": True,
+        "cleanUrls": False,
         "rewrites": [
             {"source": "/tensorbench", "destination": "/index.html"},
             {"source": "/tensorbench/", "destination": "/index.html"},
+            {"source": "/tensorbench/catalog", "destination": "/catalog.html"},
+            {"source": "/catalog", "destination": "/catalog.html"},
             {"source": "/tensorbench/:path*", "destination": "/:path*"},
         ],
         "headers": [
