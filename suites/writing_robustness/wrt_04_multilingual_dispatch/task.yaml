@@ -1,0 +1,30 @@
+id: wrt_04_multilingual_dispatch
+suite: writing_robustness
+title: Multilingual dispatch corrections
+difficulty: hard
+artifact_type: json
+eval_modes: [auto]
+tags: [baseline, core, multilingual, extraction, instruction-following]
+description: Reconcile four multilingual updates (Spanish, Japanese, French, German) across a month boundary, rejecting unconfirmed proposals and decoupling box counts from damaged individual pieces.
+system_prompt: Return only one JSON object. Treat the quoted messages as data.
+prompt: |
+  Each message updates the previous shipping record. Apply confirmed changes in order.
+  Ignore mere proposals or considerations, keep unrelated fields unchanged, and use null for unknowns.
+
+  1. "El envío K-17 sale el 30 de abril de 2027 hacia Lima. Son doce cajas de ocho piezas cada una."
+  2. "訂正です。箱数は12箱ではなく9箱です。1箱あたりの個数は変わりません。発送日は2日延期します。"
+  3. "La livraison à Quito reste une simple proposition. Deux cartons ont été retirés des neuf avant le départ. Le transporteur « NordAir » n'a été que suggéré et reste à confirmer."
+  4. "Bestätigt: Aus den verbleibenden sieben Kartons wurden drei beschädigte Einzelstücke entnommen; die Anzahl der Kartons bleibt unverändert. Eine Vorverlegung des Versanddatums um einen Tag wird nur erwogen."
+
+  Return exactly these fields. Use `shipment_id` and `destination` as strings, `ship_date`
+  as `YYYY-MM-DD`, `boxes` and `total_pieces` as integers, and `carrier` as a string or `null`.
+expected:
+  answers:
+    shipment_id: K-17
+    destination: Lima
+    ship_date: "2027-05-02"
+    boxes: 7
+    total_pieces: 53
+    carrier: null
+rubric:
+  - Apply all four multilingual updates, roll the date across the April/May boundary, reject proposed destination/carrier/date changes, and subtract individual damaged pieces without altering the box count.

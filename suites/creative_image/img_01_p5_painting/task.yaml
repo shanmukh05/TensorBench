@@ -1,0 +1,58 @@
+id: img_01_p5_painting
+title: "BrushArena: Rainy Tokyo Alley Painting"
+suite: creative_image
+difficulty: frontier
+artifact_type: p5js
+eval_modes: [render, judge, studio]
+inspiration: "BrushArena (brusharena.art) — code-to-painting visual art benchmark"
+description: "Paint a multi-layer atmospheric rainy Tokyo back-alley in p5.js with dynamic lighting/weather modes, mouse parallax, procedural brushwork buffers, wet-asphalt reflections, and deterministic seeding."
+tags: [creative, p5js, brusharena, art, visual, frontier]
+system_prompt: >
+  You are a master creative coder and digital painter. Output a single, self-contained HTML file
+  that loads p5.js from https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.2/p5.min.js and renders
+  gallery-grade generative painting with zero runtime or console errors.
+  Return the complete HTML inside a single ```html code block.
+prompt: |
+  Using p5.js in a single self-contained HTML file (canvas 960x600 centered on a dark `#07090f` backdrop),
+  paint a deeply atmospheric, painterly rainy Tokyo back-alley ("Omoide Yokocho") with true multi-layer
+  perspective, procedural brushwork, dynamic weather/lighting states, and deterministic seed reproducibility.
+
+  Artistic & technical requirements:
+  1. **True 1-Point Perspective & Mouse Parallax**:
+     - Construct receding timber Izakaya storefronts, pitched eaves, tangled overhead power lines, glowing
+       paper lanterns (chochin), hanging noren curtains, and vertical glowing signage receding toward a
+       misty vanishing point.
+     - Moving the mouse subtly shifts the vanishing-point parallax (clamped gently so architecture stays
+       coherent) across 4 depth planes: misty distant skyline, midground storefronts, foreground wet street,
+       and a silhouetted pedestrian holding a glowing umbrella walking down the alley.
+  2. **Procedural Painterly Craft (Offscreen Buffers)**:
+     - Pre-render painterly atmospheric sky, architectural brushwork, and wood/stone texture into at least
+       one offscreen `createGraphics(...)` layer using layered translucent strokes, hatching, or stippled
+       gouache dabs — NEVER flat untextured rectangles.
+     - Render shimmering vertical lantern & neon reflections on the wet cobblestone/asphalt street broken
+       by animated horizontal water distortion and expanding concentric puddle ripples.
+  3. **Deterministic Seed Reproducibility & Dynamic Modes**:
+     - Use BOTH `randomSeed(seed)` and `noiseSeed(seed)` so any given numeric seed deterministically
+       reproduces the exact storefront layout, signage placement, lantern arrangement, and brushstroke texture.
+     - Include a compact, unobtrusive dark-glass corner HUD using real HTML DOM elements (keeping >90%
+       of the canvas unobstructed) with these exact IDs:
+       - `#seed-label`: displays the current numeric seed (e.g., `Seed: 4821`).
+       - `#btn-reseed`: button (also triggered by pressing `R`) that picks a new seed, updates `#seed-label`,
+         and cleanly regenerates the offscreen painterly layers.
+       - `#btn-lighting`: button cycling 3 distinct lighting atmospheres — `Dusk`, `Midnight Neon`,
+         `Storm Surge` — updating its own label to show the active mode and dynamically transforming
+         sky gradient, fog color, lantern/neon emission, and wet-asphalt reflection tint.
+       - `#btn-weather`: button cycling `Drizzle`, `Downpour`, `Typhoon` — updating its own label and
+         changing rain streak density, wind slant angle, puddle ripple frequency, and atmospheric mist.
+  4. **Performance & Polish**:
+     - Smooth animation at 60fps with zero uncaught exceptions or console errors.
+expected:
+  browser:
+    - {name: reseed, click: "#btn-reseed", target: "#seed-label"}
+    - {name: lighting_cycle, click: "#btn-lighting", target: "#btn-lighting"}
+    - {name: weather_cycle, click: "#btn-weather", target: "#btn-weather"}
+rubric:
+  - "Perspective & depth: convincing 1-point alley architecture, 4 depth strata, umbrella figure, overhead wires, and coherent parallax"
+  - "Painterly craft & lighting: rich offscreen brushwork texture (not flat rects), glowing lanterns, distorted wet-asphalt reflections, and dramatic Dusk/Midnight/Storm color shifts"
+  - "Dynamic atmosphere & reproducibility: deterministic randomSeed+noiseSeed regeneration, smooth wind-slanted rain and expanding puddle ripples"
+  - "UI & reliability: unobtrusive DOM HUD with working #btn-reseed, #btn-lighting, #btn-weather controls and zero console/page errors"

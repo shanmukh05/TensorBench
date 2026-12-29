@@ -1,0 +1,18 @@
+id: lc_01_needle_synthesis
+title: "AA-LCR Style Long-Context 4-Hop Root Cause Synthesis"
+suite: long_context_factuality
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+inspiration: "AA-LCR & Sabi-Noema-1.5 256K long-context multi-hop reasoning benchmark"
+description: "Synthesize a 4-hop causal chain across a ~68,000-character multi-document incident packet containing decoy incidents, superseded triage, mixed timezone offsets, reverted commits, and post-incident hotfixes."
+min_context_window: 32768
+tags: [baseline, seeded, long-context, aa-lcr, multi-hop, sabi-noema, time-zones]
+prompt_generator: build_long_context_prompt
+system_prompt: >
+  You are a Site Reliability Engineer performing forensic root-cause analysis across a long
+  multi-document telemetry packet. Normalize all timestamps to UTC, ignore decoy incidents
+  and reverted or post-incident commits, and return ONLY the exact JSON report inside a ```json block.
+prompt: "(Generated dynamically by build_long_context_prompt)"
+rubric:
+  - "Traces the 4-hop chain (ticket -> telemetry shard/profile -> live config stream/baseline -> effective non-reverted pre-incident commit & signed delta) across ~68k characters while rejecting decoys and timezone traps"

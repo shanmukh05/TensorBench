@@ -1,0 +1,17 @@
+id: math_04_flawed_proof
+title: "Frontier Proof Audit: Subtle Analysis & Linear Algebra Fallacies"
+suite: math
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+inspiration: "Graduate analysis & linear algebra proof auditing (non-uniform convergence, Fubini non-L1 failure, defective Jordan blocks, Riemann rearrangement)"
+description: "Audit a seeded multi-step mathematical proof containing a genuinely subtle analytical or algebraic fallacy; identify the exact first invalid step, the exact violated hypothesis, the true mathematical value, and a quantitative diagnostic witness."
+tags: [baseline, math, proof, critique, analysis, linear-algebra, anti-sycophancy, seeded]
+prompt_generator: build_prompt
+system_prompt: >
+  Audit the mathematical proof step by step with complete rigor.
+  Return ONLY one valid JSON object with the exact requested keys, with no surrounding prose.
+prompt: "Seeded subtle analysis or linear algebra flawed-proof audit."
+rubric:
+  - "Identifies the exact first invalid step and the exact violated theorem hypothesis."
+  - "Computes both the true mathematical value and the quantitative witness symbolically."

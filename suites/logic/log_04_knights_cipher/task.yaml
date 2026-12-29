@@ -1,0 +1,17 @@
+id: log_04_knights_cipher
+title: "5-Agent Knight/Knave/Alternator Deduction + Chained Cipher"
+suite: logic
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+inspiration: "Multi-valued truth-table deduction chained into a keyed periodic-table + Caesar cipher"
+description: "Deduce the unique type assignment for five agents (Knight, Knave, or Alternator), derive numeric unmasking and Caesar-shift keys from the assignment, and decode a masked periodic-table + Caesar cipher."
+tags: [baseline, logic, deduction, cipher, seeded]
+prompt_generator: build_prompt
+system_prompt: >
+  Solve Part A with exact logical deduction, then use Part A's solution to unmask and decode Part B.
+  Return ONLY one valid JSON object with the exact requested keys, with no surrounding prose.
+prompt: "Seeded 5-agent Knight/Knave/Alternator deduction chained to a periodic-table + Caesar cipher."
+rubric:
+  - "Finds the unique 5-agent assignment among 3^5 = 243 possibilities."
+  - "Correctly derives the cyclic mask and Caesar shift from Part A and decodes the two-word phrase."

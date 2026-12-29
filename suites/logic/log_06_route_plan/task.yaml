@@ -1,0 +1,13 @@
+id: log_06_route_plan
+suite: logic
+title: Delivery route with time windows and precedence
+difficulty: hard
+artifact_type: json
+eval_modes: [auto]
+tags: [baseline, core, planning, optimization, seeded]
+description: Minimize return time over five stops with a pickup dependency, waiting and service times.
+prompt_generator: build_prompt
+system_prompt: Return only one JSON object. Use integer minutes.
+prompt: A seeded travel matrix and service windows are generated for each run.
+rubric:
+  - Produce the earliest feasible route and correct service start times under the stated tie break.

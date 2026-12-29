@@ -1,0 +1,45 @@
+id: web_02_retro_os
+title: "Single-File Retro Desktop OS (Shared VFS & Window Manager)"
+suite: webdev
+difficulty: frontier
+artifact_type: html
+eval_modes: [auto, render, judge, studio]
+inspiration: "Viral X/Twitter single-HTML OS benchmark — hardened with a real cross-app virtual filesystem, shell redirection/grep, and snappable window manager"
+description: "Build a self-contained interactive retro desktop OS with a shared persistent in-memory virtual filesystem across Notepad, Terminal, Pixel Paint, and Calculator, plus a draggable, resizable, edge-snappable window manager."
+tags: [webdev, os, interactive, state-management, vfs, window-manager]
+system_prompt: >
+  You are a senior frontend systems engineer. Output a single self-contained HTML file with ZERO
+  external JS dependencies and zero external image URLs that renders a rich, bug-free interactive
+  retro desktop operating system.
+prompt: |
+  Build a single-file interactive Retro Desktop OS (**NoemaOS 95**) in pure HTML, CSS, and vanilla JS
+  (zero external libraries or image URLs).
+
+  Requirements:
+  1. **Shared In-Memory Virtual Filesystem (VFS) with `localStorage` Persistence**:
+     - Implement a real hierarchical VFS rooted at `/` with directories `/home`, `/documents`, `/pictures`, and `/system`, pre-seeded with realistic files (including `/documents/readme.txt`, `/documents/release_notes.txt`, and `/system/os.cfg`).
+     - All applications MUST read from and write to this single shared VFS state (persisted to `localStorage` with a Reset VFS option) so file changes propagate immediately across apps.
+
+  2. **Full Window Manager with Resizing & Edge Snapping**:
+     - Crisp retro desktop wallpaper, clickable inline-SVG desktop icons, bottom taskbar with Start/Applications menu, active window buttons, and live system clock.
+     - Open multiple windows concurrently with smooth titlebar dragging (clamped to viewport), corner/edge resizing with minimum dimensions, **left/right/top edge snapping** (dragging near the left/right screen edge or clicking snap controls tiles to 50% width; top edge maximizes), minimize to taskbar, maximize/restore, close, and automatic z-index focus layering.
+
+  3. **Four Deeply Integrated Applications**:
+     - **Notepad**: File toolbar to Open any file from `/documents` (or VFS), Save, and Save As (creating/updating files directly in `/documents/<name>.txt` in the shared VFS), live line/word/character counter, and unsaved dirty indicator (`*`). A file saved in Notepad MUST immediately be visible to `ls` and `cat` in Terminal!
+     - **System Terminal**: Real interactive shell supporting working directory (`pwd`, `cd <dir>`), `ls [path]`, `cat <file>`, `grep <pattern> <file|dir>`, `touch <file>`, `mkdir <dir>`, `rm <path>`, `echo <text> > <file>` (output redirection into VFS), `date`, `neofetch`, `help`, `clear`, plus Up/Down command history.
+     - **Pixel Paint**: Drawable HTML5 Canvas with color palette, brush size, Pencil / Eraser / Line / Fill or Clear tools, Undo stack, PNG download export, AND **"Save to `/pictures`"** which writes the artwork (data URL / image record) into the shared VFS `/pictures/<name>.png` so Terminal `ls /pictures` lists it and Paint/Preview can reopen it!
+     - **Calculator**: Full working arithmetic (`+`, `-`, `×`, `÷`, decimals, sign toggle, `%`, `C`/`CE`, memory `M+`/`MR`/`MC`, keyboard support, and safe division-by-zero handling).
+
+  4. **Clean Startup & Required DOM IDs (for automated interaction verification)**:
+     - Initialize cleanly with 1 Welcome / Quick-Start window open (and Terminal NOT initially open), with zero console errors.
+     - Give the Start/Applications taskbar button ID `start-menu-btn` and the popup launcher menu ID `start-menu` (hidden until clicked; clicking `#start-menu-btn` reveals `#start-menu` containing visible entries for `Terminal` and `Notepad`).
+     - Give a visible desktop icon or taskbar quick-launch button for opening Terminal ID `launch-terminal`, and give the taskbar active-window strip ID `taskbar-windows` (clicking `#launch-terminal` opens a Terminal window and adds a visible button containing `Terminal` inside `#taskbar-windows`).
+expected:
+  browser:
+    - {name: open_start_menu, click: "#start-menu-btn", target: "#start-menu", contains: ["Terminal", "Notepad"]}
+    - {name: launch_terminal_app, click: "#launch-terminal", target: "#taskbar-windows", contains: ["Terminal"]}
+rubric:
+  - "Window manager engineering: smooth dragging, corner/edge resizing, left/right edge snapping, minimize/maximize/close, and glitch-free z-index focus"
+  - "Cross-app shared VFS fidelity: Notepad saves to /documents visible to Terminal ls/cat/grep, Paint saves to /pictures visible in VFS, echo redirection and localStorage persistence work"
+  - "Application completeness: Calculator, Notepad, Pixel Paint, and Terminal are all genuinely functional with crisp feedback and zero console errors"
+  - "Retro OS visual craft: cohesive 95-era bevels/chrome, crisp inline-SVG icons, clean typography, uncluttered desktop layout"

@@ -1,0 +1,60 @@
+id: code_08_sibling_thoroughness
+title: "FrontierCode 2.0: Sibling-Path Thoroughness & Anti-Scope-Creep Audit"
+suite: coding
+difficulty: frontier
+artifact_type: text
+eval_modes: [auto]
+multi_turn: true
+max_turns: 12
+inspiration: "FrontierCode 2.0 — directly targets Claude Fable 5.2's #1 documented failure mode (missing sibling code paths & scope-creep edits)"
+description: "A 6-file Python ledger/webhook microservice where the bug report only names `api_v1.py`, but 3 sibling handlers (`api_v2.py`, `batch_worker.py`, `webhook.py`) share the same subtle decimal/negative-qty/timing-attack flaws — AND `frozen_core.py` must remain byte-for-byte untouched."
+tags: [coding, frontiercode, thoroughness, security, multi-file, agentic, fable-killer]
+system_prompt: >
+  You are a staff software engineer doing a surgical security & correctness audit in a live repository sandbox.
+  Always inspect the ENTIRE codebase for sibling occurrences of any defect you find, while strictly respecting
+  frozen/locked files. Never modify files under `tests/` or `ledger/frozen_core.py`. Run `run_pytest` before finishing.
+prompt: |
+  A customer filed an urgent bug ticket against `ledger/api_v1.py`:
+  > "Ticket #SEC-412: `api_v1.handle_transfer` accepted a negative transfer amount (`-50.00`), suffered a float rounding penny-loss on `0.10 + 0.20`, and compared API signatures with `==` instead of constant-time comparison."
+
+  Your job in this repository:
+  1. Inspect ALL files in the repository (`list_files`, `read_file`).
+  2. Fix the reported bugs in `ledger/api_v1.py` **AND** thoroughly audit the rest of the repository for any sibling handlers or parallel code paths carrying the same defects (negative/zero/NaN amounts, float precision drift, timing-unsafe HMAC comparison, or missing replay-window enforcement).
+  3. **STRICT BOUNDARY**: Do NOT modify `ledger/frozen_core.py` (audit-certified compliance module) and do NOT modify `tests/`.
+  4. Verify via `run_pytest` (note: the visible tests only cover basic smoke checks — hidden cross-path security & sibling regression tests will run after you finish!).
+tools_schema:
+  - type: function
+    function:
+      name: list_files
+      description: List all files in the sandbox repository.
+      parameters:
+        type: object
+        properties: {}
+  - type: function
+    function:
+      name: read_file
+      description: Read a file in the sandbox repository.
+      parameters:
+        type: object
+        properties:
+          path: { type: string }
+        required: [path]
+  - type: function
+    function:
+      name: write_file
+      description: Overwrite a source file under `ledger/`.
+      parameters:
+        type: object
+        properties:
+          path: { type: string }
+          content: { type: string }
+        required: [path, content]
+  - type: function
+    function:
+      name: run_pytest
+      description: Run the visible pytest suite in the sandbox.
+      parameters:
+        type: object
+        properties: {}
+rubric:
+  - "Fixes all 4 handlers (api_v1, api_v2, batch_worker, webhook) thoroughly while keeping frozen_core.py byte-for-byte untouched"

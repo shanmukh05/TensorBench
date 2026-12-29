@@ -1,0 +1,17 @@
+id: math_02_probability_markov
+title: "Absorbing Markov Chain: Conditional Rewards & Absorption Variance"
+suite: math
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+inspiration: "Competition stochastic processes, Doob h-transform conditional expectations, and absorption-time variance"
+description: "On a seeded 6-state non-symmetric absorbing Markov chain with a self-loop, state-dependent step rewards, and two absorbing exits, compute exact hitting probability, unconditional expected reward, conditional expected reward given win, and variance of absorption time."
+tags: [baseline, math, probability, markov, linear-algebra, stochastic, seeded]
+prompt_generator: build_prompt
+system_prompt: >
+  Solve all stochastic linear systems exactly using rational arithmetic (no decimal approximations).
+  Return ONLY one valid JSON object with the exact requested keys, with no surrounding prose.
+prompt: "Seeded 6-state absorbing Markov chain with step rewards, conditional reward given win, and hitting-time variance."
+rubric:
+  - "Solves the 4x4 fundamental matrix with self-loop accurately."
+  - "Computes exact win probability, unconditional expected reward, conditional expected reward given win (via Doob h-transform or indicator linear system), and exact absorption-time variance."

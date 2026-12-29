@@ -1,0 +1,14 @@
+id: log_09_witness_repair
+suite: logic
+title: "Conflicting testimony and minimal repairs"
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+challenge_of: log_04_knights_cipher
+tags: [challenge, seeded, deduction, constraints, counterfactual]
+description: "Infer every minimum-error explanation of a noisy set of overlapping witness reports, then incorporate a trusted observation."
+system_prompt: "Return only one JSON object with exactly the requested keys."
+prompt_generator: build_prompt
+prompt: "Infer every minimum-error explanation of a noisy set of overlapping witness reports, then incorporate a trusted observation."
+rubric:
+  - "Preserve all equally good assignments, distinguish necessary from possible facts, and reoptimize after new evidence."

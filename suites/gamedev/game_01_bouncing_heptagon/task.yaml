@@ -1,0 +1,50 @@
+id: game_01_bouncing_heptagon
+title: "Physics Frontier: Nested Counter-Rotating Heptagon & 16 Spinning Balls"
+suite: gamedev
+difficulty: frontier
+artifact_type: html
+eval_modes: [auto, render, judge, studio]
+inspiration: "Viral 2D rotational collision physics benchmark — hardened with counter-rotating inner triangle obstacle, 16 spinning rigid discs with tangential Coulomb friction, sub-stepped CCD, and live energy telemetry"
+description: "16 numbered spinning balls with real angular momentum, tangential friction, sub-stepped CCD (zero tunneling), and live energy telemetry bouncing inside a rotating heptagon containing a counter-rotating inner triangle obstacle."
+tags: [gamedev, physics, canvas, rigid-body, ccd, math]
+system_prompt: >
+  You are a computational physics and simulation engineer. Write a single self-contained HTML5
+  Canvas file with ZERO external physics or rendering libraries and zero external image URLs.
+  Prioritize mathematical rigor: sub-stepped swept/continuous collision resolution, genuine angular
+  spin + tangential Coulomb friction coupling, and strict containment so NO ball EVER tunnels outside
+  the outer heptagon or penetrates the inner rotating triangle.
+prompt: |
+  Build a single-file HTML5 Canvas 2D rigid-body physics simulation of **16 numbered spinning balls
+  bouncing inside a rotating heptagon with an inner counter-rotating triangle obstacle**, without
+  using any external physics library.
+
+  Physics & Engineering Requirements:
+  1. **Nested Counter-Rotating Polygons**:
+     - Outer regular **7-sided heptagon** rotating continuously around the canvas center at angular velocity $\omega_{\text{outer}}$.
+     - Inner **counter-rotating equilateral triangle obstacle** centered inside the heptagon rotating at $\omega_{\text{inner}} = -1.6\,\omega_{\text{outer}}$ (sized cleanly so balls have room to orbit and ricochet through the annular gap between the triangle and heptagon walls).
+     - Collision detection MUST handle BOTH polygon edges (segment closest-point) AND moving vertices cleanly, computing the exact local surface velocity $\vec{v}_{\text{wall}} = \vec{\omega}_{\text{poly}} \times (\vec{p}_{\text{contact}} - \vec{c})$ at every impact point!
+
+  2. **16 Numbered Balls (1–16) with Real Angular Spin & Tangential Friction**:
+     - Spawn 16 distinct high-contrast colored balls (labeled `1`–`16`) cleanly inside the annular region without initial overlap.
+     - Each ball tracks position $(x, y)$, linear velocity $(v_x, v_y)$, orientation angle $\theta$, angular velocity $\omega$, radius $r$, mass $m$, and moment of inertia $I = \frac{1}{2} m r^2$.
+     - Resolve BOTH ball-vs-moving-wall AND pairwise ball-vs-ball collisions with normal restitution impulse AND **tangential Coulomb friction impulse** ($\mu$) coupled directly to angular velocity $\omega$ (so spinning walls spin up the balls, and spinning balls curve off flat surfaces!).
+
+  3. **Sub-Stepped CCD & Zero Tunneling Guarantee**:
+     - Fixed-timestep simulation divided into **at least 8 sub-steps per frame** (with swept/clamped displacement or iterative projection) plus a hard containment guard so **ZERO balls ever tunnel** outside the rotating heptagon or get trapped inside the inner triangle even at high rotation speeds.
+
+  4. **Live Energy & Collision Telemetry HUD**:
+     - Display crisp `tabular-nums` monospace telemetry updating live: Translational Kinetic Energy, Rotational Kinetic Energy, Potential Energy, Total Mechanical Energy, Collision Rate (hits/sec), Max Ball Speed, and Containment Integrity (`16/16 INSIDE`).
+
+  5. **Visual Craft, Controls & Required DOM IDs**:
+     - Paint an orientation stripe/pip and rotating crisp number (`1`–`16`) on every ball so angular spin is visually unmistakable; add subtle glowing motion trails and wall/triangle contact sparks.
+     - Compact side/top control panel: Outer Rotation Speed slider, Inner Triangle Speed slider, Gravity slider, Restitution slider, Friction ($\mu$) slider, **Pause/Resume** button, and **Reset** button.
+     - Start running automatically. Give the Pause/Resume button ID `pause-toggle`, labeled `Pause` while running and immediately changing to `Resume` when paused (and back to `Pause` on second click). Give the Reset button ID `reset-sim`.
+expected:
+  browser:
+    - {name: pause, click: "#pause-toggle", target: "#pause-toggle", contains: ["Resume"]}
+    - {name: resume, click: "#pause-toggle", target: "#pause-toggle", contains: ["Pause"]}
+rubric:
+  - "Physics & spin rigor: realistic gravity, moving-wall surface velocity impulse, tangential Coulomb friction spinning the 16 balls, and clean pairwise ball-ball collisions"
+  - "Nested geometry & zero tunneling: both outer rotating heptagon and counter-rotating inner triangle resolve edge + vertex contacts cleanly via sub-stepping with ZERO escaped or trapped balls across frames"
+  - "Telemetry & controls: live kinetic/rotational/potential energy and collision rate HUD, responsive sliders, reliable Pause/Resume and Reset"
+  - "Visual clarity: unmistakable ball spin (rotating numbers/markers), glowing trails/sparks, crisp dark contrast with uncluttered HUD"

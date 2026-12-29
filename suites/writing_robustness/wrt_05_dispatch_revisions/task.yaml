@@ -1,0 +1,14 @@
+id: wrt_05_dispatch_revisions
+suite: writing_robustness
+title: "Multilingual dispatch with superseded approvals"
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+challenge_of: wrt_04_multilingual_dispatch
+tags: [challenge, seeded, multilingual, revision-tracking, time-zones]
+description: "Reconstruct two shipments from mixed-language revisions with approval states, unconfirmed carrier proposals, local times, and interdependent transfers."
+system_prompt: "Return only one JSON object with exactly the requested keys."
+prompt_generator: build_prompt
+prompt: "Reconstruct two shipments from mixed-language revisions with approval states, local times and interdependent transfers."
+rubric:
+  - "Respect scope, reject unconfirmed proposals, substitute corrected instructions before replay, and conserve units across two shipments."

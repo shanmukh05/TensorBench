@@ -1,0 +1,14 @@
+id: math_09_graph_orbits
+suite: math
+title: "Colorings under palette and geometric symmetry"
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+challenge_of: math_01_combinatorics
+tags: [challenge, seeded, combinatorics, symmetry, graph-theory]
+description: "Count exact-use colorings of a chorded ring under distinct symmetry groups, including a balanced subset."
+system_prompt: "Return only one JSON object with exactly the requested keys."
+prompt_generator: build_prompt
+prompt: "Count exact-use colorings of a chorded ring under distinct symmetry groups, including a balanced subset."
+rubric:
+  - "Correctly account for fixed partitions under half-turns and simultaneous palette permutations."

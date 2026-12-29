@@ -1,0 +1,41 @@
+id: vis_02_chart_math_ocr
+title: "Vision: Dual-Axis Financial Chart OCR, Footnote Restatement & Weighted Margin"
+suite: vision
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+input_images: [input.png]
+inspiration: "ChartQA-Pro / MMMU-Pro — dense dual-axis chart OCR combined with footnote audit restatement and weighted financial math"
+description: "Read Q1–Q4 revenue bars, operating margin % line values, and the bottom audit restatement footnote from the attached dual-axis chart, then compute 7 exact restated financial metrics."
+tags: [baseline, vision, multimodal, chart, ocr, math, restatement]
+system_prompt: >
+  Inspect every bar label, overlaid line value, axis, and footnote in the attached financial chart
+  image carefully. Apply any audit restatement note before computing derived metrics, and return
+  ONLY a JSON object inside a ```json block.
+prompt: |
+  Carefully inspect the attached dual-axis chart (`FY 2026 Quarterly Segment Revenue ($M) & Blended Operating Margin (%)`),
+  including ALL bar labels, line labels, AND the **Audit Restatement Note** at the bottom of the image.
+
+  Apply the audit restatement footnote first, then compute ALL 7 exact metrics below:
+  1. `cloud_restated_total_m`: Total FY 2026 restated revenue (Q1 + Q2 + Q3 + Q4) for **Cloud API** (in `$M`).
+  2. `edge_total_m`: Total FY 2026 revenue (Q1 + Q2 + Q3 + Q4) for **Edge SDK** (in `$M`).
+  3. `cloud_q1_to_q4_growth_pct`: Percentage growth of **Cloud API** from Q1 to Q4 (`(Q4 - Q1) / Q1 * 100`).
+  4. `cloud_q2_to_q3_qoq_growth_pct`: Quarter-over-quarter percentage growth of **restated Cloud API** from restated Q2 to Q3 (`(Q3 - restated_Q2) / restated_Q2 * 100`).
+  5. `weighted_operating_margin_pct`: Revenue-weighted FY 2026 blended operating margin (%) across all 4 quarters, computed as `sum(restated_quarter_total * quarter_margin_pct) / sum(restated_quarter_total)` where each quarter's total is `restated_Cloud + Edge`.
+  6. `largest_gap_quarter`: Which quarter (`"Q1"`, `"Q2"`, `"Q3"`, or `"Q4"`) has the **largest absolute dollar gap** between restated Cloud API and Edge SDK?
+  7. `largest_gap_m`: The exact dollar gap (`|restated_Cloud - Edge|`, in `$M`) in that quarter.
+
+  Use JSON numbers without units or `%` signs for all numeric quantities. Return ONLY JSON with these exact 7 keys:
+  ```json
+  {
+    "cloud_restated_total_m": 0,
+    "edge_total_m": 0,
+    "cloud_q1_to_q4_growth_pct": 0.0,
+    "cloud_q2_to_q3_qoq_growth_pct": 0.0,
+    "weighted_operating_margin_pct": 0.0,
+    "largest_gap_quarter": "Q?",
+    "largest_gap_m": 0
+  }
+  ```
+rubric:
+  - "Reads all 8 revenue bars, 4 operating margin % points, and the -$3M Q2 Cloud restatement footnote accurately, then computes exact restated totals, Q1->Q4 & QoQ growth %, revenue-weighted margin %, and Q3 max gap"

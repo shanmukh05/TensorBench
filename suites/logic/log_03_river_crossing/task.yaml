@@ -1,0 +1,17 @@
+id: log_03_river_crossing
+title: "Asymmetric Multi-Constraint River Crossing Optimization"
+suite: logic
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+inspiration: "State-space planning with asymmetric directional weight limits, bridge-and-torch crossing costs, pilot rules, and bank/boat incompatibilities"
+description: "Find a valid crossing schedule for six entities under asymmetric directional weight limits, pilot restrictions, and dynamic incompatibilities that achieves the exact global minimum crossing time (proven by Dijkstra/BFS)."
+tags: [baseline, logic, planning, constraint-solving, state-tracking, optimization, seeded]
+prompt_generator: build_prompt
+system_prompt: >
+  Solve this constrained state-space planning puzzle rigorously.
+  Return ONLY one valid JSON object with the exact requested keys, with no surrounding prose.
+prompt: "Seeded six-entity asymmetric river crossing optimization puzzle."
+rubric:
+  - "Every move obeys asymmetric L->R and R->L weight limits, passenger count (1-2), pilot rules, and bank/boat compatibility invariants."
+  - "Transfers all 6 entities to RIGHT achieving the exact globally optimal total crossing time and minimum trips at that time."

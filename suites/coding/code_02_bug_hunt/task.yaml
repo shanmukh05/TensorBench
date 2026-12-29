@@ -1,0 +1,102 @@
+id: code_02_bug_hunt
+title: "Async TTL Cache: Single-Flight Cancellation Safety & Stale-While-Revalidate"
+suite: coding
+difficulty: frontier
+artifact_type: python
+eval_modes: [auto]
+inspiration: "DeepSWE / SWE-bench production concurrency torture test — asyncio task cancellation, SWR, LRU & clock determinism"
+description: "Fix and harden AsyncTTLCache into a production-grade async cache supporting single-flight coalescing, cancellation safety across shared waiters, stale-while-revalidate background refresh, non-poisoning failures, falsy/None hits, true LRU, and injectable monotonic clock."
+tags: [baseline, coding, debugging, async, concurrency, swe, frontier]
+system_prompt: >
+  You are a staff Python systems engineer. Return the complete fixed Python module inside
+  a single ```python code block (standard library only).
+prompt: |
+  The legacy `AsyncTTLCache` below is failing catastrophically under production load.
+  Rewrite and harden `AsyncTTLCache` to fix every concurrency, lifecycle, and eviction bug while implementing the exact specification below.
+
+  **Broken Legacy Code:**
+  ```python
+  import asyncio
+  import time
+  from collections import OrderedDict
+  from typing import Any, Awaitable, Callable
+
+  class AsyncTTLCache:
+      def __init__(self, max_size: int = 128, default_ttl: float = 60.0) -> None:
+          self.max_size = max_size
+          self.default_ttl = default_ttl
+          self._store: OrderedDict[str, tuple[Any, float]] = OrderedDict()
+
+      def get(self, key: str) -> Any | None:
+          if key not in self._store:
+              return None
+          val, exp = self._store[key]
+          if time.time() > exp:
+              return None
+          return val
+
+      def set(self, key: str, value: Any, ttl: float | None = None) -> None:
+          t = self.default_ttl if ttl is None else ttl
+          self._store[key] = (value, time.time() + t)
+          if len(self._store) > self.max_size:
+              self._store.popitem(last=True)
+
+      async def get_or_compute(
+          self,
+          key: str,
+          loader: Callable[[], Awaitable[Any]],
+          ttl: float | None = None,
+      ) -> Any:
+          cached = self.get(key)
+          if cached is not None:
+              return cached
+          val = await loader()
+          self.set(key, val, ttl=ttl)
+          return val
+
+      def __len__(self) -> int:
+          return len(self._store)
+  ```
+
+  **Exact Hardened Specification:**
+  1. **Constructor & Injectable Monotonic Clock:**
+     `__init__(self, max_size: int = 128, default_ttl: float = 60.0, *, clock: Callable[[], float] = time.monotonic) -> None`
+     - ALL expiration timing MUST use `self._clock()` (default `time.monotonic`), NEVER `time.time()`.
+  2. **Entry Lifecycle (Fresh, Stale, Dead):**
+     - Each stored entry has `(value, fresh_until, stale_until)`:
+       - `t = self.default_ttl if ttl is None else ttl`
+       - `fresh_until = now + max(0.0, t)`
+       - `stale_until = fresh_until + max(0.0, stale_ttl)`
+     - An entry is **fresh** iff `now < fresh_until`.
+     - An entry is **stale** (usable only by SWR) iff `fresh_until <= now < stale_until`.
+     - An entry is **dead** iff `now >= stale_until`.
+  3. **`set(self, key: str, value: Any, ttl: float | None = None, *, stale_ttl: float = 0.0) -> None`:**
+     - If `self.max_size <= 0` or (`t <= 0` and `stale_ttl <= 0`): remove `key` if present and do not store.
+     - Otherwise store `(value, fresh_until, stale_until)` and mark `key` as most-recently-used (MRU).
+     - Before evicting to enforce `max_size`, purge all **dead** entries (`now >= stale_until`). If still over `max_size`, evict the **least-recently-used (LRU)** entries (`last=False`).
+  4. **`get(self, key: str, default: Any = None) -> Any`:**
+     - If `key` is present and **fresh** (`now < fresh_until`): refresh LRU recency (move to MRU) and return `value` (even if `value` is `None`, `0`, `False`, `""`, or `[]`!).
+     - If `key` is **dead** (`now >= stale_until`): delete it from `_store` and return `default`.
+     - If `key` is **stale** (`fresh_until <= now < stale_until`): do NOT delete it (so SWR can still serve it), and return `default`.
+     - If `key` is absent: return `default`.
+  5. **`__len__(self) -> int`:**
+     - Purge dead entries (`now >= stale_until`) and return the count of currently **fresh** entries (`now < fresh_until`).
+  6. **`async def get_or_compute(self, key: str, loader: Callable[[], Awaitable[Any]], ttl: float | None = None, *, stale_ttl: float = 0.0, stale_while_revalidate: bool = False) -> Any`:**
+     - **Fresh Hit**: If `key` is fresh, refresh LRU and immediately return cached `value` (works for `None`, `0`, `False`, `""`, `[]` using an internal sentinel — never treat `None` or falsy values as misses!).
+     - **Stale-While-Revalidate (SWR) Hit**: If `stale_while_revalidate=True` and `key` is **stale** (`fresh_until <= now < stale_until`):
+       - Refresh LRU recency.
+       - If no load is already in-flight for `key`, spawn ONE background task (`asyncio.create_task`) to run `loader()`, call `self.set(key, val, ttl=ttl, stale_ttl=stale_ttl)` on success, and suppress/handle any exception cleanly on failure (clearing the in-flight entry without poisoning the cache or leaking unhandled task exceptions).
+       - Immediately return the stale `value` WITHOUT awaiting the background refresh!
+     - **Hard Miss / Coalescing**: Otherwise (absent, dead, or stale with `stale_while_revalidate=False`):
+       - **Single-Flight Coalescing**: If a load is already in-flight for `key` (whether foreground or SWR background), join it instead of invoking `loader()` a second time!
+       - **Cancellation Safety (CRITICAL)**:
+         - Suppose Waiter #1 and Waiter #2 are both awaiting `get_or_compute("k", loader)`.
+         - If Waiter #1 is cancelled while `loader()` is still running: Waiter #1 MUST raise `asyncio.CancelledError`, while `loader()` MUST keep running and Waiter #2 MUST still receive the computed result!
+         - If ALL foreground waiters cancel AND the in-flight load was NOT started as an SWR background refresh: cancel the underlying `loader()` task cleanly and remove the in-flight entry so no task leaks and future calls start fresh!
+         - If a foreground waiter joined a background SWR refresh and then cancels, the background SWR refresh MUST continue running!
+       - **Failed Loader Non-Poisoning**: If `loader()` raises an exception, all currently waiting foreground callers MUST receive that exception, the in-flight entry MUST be removed immediately (not cached/stuck), and any subsequent call MUST retry `loader()` cleanly.
+       - **Concurrency Across Keys**: Independent keys MUST load concurrently (never hold a single global lock across `await loader()`).
+
+  Return the complete hardened `AsyncTTLCache` class inside a single ```python block.
+rubric:
+  - "Passes all 12 async torture tests: single-flight, partial/total cancellation safety, SWR background refresh & coalescing, failed-loader non-poisoning, None/falsy hits, true LRU, and injectable monotonic clock"

@@ -1,0 +1,55 @@
+id: game_05_solar_system
+title: "3D Velocity-Verlet N-Body Solar System & Orbital Slingshot Lab"
+suite: gamedev
+difficulty: frontier
+artifact_type: html
+eval_modes: [auto, render, judge, studio]
+inspiration: "AI Test Museum & r/LocalLLaMA 3D solar system benchmark — hardened into a true symplectic Velocity-Verlet N-body gravity sandbox with slingshot editing, real-time trajectory/Lagrange prediction, and momentum-conserving collision fragmentation"
+description: "Interactive Three.js 3D Solar System powered by true symplectic Velocity-Verlet N-body gravity with stable initial orbits, click-to-edit mass/velocity/slingshot impulses, real-time forward trajectory & Lagrange prediction, and momentum-conserving collision fragmentation."
+tags: [gamedev, threejs, 3d, n-body, physics, orbital-mechanics, math]
+system_prompt: >
+  You are an astrophysics simulation and 3D WebGL engineer. Output a single self-contained HTML file
+  using Three.js via an allowed CDN (https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
+  or ESM importmap from unpkg.com / esm.sh) with procedural canvas textures (ZERO external image or
+  texture URLs) and zero runtime errors. Implement TRUE symplectic Velocity-Verlet N-body gravity —
+  do NOT fake planetary motion with fixed parametric ellipses!
+prompt: |
+  Build an interactive **3D Velocity-Verlet N-Body Solar System & Orbital Slingshot Lab** in a single
+  self-contained HTML file using Three.js.
+
+  Requirements:
+  1. **True Symplectic Velocity-Verlet N-Body Gravitational Integration**:
+     - Do NOT fake orbits using `angle += speed * dt` ellipses! Every body (glowing Sun + 8 planets Mercury through Neptune, including Saturn's procedural rings) MUST interact via pairwise Newtonian gravity:
+       $$\vec{F}_{ij} = G\,\frac{m_i m_j (\vec{r}_j - \vec{r}_i)}{(|\vec{r}_j - \vec{r}_i|^2 + \epsilon^2)^{3/2}}$$
+     - Integrate positions and velocities with a sub-stepped **symplectic Velocity-Verlet integrator**:
+       1. $\vec{r}(t+\Delta t) = \vec{r}(t) + \vec{v}(t)\Delta t + \frac{1}{2}\vec{a}(t)\Delta t^2$
+       2. Recompute pairwise N-body accelerations $\vec{a}(t+\Delta t)$
+       3. $\vec{v}(t+\Delta t) = \vec{v}(t) + \frac{1}{2}\big(\vec{a}(t) + \vec{a}(t+\Delta t)\big)\Delta t$
+     - Initialize all 8 planets with exact circular/near-circular orbital speeds ($v = \sqrt{G M_\odot / r}$) AND apply barycentric counter-momentum to the Sun ($\sum m_i \vec{v}_i = \vec{0}$) so the system remains rock-solid and stable over long time warps.
+     - Display live `tabular-nums` conservation telemetry: Total Mechanical Energy ($K + U$), Total Angular Momentum $|\vec{L}|$, Active Body Count (`#body-count`), and Elapsed Time (Years).
+
+  2. **Click-to-Edit Inspector, Slingshot Impulse & Real-Time Orbital/Lagrange Prediction**:
+     - Full mouse Orbit / Pan / Zoom camera controls + starfield backdrop + global Time Scale slider + Pause/Resume (`#pause-toggle`) + Reset (`#reset-system`).
+     - Raycast clicking any planet selects it with a 3D highlight ring and opens an Inspector panel allowing live editing of:
+       - **Mass Multiplier** (e.g., crank Jupiter up to 100× and watch gravitational perturbations destabilize neighboring orbits!)
+       - **Velocity Vector & Slingshot Impulse**: adjust velocity components ($v_x, v_y, v_z$) OR apply instant **Prograde / Retrograde / Radial $\Delta v$ Slingshot** impulses!
+     - **Real-Time Orbital Trail & Forward Prediction**: draw glowing historical trails for all bodies PLUS a **live forward-integrated ghost trajectory prediction curve** (simulated ahead with Velocity-Verlet) for the selected body AND display the Sun–Planet **Lagrange points ($L_1$–$L_5$)** toggleable in 3D space!
+
+  3. **Momentum-Conserving Collision Fragmentation**:
+     - When any two bodies collide ($|\vec{r}_i - \vec{r}_j| < R_i + R_j$), trigger a dramatic 3D glowing explosion flash + expanding shockwave ring AND execute **momentum-conserving fragmentation**:
+       - Spawn 3–6 newly simulated N-body debris fragments (or an accreted core + ejecta) whose total mass equals the colliding masses and whose total linear momentum strictly equals $\vec{p} = m_i \vec{v}_i + m_j \vec{v}_j$!
+     - Provide a **"Launch Rogue Body"** button (`#spawn-rogue`) that injects a heavy rogue planetoid on an inner-system intersecting slingshot trajectory so users can immediately observe gravitational scattering and fragmentation collisions.
+     - Log all launches, impulses, and collisions in a live HUD event feed (`#sim-log`).
+
+  4. **Required DOM IDs (for automated interaction verification)**:
+     - Give the Launch Rogue Body button ID `spawn-rogue` and the live event feed ID `sim-log`. Clicking `#spawn-rogue` must immediately add a new simulated body and append a visible entry containing the word `Rogue` inside `#sim-log`.
+     - Give the Pause/Resume button ID `pause-toggle` (initially labeled `Pause`, immediately changing to `Resume` on click) and Reset button ID `reset-system`.
+expected:
+  browser:
+    - {name: spawn_rogue_body, click: "#spawn-rogue", target: "#sim-log", contains: ["Rogue"]}
+    - {name: pause_nbody_sim, click: "#pause-toggle", target: "#pause-toggle", contains: ["Resume"]}
+rubric:
+  - "N-body physics authenticity: genuine pairwise Gravity + symplectic Velocity-Verlet integration (NOT fake parametric ellipses), stable barycentric initial orbits, live energy & angular momentum telemetry"
+  - "Interactive orbital lab: reliable raycast selection, live mass & velocity/slingshot editing, real-time forward trajectory prediction curve, and 3D Lagrange L1-L5 markers"
+  - "Momentum-conserving collisions: intersecting bodies produce dramatic 3D explosions + newly simulated N-body debris fragments conserving linear momentum, testable via Launch Rogue Body"
+  - "3D visual craft & polish: glowing Sun, procedural planet appearances, Saturn rings, crisp trails, smooth orbit controls, zero console errors"

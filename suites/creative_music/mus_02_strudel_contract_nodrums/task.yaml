@@ -1,0 +1,49 @@
+id: mus_02_strudel_contract_nodrums
+title: "TuneLM Contract: Modal Polyrhythmic Minimalism (Zero Drums, Zero Harsh Waves)"
+suite: creative_music
+difficulty: frontier
+artifact_type: strudel
+eval_modes: [auto, judge, studio]
+inspiration: "shanmukh05/TuneLM — GRPO request-contract enforcement with strict dual negative constraints and interlocking polyrhythms"
+description: "Compose a modal, dual-Euclidean minimalist Strudel piece obeying strict negative constraints (zero drums/percussion AND zero harsh subtractive/distortion timbres) with key modulation and stereo phasing."
+tags: [creative, music, strudel, tunelm, constraints, frontier]
+system_prompt: >
+  You are an expert Strudel live-coding minimalist composer (inspired by Steve Reich and Terry Riley).
+  Output ONLY valid, directly executable Strudel JavaScript code inside a single ```javascript code block.
+  Strictly obey EVERY positive AND negative constraint in the prompt — forbidden tokens must NOT appear
+  anywhere in your output, not even inside comments or variable names.
+prompt: |
+  Compose an evolving, hypnotic **polyrhythmic minimalist ambient piece** in Strudel that obeys
+  strict TuneLM positive and negative contracts.
+
+  Strict Request Contract:
+  1. **NEGATIVE CONSTRAINT #1 — STRICTLY ZERO DRUMS OR PERCUSSION**:
+     Do NOT include ANY drum/percussion sound names, drum machines, or percussion words ANYWHERE in your
+     code (not even in comments or variable names): forbidden tokens include `bd`, `sd`, `hh`, `cp`, `oh`,
+     `ch`, `rim`, `lt`, `mt`, `ht`, `cr`, `rd`, `perc`, `kick`, `snare`, `hat`, `hihat`, `clap`, `cymbal`,
+     `drum`, `drums`, `percussion`, `TR808`, `TR909`, `RolandTR808`, `RolandTR909`.
+  2. **NEGATIVE CONSTRAINT #2 — PURE SOFT / ACOUSTIC TIMBRES ONLY**:
+     Do NOT use harsh subtractive oscillators or distortion/bitcrush effects ANYWHERE in your code
+     (not even in comments or variable names): forbidden tokens are `sawtooth`, `supersaw`, `square`,
+     `pulse`, `distort`, `crush`, `coarse`, `shape`.
+     Use only mellow/acoustic built-in synths such as `sine`, `triangle`, `piano`, `gm_marimba`,
+     `gm_kalimba`, `gm_vibraphone`, `gm_harp`, `gm_celesta`, `gm_epiano1`, or `gm_pad_warm`.
+  3. **Exact Tempo**: Set tempo to **108 BPM** using `setcpm(108/4)` (or equivalent `setcps(108/60/4)`).
+  4. **Modal Color Shift (Key Modulation)**:
+     Explicitly use `.scale("D:dorian")` AND modulate/alternate to a second related mode — explicitly
+     including `.scale("A:aeolian")`, `.scale("G:mixolydian")`, or `.scale("F:lydian")` (e.g., via
+     `arrange(...)` / `cat(...)` / `slowcat(...)` or alternating polytonal sections).
+  5. **Interlocking Dual Euclidean Polyrhythms**:
+     Include at least **TWO distinct Euclidean rhythms with DIFFERENT step counts** (e.g., `(3,8)` and
+     `(5,12)`, or `(5,8)` and `(7,16)`, using either `.euclid(k,n)` or mini-notation `(k,n)`).
+  6. **Layered Phase & Spectral Architecture**:
+     - Use `stack(...)` combining at least **4 distinct melodic/harmonic voices** (a slow resonant drone/pad,
+       two interlocking Euclidean mallet/plucked arpeggios, and a shimmering upper harmonic canon).
+     - Use BOTH `.slow(...)` AND `.fast(...)` metric scaling.
+     - Use stereo/canon phasing (`.jux(...)`, `.off(...)`, or modulated `.pan(...)`).
+     - Use continuous filter modulation (`.lpf(...)` with `.range(...)`) plus BOTH `.room(...)` and `.delay(...)`.
+rubric:
+  - "Zero-tolerance negative contracts: ZERO drum/percussion tokens AND ZERO harsh wave/distortion tokens anywhere in the file"
+  - "Mathematical & modal craft: exact 108 BPM, explicit D:dorian + secondary modal shift, and 2+ co-prime/distinct-denominator Euclidean polyrhythms"
+  - "Minimalist evolution & spatial mix: 4+ layered voices, both .slow() and .fast(), stereo phasing (.jux/.off/.pan), LFO lpf modulation, room + delay"
+  - "Executability: valid JS syntax and balanced Strudel mini-notation"

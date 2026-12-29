@@ -1,0 +1,52 @@
+id: img_02_p5_generative
+title: "Parametric Bioluminescent Reef & Fluid Ecosystem"
+suite: creative_image
+difficulty: frontier
+artifact_type: p5js
+eval_modes: [render, judge, studio]
+inspiration: "BrushArena & generative coding ecosystems — procedural morphogenesis + vector-field sway"
+description: "Interactive p5.js bioluminescent deep-sea reef combining multi-species procedural growth, Perlin flow-field sway, mouse vortex wake, and deterministic seed controls."
+tags: [creative, p5js, generative, interactive, l-system, frontier]
+system_prompt: >
+  You are an expert generative artist and simulation engineer. Output a single self-contained HTML file
+  using p5.js (https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.2/p5.min.js) with smooth 60fps
+  procedural animation, clean glassmorphic controls, and zero runtime errors.
+  Return the complete HTML inside a single ```html code block.
+prompt: |
+  Create a single self-contained HTML file with p5.js that renders an interactive, organic
+  **bioluminescent deep-sea reef ecosystem** driven by procedural branching, fluid-field kinematics,
+  and deterministic seed reproducibility.
+
+  Requirements:
+  1. **Full-Bleed Abyssal Environment (`windowWidth x windowHeight`, with `windowResized`)**:
+     - Deep ocean depth gradient, subtle drifting volumetric caustic light rays from above, procedural
+       noise-sculpted rocky seabed silhouettes, and drifting bioluminescent plankton particles advected
+       by a shared 2D Perlin noise current field.
+  2. **Three Distinct Procedural Morphologies (Seed-Deterministic)**:
+     - Use BOTH `randomSeed(seed)` and `noiseSeed(seed)` so any seed reproduces identical reef topology:
+       (a) **Branching Staghorn/Fan Coral colonies** grown via recursive branching / L-system or space
+           colonization with natural branch tapering, phototropic upward bias, and glowing polyp tips.
+       (b) **Segmented Kelp / Sea-Whip Ribbons** with phase-lagged Perlin current sway from root to tip.
+       (c) **Pulsing Bioluminescent Anemones or Drifting Medusa Tendrils** reacting softly to the current.
+     - Support animated progressive growth from sprout to full maturity when seeded or regrown.
+  3. **Interactive Hydrodynamic Mouse Wake**:
+     - Moving the cursor across the reef creates a smooth localized current disturbance / repulsion wake
+       that bends nearby kelp/coral tips and scatters plankton, followed by elastic recovery.
+  4. **Compact Floating Glassmorphic Control Bar** (real HTML DOM elements, non-overlapping):
+     Include these exact element IDs:
+     - `#seed-display`: displays the active numeric seed (e.g., `Seed #1042`).
+     - `#btn-reseed`: randomizes the seed, updates `#seed-display`, and grows a brand-new reef.
+     - `#palette-btn`: cycles 3 palettes — `Abyssal Cyan`, `Sunset Reef`, `Neon Biolume` — updating
+       its own text label to the active palette name and live-updating reef & particle colors.
+     - `#btn-regrow`: replays the animated procedural growth from sprout using the current seed.
+     - `#growth-slider`: `<input type="range">` controlling branching complexity / recursion depth.
+     - `#sway-slider`: `<input type="range">` controlling ocean current / sway strength.
+  5. Must run smoothly at 60fps with zero uncaught errors or console errors.
+expected:
+  browser:
+    - {name: reseed, click: "#btn-reseed", target: "#seed-display"}
+    - {name: palette_cycle, click: "#palette-btn", target: "#palette-btn"}
+rubric:
+  - "Multi-species visual richness: distinct branching corals, segmented swaying kelp, glowing anemones/medusae, caustics, and seabed depth"
+  - "Algorithmic & fluid fidelity: genuine seeded procedural growth, Perlin current kinematics, and responsive mouse wake disturbance"
+  - "Interactive controls & polish: working #btn-reseed, #palette-btn (3 palettes), #btn-regrow, #growth-slider, #sway-slider with zero errors"

@@ -1,0 +1,16 @@
+id: log_02_modified_monty
+title: "7-Door Asymmetric Two-Stage Bayesian Monty Hall"
+suite: logic
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+inspiration: "Asymmetric partial-information Bayesian inference with non-uniform priors, wing-biased revelation, and expected payoff optimization"
+description: "Compute exact posterior probabilities and optimal expected payoff in a seeded 7-door two-stage game with non-uniform priors, a wing-biased knowledgeable host, and an ignorant second-stage intern."
+tags: [baseline, logic, probability, bayesian, anti-memorization, seeded]
+prompt_generator: build_prompt
+system_prompt: >
+  Derive every conditional probability exactly using Bayes' theorem and exact rational arithmetic.
+  Return ONLY one valid JSON object with the exact requested keys, with no surrounding prose.
+prompt: "Seeded 7-door two-stage asymmetric Bayesian Monty Hall game."
+rubric:
+  - "Computes exact posteriors under non-uniform priors, wing-balanced Stage 1 reveal, biased knowledgeable Stage 2A reveal, ignorant Stage 2B reveal, and optimal expected payoff."

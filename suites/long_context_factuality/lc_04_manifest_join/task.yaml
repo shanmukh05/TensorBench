@@ -1,0 +1,14 @@
+id: lc_04_manifest_join
+suite: long_context_factuality
+title: Shipment reconciliation across three large tables
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+min_context_window: 131072
+tags: [baseline, stretch, seeded, long-context, evidence, aggregation]
+description: Trace a batch across three shuffled tables, resolve multi-digit numeric revisions, discard voided lots, ignore decoy carrier notes on other batches, and cite the rows used.
+prompt_generator: build_prompt
+system_prompt: Work only from the supplied records. Return only one JSON object with the requested keys.
+prompt: Seeded multi-table archive with 256 batches, 512 containers and roughly 4600 scale records.
+rubric:
+  - Recover the linked lots, select their highest numeric revision including voids, aggregate only active weights and identify missing carrier data.

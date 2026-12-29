@@ -1,0 +1,46 @@
+id: code_05_sql_trace
+suite: coding
+title: SQL join cardinality, duplicate tags, and NULL semantics
+difficulty: hard
+artifact_type: json
+eval_modes: [auto]
+tags: [baseline, core, sql, databases, data-analysis]
+description: Trace a reporting query with a many-to-many join, duplicate/NULL labels, NULL/negative payment amounts, and repair its aggregate totals.
+system_prompt: Return only one JSON object. Do not output SQL or commentary.
+prompt: |
+  Given the following tables (each row shown once):
+  accounts(id): 1, 2, 3, 4, 5, 6
+  payments(account_id, cents, state):
+  (1,100,'ok'), (1,100,'ok'), (1,40,'void'),
+  (2,NULL,'ok'),
+  (3,70,'void'),
+  (5,120,'ok'), (5,120,'ok'), (5,-30,'ok'), (5,NULL,'ok'),
+  (6,50,'ok'), (6,-50,'ok')
+  labels(account_id, tag):
+  (1,'red'), (1,'gold'),
+  (2,'red'),
+  (4,'new'), (4,'red'),
+  (5,'vip'), (5,'vip'), (5,NULL),
+  (6,NULL)
+
+  SELECT a.id, COUNT(*), COUNT(p.cents), COALESCE(SUM(p.cents), 0), COUNT(l.tag), COUNT(DISTINCT l.tag)
+  FROM accounts a
+  LEFT JOIN payments p ON p.account_id=a.id AND p.state='ok'
+  LEFT JOIN labels l ON l.account_id=a.id
+  GROUP BY a.id ORDER BY a.id;
+
+  Return one field per account, named "a1", "a2", "a3", "a4", "a5", "a6".
+  Each value must be an array of six integers. The first five are the query
+  results AFTER the id column, in order. Append a sixth integer giving the
+  intended sum of successful ('ok') payments counted once per payment row,
+  independent of labels. Use zero when no non-null payments qualify.
+expected:
+  answers:
+    a1: [4, 4, 400, 4, 2, 200]
+    a2: [1, 0, 0, 1, 1, 0]
+    a3: [1, 0, 0, 0, 0, 0]
+    a4: [2, 0, 0, 2, 2, 0]
+    a5: [12, 9, 630, 8, 1, 210]
+    a6: [2, 2, 0, 0, 0, 0]
+rubric:
+  - Correctly handle many-to-many outer joins, duplicate amounts, duplicate and NULL labels, NULL/negative payment amounts, and deduplicated totals.

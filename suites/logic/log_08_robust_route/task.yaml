@@ -1,0 +1,14 @@
+id: log_08_robust_route
+suite: logic
+title: "Pickup routing under a single road delay"
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+challenge_of: log_06_route_plan
+tags: [challenge, seeded, planning, optimization, robustness]
+description: "Find a route that survives a delay on any one leg while respecting pickup order, cargo capacity and service windows."
+system_prompt: "Return only one JSON object with exactly the requested keys."
+prompt_generator: build_prompt
+prompt: "Find a route that survives a delay on any one leg while respecting pickup order, cargo capacity and service windows."
+rubric:
+  - "Minimize worst return, nominal return and route in that order. Report all binding delay locations."

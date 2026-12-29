@@ -1,0 +1,56 @@
+id: img_05_glsl_shader
+title: "ShaderBench: Ray-Marched Refracting Crystal Over Stormy Ocean"
+suite: creative_image
+difficulty: frontier
+artifact_type: glsl
+eval_modes: [render, judge, studio]
+inspiration: "ShaderBench (shaderbench.xyz) — GLSL ES 3.00 SDF ray marching, optics, and compile-time rigor"
+description: "Write a real-time WebGL2 GLSL ES 3.00 ray-marched scene of a refracting crystal and orbiting shards above an FBM/Gerstner ocean with soft shadows, reflections, interactive camera, and ACES tonemapping."
+tags: [creative, glsl, shader, math, 3d, shaderbench, frontier]
+system_prompt: >
+  You are a senior graphics programmer specializing in WebGL2 / GLSL ES 3.00 SDF ray marching and
+  real-time optical shading. Output a single self-contained HTML file with a full-viewport WebGL2
+  canvas (zero external libraries) that compiles and renders at 60fps with ZERO WebGL shader
+  compile errors or JS runtime errors. Return the complete HTML inside a single ```html code block.
+prompt: |
+  Create a single self-contained HTML file with a full-viewport **WebGL2 (`#version 300 es`)**
+  fragment shader (zero external libraries) rendering a real-time 3D ray-marched ocean & crystal scene.
+
+  Scene & shader math requirements:
+  1. **Composite 3D SDF Geometry**:
+     - A levitating, slowly rotating **faceted octahedron / bipyramid crystal** with glowing internal
+       energy core hovering above a dark stormy ocean.
+     - **3 smaller orbiting crystal shards** circling the primary crystal with smooth orbital motion.
+     - A distant dark basalt sea-arch or monolith ring rising from the horizon water.
+     - **Multi-octave animated ocean surface** sculpted with at least 4 octaves of layered directional
+       waves or rotated FBM ripples animated smoothly by `u_time`.
+  2. **Physically-Motivated Ray-Marching & Optics (Inside Fragment Shader)**:
+     - Primary ray-march loop (`>= 64` steps) with clean hit epsilon and max-distance termination.
+     - Surface normals via **central or tetrahedral finite differences** (`calcNormal` / `getNormal`).
+     - **Soft penumbra shadows** (`softShadow` marched toward the key light) cast onto the ocean/monolith.
+     - **Refraction & Fresnel optics** on the crystal: use GLSL `refract(...)` (with chromatic dispersion
+       or dual-IOR tint + Beer-Lambert depth absorption) and Schlick Fresnel rim highlights.
+     - **Ocean Reflections**: use `reflect(...)` so the undulating waves reflect BOTH the aurora/sky dome
+       AND the crystal's cyan-violet emissive glow.
+     - Exponential atmospheric fog, **ACES filmic tone mapping**, and **gamma correction** (`pow(..., vec3(1.0/2.2))`).
+  3. **Interactive Camera & Uniforms**:
+     - Declare and actively use `u_resolution`, `u_time`, `u_mouse` (moving or dragging the pointer
+       smoothly orbits camera yaw/pitch around the crystal), and an integer/float `u_mode` uniform.
+     - Provide a sleek, minimal top-left HUD pill (`#status-pill`) showing live FPS/status and an
+       interactive mode button (`#btn-shader-mode`) that cycles 3 visual atmospheres — `Twilight Aurora`,
+       `Solar Eclipse`, `Abyssal Storm` — updating its own text label and passing `u_mode` to the shader.
+  4. **Strict GLSL ES 3.00 Compile Rigor**:
+     - `#version 300 es` MUST be the very first line of both vertex and fragment shader sources
+       (no leading blank line before `#version 300 es`, unless trimmed before `gl.shaderSource`).
+     - Use `precision highp float;`, `out vec4` (NEVER deprecated `gl_FragColor`, `varying`, `attribute`,
+       or `texture2D`), and explicit float literals (`1.0`, not `1` in float arithmetic).
+     - Check `gl.getShaderParameter(s, gl.COMPILE_STATUS)` and `gl.getProgramParameter(p, gl.LINK_STATUS)`;
+       log any error with `console.error(...)` and display it visibly if compilation fails.
+expected:
+  browser:
+    - {name: mode_cycle, click: "#btn-shader-mode", target: "#btn-shader-mode"}
+rubric:
+  - "GLSL ES 3.00 compilation & zero errors: valid WebGL2 pipeline, strict float typing, zero compile/console errors, smooth 60fps resize"
+  - "3D SDF & ray-marching craft: crisp rotating faceted crystal + 3 orbiting shards + basalt arch/ring + multi-octave dynamic ocean waves"
+  - "Optics & lighting: convincing crystal refraction/Fresnel, water reflections of crystal glow & sky, soft shadows, ACES tonemapping, and atmospheric depth"
+  - "Interactivity: responsive u_mouse camera orbit and working #btn-shader-mode lighting switcher + #status-pill"

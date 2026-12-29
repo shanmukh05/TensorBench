@@ -1,0 +1,52 @@
+id: game_03_3d_flight_sim
+title: "3D Aerodynamic Flight Sim: Canyon Run, Lift/Stall & Wind Gusts"
+suite: gamedev
+difficulty: frontier
+artifact_type: html
+eval_modes: [auto, render, judge, studio]
+inspiration: "Viral X/Twitter 3D flight simulator benchmark — hardened with real lift/drag/stall aerodynamics, dynamic wind gusts, procedural canyon & bridges, moving rings, and pitch-ladder cockpit HUD"
+description: "Single-file playable Three.js 3D flight simulator with real angle-of-attack lift/drag/stall aerodynamics, dynamic wind gusts, procedural river canyon with flyable bridges, moving checkpoint rings, and chase/cockpit HUD with pitch ladder."
+tags: [gamedev, threejs, 3d, simulator, aerodynamics, procedural-terrain]
+system_prompt: >
+  You are a 3D flight dynamics and graphics engineer. Output a single self-contained HTML file using
+  Three.js via an allowed CDN (https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
+  or ESM importmap from unpkg.com / esm.sh) with zero external 3D model or texture URLs and zero
+  console errors. Build the aircraft, canyon terrain, bridges, and clouds procedurally.
+prompt: |
+  Build a playable **3D Aerodynamic Flight Simulator** (**CANYON VECTOR**) in a single
+  self-contained HTML file using Three.js.
+
+  Requirements:
+  1. **Genuine Aerodynamic Lift, Drag & Stall Physics**:
+     - Do NOT use fake constant-speed arcade movement! Compute the aircraft's **relative airspeed vector** (velocity minus dynamic 3D wind) in body coordinates to derive **Angle of Attack ($\alpha$)**.
+     - Apply physically grounded forces each frame:
+       - **Lift**: $L = \frac{1}{2}\rho v^2 S\, C_L(\alpha)$ perpendicular to airflow.
+       - **Parasitic + Induced Drag**: $D = \frac{1}{2}\rho v^2 S\,(C_{D0} + k\, C_L^2)$ opposing airflow.
+       - **Gravity** and variable **Engine Thrust** (`Shift`/`Ctrl` throttle + `Space` afterburner boost).
+     - **Stall Behavior**: exceeding critical AoA ($\alpha > \alpha_{\text{crit}} \approx 16^\circ$) or dropping below stall speed causes sharp lift drop-off, aerodynamic buffet/nose-drop pitch torque, and triggers a flashing red HUD **STALL WARNING** until recovered!
+     - **Dynamic Wind Gusts**: simulate a continuously varying 3D crosswind/gust field (displayed as live wind heading & speed in kts on the HUD) that physically perturbs airspeed and bank stability.
+
+  2. **Procedural Canyon Terrain, Flyable Bridges & Moving Checkpoint Rings**:
+     - Generate an expansive procedural heightfield landscape carved by a winding **river canyon** between dramatic layered cliffs/plateaus, sunlit sky/sunset fog, and volumetric-style procedural clouds.
+     - Construct at least **3 procedural canyon bridges** (arch/truss spans with deck and piers) that the aircraft can fly cleanly OVER or UNDERNEATH!
+     - Place **15 glowing checkpoint ring gates** winding through the canyon and bridges, with at least half actively **moving/oscillating** (horizontal weave or vertical bob) and a crisp lead target indicator pointing to the next gate.
+
+  3. **Dual Camera (Chase & Cockpit) + Translucent Avionics HUD**:
+     - Procedural multi-part 3D jet aircraft (fuselage, swept wings, control surfaces, twin vertical stabilizers, glowing afterburner cone) flying forward automatically at safe cruise speed on load.
+     - Toggle smoothly between **Chase** view and **Cockpit** view (with translucent canopy frame struts) via the `C` key AND a HUD button (`#camera-toggle`).
+     - Crisp Canvas/SVG translucent green/amber aviation HUD featuring:
+       - Live rotating **Artificial Horizon & Pitch Ladder** (graduated pitch bars every 5°/10° aligned with roll & pitch).
+       - Airspeed (kts), Altitude (ft), Vertical Speed, Throttle %, Angle of Attack ($\alpha$), G-Force, live Wind Gust vector, **STALL WARNING** annunciator, Ring Score (`0 / 15`), and Next-Gate Bearing Arrow.
+
+  4. **Flight Controls, Collision Detection & Required DOM IDs**:
+     - Intuitive controls: `W/S` or `Up/Down` (pitch), `A/D` or `Left/Right` (roll & coordinated yaw), `Shift`/`Ctrl` (throttle), `Space` (afterburner), `C` (camera toggle), `R` (instant restart).
+     - Accurate collision detection against the procedural canyon heightfield and bridge structures triggering an explosion particle burst and an instant Restart overlay.
+     - Start in `Chase` camera mode. Give the camera toggle button ID `camera-toggle` and the visible camera mode readout ID `camera-mode` (initially showing `Chase`, immediately changing to `Cockpit` on click).
+expected:
+  browser:
+    - {name: toggle_cockpit_camera, click: "#camera-toggle", target: "#camera-mode", contains: ["Cockpit"]}
+rubric:
+  - "Aerodynamic physics rigor: real AoA-driven lift/drag/thrust/gravity integration, genuine stall drop-off + STALL WARNING, and dynamic wind gusts affecting flight"
+  - "Procedural 3D world & geometry: cohesive canyon heightfield, flyable bridges, multi-part aircraft, moving glowing checkpoint rings, clouds, zero z-fighting or flickering"
+  - "Avionics HUD & camera craft: sharp rotating artificial horizon with graduated pitch ladder, airspeed/altitude/AoA/wind readouts, smooth Chase/Cockpit toggle"
+  - "Game loop & reliability: responsive controls, accurate terrain/bridge collision with explosion and clean restart, zero console errors"

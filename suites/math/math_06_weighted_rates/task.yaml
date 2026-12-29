@@ -1,0 +1,16 @@
+id: math_06_weighted_rates
+suite: math
+title: "3-Stratum Simpson's Paradox, Standardization & Mix-Reversal Threshold"
+difficulty: hard
+artifact_type: json
+eval_modes: [auto]
+tags: [baseline, core, statistics, data-analysis, causality, seeded]
+description: "Analyze a seeded 3-stratum observational table exhibiting Simpson's paradox: compute exact pooled rates, target-mix standardized rates, dominance, causal validity, and the exact counterfactual workload threshold to reverse the pooled ranking."
+prompt_generator: build_prompt
+system_prompt: >
+  Compute all rates using exact rational arithmetic (reduced fractions p/q).
+  Return ONLY one valid JSON object with the exact requested keys, with no surrounding prose.
+prompt: "Seeded 3-stratum Simpson's paradox, post-stratification, and counterfactual threshold problem."
+rubric:
+  - "Computes exact pooled rates and standardized rates under a non-uniform 3-tier target mix."
+  - "Identifies within-stratum dominance, non-identifiability of causation from unrandomized data, and exact counterfactual reversal threshold."

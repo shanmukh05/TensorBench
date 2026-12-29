@@ -1,0 +1,45 @@
+id: vis_01_screenshot_to_html
+title: "Vision: Multi-Panel SaaS Analytics & Pricing Dashboard to HTML"
+suite: vision
+difficulty: frontier
+artifact_type: html
+eval_modes: [render, judge, studio]
+input_images: [input.png]
+inspiration: "Multimodal Frontend-Bench / Design2Code — recreating a dense multi-panel SaaS dashboard faithfully in code"
+description: "Inspect the attached multi-panel SaaS Analytics & Pricing Dashboard PNG (sidebar nav, 4 KPI cards with delta pills, 3 pricing tiers, sortable cluster usage table, and dual sparkline + 7-day bar charts) and recreate it faithfully with working interactivity in one self-contained HTML file."
+tags: [vision, multimodal, webdev, ui, screenshot-to-code]
+system_prompt: >
+  You are an expert multimodal UI engineer. Examine the attached reference SaaS dashboard
+  screenshot closely and recreate it as faithfully as possible in a single self-contained HTML
+  file (no external image URLs). Output the complete HTML inside a single ```html code block.
+prompt: |
+  Recreate the attached multi-panel SaaS Analytics & Pricing Dashboard screenshot (`input.png`)
+  as accurately as possible in a single self-contained HTML/CSS/JS file.
+
+  Requirements:
+  1. Match the exact layout structure: left sidebar navigation (`PulseCloud`, `Prod-US` pill, 6 nav items,
+     bottom SLA status card), top header with Monthly/Annual billing toggle, 4 KPI cards with colored
+     delta pills (`18.4M`, `142 ms`, `76.4%`, `$1,284`), 3 pricing tiers (`Starter`, `Scale Pro` with
+     `Most Popular` badge, `Enterprise`), regional cluster usage table (`us-west-2`, `eu-central-1`,
+     `us-east-1`, `ap-northeast-1`), and the dual telemetry panel (token throughput sparkline + 7-day bar chart).
+  2. Make the **Monthly / Annual (-20%)** billing toggle genuinely interactive so switching updates all
+     three tier prices cleanly (annual billing displays the 20%-discounted effective monthly price with
+     two decimals: `$23.20`, `$79.20`, `$319.20`).
+  3. Make the **p95 Latency** column header genuinely interactive so clicking it sorts the regional usage
+     table rows by ascending p95 latency (moving `ap-northeast-1` / `112 ms` to the first row, and toggling
+     ascending/descending on subsequent clicks).
+  4. Zero external assets or console errors.
+  5. Use these exact DOM IDs for automated interaction probes:
+     - Billing toggle buttons: `#annual` and `#monthly`
+     - Starter tier price element: `#starter-price`
+     - p95 Latency sort header/button: `#sort-latency`
+     - Usage table `<tbody>`: `#usage-tbody`
+expected:
+  browser:
+    - {name: annual_discount, click: "#annual", target: "#starter-price", contains: ["23.20"]}
+    - {name: restore_monthly, click: "#monthly", target: "#starter-price", contains: ["29"]}
+    - {name: sort_usage_latency, click: "#sort-latency", target: "#usage-tbody tr:first-child", contains: ["ap-northeast-1", "112"]}
+rubric:
+  - "Visual fidelity: faithfully reproduces sidebar nav, 4 KPI cards with delta pills, 3 pricing cards, usage table, and dual sparkline/bar charts"
+  - "Typography, dark palette & spacing polish: balanced alignment, crisp contrast, clean SVG/CSS charts"
+  - "Working interactivity: billing toggle updates prices to exact discounted values and p95 Latency header sorts table rows cleanly with zero console errors"

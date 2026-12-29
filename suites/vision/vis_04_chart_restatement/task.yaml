@@ -1,0 +1,15 @@
+id: vis_04_chart_restatement
+suite: vision
+title: "Restated revenue and a constrained allocation"
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+challenge_of: vis_02_chart_math_ocr
+tags: [challenge, seeded, vision, data-analysis, optimization]
+description: "Read eight chart labels from a dedicated segment revenue chart, reverse a misclassification and a timing error, then solve a constrained integer quadratic rebate allocation."
+system_prompt: "Return only one JSON object with exactly the requested keys."
+prompt_generator: build_prompt
+prompt: "Read eight chart labels, reverse a misclassification and a timing error, then optimize a capped quarterly rebate."
+rubric:
+  - "Preserve combined revenue and find the exact integer allocation under two simultaneous limits."
+input_images: [input.png]

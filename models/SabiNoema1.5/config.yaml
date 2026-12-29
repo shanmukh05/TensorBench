@@ -1,0 +1,23 @@
+name: SabiNoema1.5
+display_name: "Sabi-Noema-1.5 (27B LoopRes)"
+provider: openai_compat
+base_url: https://noema15.sabi.com/v1
+model: sabi-noema-1.5
+aliases:
+  - noema-1.5
+  - noema15-fg
+  - noema15-bg
+api_key_env: SABI_NOEMA_API_KEY
+defaults:
+  temperature: 1.0
+  top_p: 0.95
+  max_tokens: 32768
+  timeout_seconds: 240
+  extra_body:
+    top_k: 20
+capabilities:
+  tools: true
+  reasoning: true
+  vision: true
+  context_window: 262144
+notes: "Open-weight 27B agentic & coding model (Qwen3.8-27B + LoopRes R=2), optimized for verification, multi-turn tool use, long-context reasoning, and token efficiency."

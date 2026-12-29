@@ -1,0 +1,42 @@
+id: code_01_hard_algo
+title: "Weighted Job Scheduling with Cooldown, Max-K & Lexicographic Tie-Breaking"
+suite: coding
+difficulty: frontier
+artifact_type: python
+eval_modes: [auto]
+inspiration: "LiveCodeBench v6 / ICPC competitive programming — backward DP with exact lexicographic reconstruction"
+description: "Implement an optimal Python solver for weighted interval scheduling with cooldown gaps, an optional max-jobs cardinality cap, and exact lexicographically smallest schedule tie-breaking — verified against a brute-force oracle and 25,000-job performance limits."
+tags: [baseline, coding, algorithms, dp, binary-search, livecodebench, frontier]
+system_prompt: >
+  You are an expert algorithms engineer. Output ONLY clean, self-contained Python 3 code
+  inside a single ```python code block (standard library only).
+prompt: |
+  Implement a Python function:
+  ```python
+  def max_schedule_profit(
+      jobs: list[tuple[int, int, int]],
+      cooldown: int = 0,
+      max_jobs: int | None = None,
+  ) -> tuple[int, list[int]]:
+  ```
+
+  **Specification:**
+  - `jobs` is a list of $N$ jobs ($0 \le N \le 50{,}000$), where `jobs[i] = (start, end, profit)` with `0 <= start < end` and `profit >= 0`.
+  - Raise `ValueError` if `cooldown < 0` or (`max_jobs is not None and max_jobs < 0`).
+  - Two chosen jobs `i` and `j` with `start_i < start_j` are compatible iff `end_i + cooldown <= start_j`. (Because `start < end` and `cooldown >= 0`, any valid schedule has strictly increasing start times.)
+  - If `max_jobs is not None`, you may select **at most `max_jobs`** jobs.
+  - A job with `profit == 0` must **never** be selected.
+  - Return `(max_profit, selected_indices)` where:
+    - `max_profit` is the maximum achievable total profit.
+    - `selected_indices` is the list of **0-based original input indices** of the chosen jobs, ordered in **strictly ascending order of their `start` time**.
+  - **Exact Tie-Breaking Rule (Critical):**
+    - Among ALL valid schedules that achieve `max_profit` (respecting both `cooldown` and `max_jobs`), you MUST return the one whose `selected_indices` list is **lexicographically smallest** under standard Python list comparison (e.g., `[0, 5] < [1, 2]` and `[2, 9] < [3]`).
+    - Note: Because jobs can arrive in arbitrary order and share identical start or end times, forward DP by end time generally fails lexicographic tie-breaking or blows up to $O(N^2)$!
+  - **Performance Requirements:**
+    - When `max_jobs is None` or `max_jobs >= N`: must run in $O(N \log N)$ time ($N = 25{,}000$ must finish in under 2.5 seconds; do NOT allocate an $N \times \text{max\_jobs}$ table when `max_jobs >= N`).
+    - When `max_jobs` is bounded ($K < N$, e.g., $N = 1{,}500, K = 20$): must run in $O(N \log N + N \cdot K)$ time (under 2.5 seconds).
+  - Do not mutate the caller's `jobs` list.
+
+  Output your solution inside a single ```python block defining `max_schedule_profit`.
+rubric:
+  - "Passes all correctness, cooldown, max_jobs, exact lexicographic tie-breaking against brute-force oracle, and 25k-job performance tests"

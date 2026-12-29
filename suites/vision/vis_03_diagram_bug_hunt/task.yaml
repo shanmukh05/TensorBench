@@ -1,0 +1,35 @@
+id: vis_03_diagram_bug_hunt
+title: "Vision: Production Microservice Topology 5-Defect Bug Hunt"
+suite: vision
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+input_images: [input.png]
+inspiration: "Visual systems-engineering & dense architecture diagram topology audit"
+description: "Inspect the attached 11-node production microservice topology diagram PNG (without visual color spoilers) and identify all 5 deliberate architectural/security defects: auth bypass route, synchronous retry cycle, dual-write without outbox, orphaned DLQ worker, and unthrottled public webhook."
+tags: [baseline, vision, multimodal, architecture, debugging, diagram, security]
+system_prompt: >
+  Trace every service box, directed arrow, and edge label in the attached architecture diagram
+  carefully. Return ONLY a valid JSON object inside a ```json block.
+prompt: |
+  Examine the attached 11-node production microservice architecture diagram (`input.png`).
+  There are **5 deliberate architectural and security defects** visible in the nodes and directed edges:
+
+  1. (`unauthenticated_route`): Which HTTP route from `APIGateway` bypasses `AuthMiddleware` and routes directly to a backend service? (Give the exact path string starting with `/`.)
+  2. (`cycle_services`): Which two services form a **synchronous circular dependency / infinite retry loop** (`retry=inf`)? (Return an array of their exact 2 node names.)
+  3. (`dual_write_service`): Which service performs a **non-atomic dual-write** directly to both `PrimaryPostgres` and `EventBusKafka` without a transactional outbox? (Return its exact node name.)
+  4. (`orphaned_node`): Which worker/service node in the diagram is **completely orphaned** (has zero incoming edges)? (Return its exact node name.)
+  5. (`unthrottled_webhook_route`): Which public webhook endpoint from `PublicClient` bypasses `RateLimiter` directly to an internal ingest service? (Give the exact path string starting with `/`, without the HTTP method.)
+
+  Return ONLY JSON with these exact 5 keys:
+  ```json
+  {
+    "unauthenticated_route": "/path/here",
+    "cycle_services": ["ServiceA", "ServiceB"],
+    "dual_write_service": "ServiceName",
+    "orphaned_node": "NodeName",
+    "unthrottled_webhook_route": "/path/here"
+  }
+  ```
+rubric:
+  - "Identifies all 5 defects accurately: /internal/refund-override auth bypass, OrderSvc <-> PaymentSvc sync retry cycle, OrderSvc dual-write without outbox, DeadLetterWorker orphaned node, and /webhooks/partner bypassing RateLimiter"

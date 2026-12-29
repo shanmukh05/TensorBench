@@ -1,0 +1,48 @@
+id: img_03_svg_pelican
+title: "SVG Spatial Benchmark: Pelican Riding a Vintage Bicycle"
+suite: creative_image
+difficulty: hard
+artifact_type: svg
+eval_modes: [render, judge, studio]
+inspiration: "Simon Willison's iconic SVG spatial-reasoning benchmark — hardened for strict anatomical, mechanical, and z-order geometric coherence"
+description: "Generate a strictly layered, mechanically accurate, multi-subject SVG illustration of a pelican riding a vintage bicycle along a coastal boardwalk at golden hour."
+tags: [creative, svg, spatial, vibe-check, classic, geometry]
+system_prompt: >
+  You are a precision technical and editorial vector illustrator. Output ONLY a single clean,
+  self-contained, pure declarative `<svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg">...</svg>`
+  inside a single ```svg code block. Do NOT use `<script>` tags or raster `<image>` embeds.
+prompt: |
+  Generate a richly detailed, spatially and mechanically coherent SVG illustration (`viewBox="0 0 960 600"`)
+  of a **pelican riding a vintage coastal bicycle along a wooden seaside pier at golden hour**, complete
+  with a front wicker basket holding a small red crab and a trailing seagull.
+
+  Strict structural & geometric requirements:
+  1. **Mandatory Back-to-Front Semantic Layering**:
+     Organize the SVG into these exact top-level `<g id="...">` groups in strict painter's z-order:
+     - `layer-sky`: multi-stop golden-hour sky `<linearGradient>`, glowing sun + ocean shimmer reflection,
+       layered clouds, distant ocean horizon, and a tiny coastal lighthouse silhouette.
+     - `layer-boardwalk`: perspective pier planks with wood-grain detail, wooden railing posts, and
+       grounded contact shadows directly beneath both tires.
+     - `layer-bike-back`: rear wheel (tire, rim, hub, at least 12 radial spokes), rear dropout/chainstays,
+       rear fender/rack, and the far-side pedal/crank arm.
+     - `layer-pelican`: anatomically convincing side-profile pelican seated firmly ON the saddle (not floating
+       above it): curved S-neck, long hooked upper mandible with a sagging translucent throat pouch
+       (a silver fish tail peeking out), expressive eye, layered feathered wing reaching forward to grip
+       the handlebar, and two articulated legs whose webbed feet sit directly ON the opposing crank pedals.
+     - `layer-bike-front`: mechanically closed diamond frame (head tube, top tube, down tube, seat tube
+       meeting bottom bracket and rear wheel hub), front fork meeting front hub, toothed/radial chainring
+       with upper & lower chain runs connecting chainring to rear cog, swept-back handlebars with brake
+       levers, woven wicker front basket carrying a startled red crab, and front wheel (at least 12 spokes)
+       resting on the EXACT SAME horizontal ground line (`y`) as the rear wheel.
+     - `layer-foreground`: flying seagull silhouette, subtle drifting wind/feather accents, and warm
+       atmospheric rim-light accents.
+  2. **Vector Craft**:
+     - Include `<defs>` with at least 4 distinct gradients (`linearGradient` / `radialGradient`).
+     - Use clean cubic/quadratic Bezier `<path>` curves (at least 15 curved paths) and rich geometric detail
+       (no crude stick-figure shortcuts).
+     - Return ONLY valid standalone `<svg ...>...</svg>` code inside a ```svg block (no `<script>`, no `<image>`).
+rubric:
+  - "Anatomical & spatial integration: pelican sits firmly on saddle, hooked beak + throat pouch + fish, wing grips handlebar, webbed feet align accurately with opposing pedals"
+  - "Mechanical bicycle accuracy: closed diamond frame, chainring + taut chain to rear hub, front fork, woven basket with crab, and both spoked wheels aligned on the exact same ground baseline"
+  - "Layering & occlusion: correct z-order across all 6 semantic layers (far wheel/pedal behind pelican, frame/near wing/basket coherent)"
+  - "Editorial vector polish: harmonious golden-hour gradients, crisp Bezier linework, coastal boardwalk perspective, and zero malformed geometry"

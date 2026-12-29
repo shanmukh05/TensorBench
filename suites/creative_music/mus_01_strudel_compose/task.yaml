@@ -1,0 +1,45 @@
+id: mus_01_strudel_compose
+title: "TuneLM: Multi-Section Lo-Fi Jazz-Hop Suite (Strudel)"
+suite: creative_music
+difficulty: frontier
+artifact_type: strudel
+eval_modes: [auto, judge, studio]
+inspiration: "shanmukh05/TuneLM — multi-section executable code-to-music composition in Strudel"
+description: "Compose an evolving 16-bar multi-section lo-fi jazz-hop suite in Strudel with extended jazz harmony, swung dynamics, Euclidean ghost percussion, LFO filter sweeps, and macro arrangement."
+tags: [creative, music, strudel, tunelm, frontier]
+system_prompt: >
+  You are an expert Strudel (strudel.cc / TidalCycles JS) live-coding composer and arranger.
+  Output ONLY valid, directly executable Strudel JavaScript code inside a single ```javascript code block.
+  Use ONLY standard built-in Strudel functions, WebAudio synths, and default built-in drum banks
+  (e.g., arrange, stack, cat, slowcat, note, n, chord, s, sound, setcpm, setcps, lpf, room, delay,
+  gain, velocity, swing, swingBy, euclid, every, sometimes, rarely, jux, off, sine, perlin,
+  piano, gm_epiano1, triangle, sine, sawtooth, bd, sd, hh, rim, cp, RolandTR808) — NEVER load external
+  sample URLs (`http://` or `https://`).
+prompt: |
+  Compose an executable, evolving **multi-section late-night lo-fi jazz-hop suite** in Strudel
+  that builds, breathes, and resolves across distinct musical sections rather than looping a single static bar.
+
+  Strict musical & technical contract:
+  1. **Exact Tempo**: Set tempo to **84 BPM** using `setcpm(84/4)` (or mathematically equivalent `setcps(84/60/4)`).
+  2. **Macro Multi-Section Arrangement**:
+     - Structure the track into at least **3 distinct musical sections** (e.g., sparse intro, full grooved
+       verse/A-section, lush bridge or stripped outro) sequenced with `arrange(...)`, `cat(...)`, or `slowcat(...)`.
+  3. **Layered Arrangement (`stack(...)`) with >= 5 Distinct Voices**:
+     - **Dusty Swung Drum Kit** (`bd`, `sd`, `hh`) using explicit `.swing(...)` or `.swingBy(...)` AND
+       patterned dynamics (e.g., `.gain("...")` or `.velocity("...")`).
+     - **Euclidean Ghost Percussion**: A subtle syncopated rimshot/hat/shaker voice using `.euclid(...)`
+       or mini-notation `(k,n)` (e.g., `(5,16)` or `(3,8)`).
+     - **Extended Jazz Harmony (F major / D minor)**: Genuine 7th/9th/13th chord voicings (via `chord(...)`
+       with 7th/9th extensions or stacked polyphonic bracket voicings like `[d3,f3,a3,c4,e4]`) filtered
+       with `.lpf(...)` modulated continuously by a signal (e.g., `sine.range(...)` or `perlin.range(...)`).
+     - **Syncopated Walking Bass**: Deep warm bass line in octave 1–2 (`[a-g][#b]?[12]`) anchored to chord roots.
+     - **Expressive Melodic Top Line**: Sparse Rhodes/bell/triangle motif using BOTH `.delay(...)` and
+       `.room(...)`, plus at least one generative or stereo variation (`.sometimes(...)`, `.rarely(...)`,
+       `.every(...)`, `.jux(...)`, or `.off(...)`).
+  4. **Executability & Safety**:
+     - Valid JavaScript syntax, balanced Strudel mini-notation, zero external `http(s)://` sample URLs,
+       and clean gain staging (no clipping numeric `.gain(...)` > 1.0).
+rubric:
+  - "Contract & executability: valid JS, balanced mini-notation, exact 84 BPM, 3+ section macro arrange/cat, 5+ voices, zero external URLs"
+  - "Harmonic & rhythmic sophistication: genuine 7th/9th jazz voicings, walking bass, swung dynamics, Euclidean ghost groove, and melodic phrasing"
+  - "Sound design & evolution: smooth modulated lpf warmth, tasteful delay/room depth, and clear section contrast"

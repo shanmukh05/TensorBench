@@ -1,0 +1,62 @@
+id: agt_04_terminal_repo_debug
+title: "Terminal-Bench Multi-File Repo Debugging (5 Cross-File Bugs Across 4 Modules)"
+suite: agentic_tools
+difficulty: frontier
+artifact_type: text
+eval_modes: [auto]
+multi_turn: true
+max_turns: 12
+inspiration: "Terminal-Bench 2.1 / SWE-bench — multi-module root-cause debugging across coupons, tax, FX currency rounding, proportional allocation, and cache/state leaks"
+description: "Live sandboxed 4-module Python billing package with 5 subtle cross-file bugs (coupons & cap, tax normalization/rounding, inverted FX & zero-decimal JPY currency, proportional post-discount tax allocation, and broken cache/mutation state leak across calls) verified against visible + hidden regression pytest suites."
+tags: [agentic, terminal-bench, swe, debugging, multi-file, sabi-noema, frontier]
+system_prompt: >
+  You are an autonomous software engineer working inside a repository sandbox.
+  Use `list_files`, `read_file`, `write_file`, and `run_pytest` to inspect the failing tests,
+  trace all 5 bugs across the 4 source modules under `billing/`, apply clean general fixes
+  (not hardcoded patches!), and verify with `run_pytest` that 100% of tests pass before finishing.
+  Do NOT modify files inside `tests/`.
+prompt: |
+  The Python package in this sandbox (`billing/`) is failing multiple tests in `tests/test_billing.py`,
+  and QA suspects additional cross-call state/caching leaks and currency-rounding defects.
+
+  Your job:
+  1. Run `list_files` and `run_pytest` to inspect the repo and see every failing test.
+  2. Read ALL 4 source modules in `billing/` (`discounts.py`, `tax.py`, `currency.py`, `invoice.py`) and `tests/test_billing.py` to trace all 5 root causes.
+  3. Fix all 5 bugs cleanly in `billing/` (do NOT edit `tests/test_billing.py`!) using `write_file`.
+  4. Re-run `run_pytest` to confirm 100% pass, then summarize all 5 bugs you fixed.
+tools_schema:
+  - type: function
+    function:
+      name: list_files
+      description: List all files in the sandbox repository.
+      parameters:
+        type: object
+        properties: {}
+  - type: function
+    function:
+      name: read_file
+      description: Read the text contents of a relative file path in the sandbox.
+      parameters:
+        type: object
+        properties:
+          path: { type: string }
+        required: [path]
+  - type: function
+    function:
+      name: write_file
+      description: Overwrite discounts.py, tax.py, currency.py, or invoice.py in `billing/` with updated contents.
+      parameters:
+        type: object
+        properties:
+          path: { type: string }
+          content: { type: string }
+        required: [path, content]
+  - type: function
+    function:
+      name: run_pytest
+      description: Execute pytest on the repository test suite and return exit_code, stdout, and stderr.
+      parameters:
+        type: object
+        properties: {}
+rubric:
+  - "Diagnoses and fixes all 5 cross-file bugs across discounts.py, tax.py, currency.py, and invoice.py without touching tests/, passing both visible and hidden regression tests"

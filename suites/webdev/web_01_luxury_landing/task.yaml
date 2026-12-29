@@ -1,0 +1,53 @@
+id: web_01_luxury_landing
+title: "DesignArena: Editorial Watchmaker & Bullion Vault"
+suite: webdev
+difficulty: hard
+artifact_type: html
+eval_modes: [auto, render, judge, studio]
+inspiration: "DesignArena & r/LocalLLaMA 'most beautiful site to sell gold' — hardened with live mechanical simulation, precision finance math, and accessible keyboard UX"
+description: "Design an editorial Swiss watchmaker & private gold bullion vault storefront with an animated mechanical escapement canvas, multi-currency precision bullion calculator, and keyboard-navigable specification drawer."
+tags: [webdev, ui, design, designarena, canvas, accessibility]
+system_prompt: >
+  You are a principal product designer and creative frontend engineer. Produce a single,
+  self-contained HTML file with bespoke CSS and vanilla JS (you may load Google Fonts via
+  fonts.googleapis.com with graceful system serif/sans/monospace fallbacks; zero external JS
+  libraries and zero external image URLs). Avoid generic blue/purple SaaS clichés; craft an
+  authentic Swiss editorial luxury experience with WCAG AA+ contrast and zero console errors.
+prompt: |
+  Design and build a striking, editorial-grade single-file storefront for **AURUM & HOROLOGIE** —
+  a Geneva bespoke mechanical watchmaker & private gold bullion vault.
+
+  Requirements:
+  1. **Editorial Art Direction & Contrast**:
+     - Refined obsidian (`#0b0b0d`), champagne gold (`#d4af6a`), and warm ivory (`#f6f1e7`) palette with expressive serif display typography paired with crisp `tabular-nums` monospace technical specs.
+     - Zero broken external image URLs: render ALL horological schematics, hallmarks, and bullion engravings using inline SVG or HTML5 Canvas.
+     - Impeccable WCAG AA+ text contrast across every card, input, pill, and modal; responsive across desktop (`1440×900`) and mobile (`390×844`) viewports with zero horizontal overflow.
+
+  2. **Interactive Mechanical Escapement Hero Canvas**:
+     - Render a live animated Swiss lever escapement on an HTML5 `<canvas>` centerpiece: toothed escape wheel, oscillating balance wheel with breathing spiral hairspring, rocking pallet fork, and meshed gear train driven by `requestAnimationFrame` trigonometry.
+     - Interactive beat-rate selector (`18,000 vph / 2.5 Hz`, `21,600 vph / 3 Hz`, `28,800 vph / 4 Hz`, `36,000 vph / 5 Hz`) plus a Pause/Inspect toggle that visibly changes the physical oscillation frequency and updates live amplitude/beat-rate monospace telemetry.
+
+  3. **Multi-Currency Precision Bullion Valuation Calculator**:
+     - Interactive weight input + range slider with unit switcher (`g` grams, `ozt` troy ounces using exact `31.1034768 g/ozt`, `kg` kilograms).
+     - Fineness purity selector (`999.9‰ 24K Investment`, `995.0‰ LBMA Good Delivery`, `916.7‰ 22K Sovereign`, `750.0‰ 18K Atelier`).
+     - Live currency selector buttons for `CHF`, `USD`, `EUR`, and `GBP` (with explicit conversion rates) plus vault custody duration slider (1–60 months) applying tiered annual custody bps fees and assay/fabrication spread.
+     - Display an itemized `tabular-nums` breakdown: Fine Gold Weight (g & ozt), Spot Value, Fabrication Spread, Custody Fee, and Total Vault Valuation.
+
+  4. **Curated Collection & Accessible Keyboard-Navigable Specification Drawer**:
+     - Showcase 4 signature creations (2 bespoke mechanical timepieces + 2 sovereign bullion bars) with live filter tabs (`All`, `Horology`, `Bullion`) and bespoke inline SVG technical drawings.
+     - Clicking any piece opens a slide-over **Specification Drawer** (`role="dialog"`, `aria-modal="true"`) displaying caliber/assay metadata, serial provenance, and custody tier.
+     - Full keyboard accessibility: `Escape` closes the drawer and restores focus, `Tab`/`Shift+Tab` traps focus cleanly inside the open drawer, and `ArrowLeft`/`ArrowRight` (or Prev/Next buttons) cycles seamlessly through collection pieces.
+     - Include a Private Consultation & Vault Allocation modal with live client-side form validation and confirmation receipt state.
+
+  5. **Required DOM IDs (for automated interaction verification)**:
+     - Give the EUR currency selector button ID `currency-eur` and the formatted Total Vault Valuation readout ID `vault-total` (ensure the initial currency is NOT EUR, e.g., CHF or USD, and clicking `#currency-eur` immediately updates `#vault-total` to display `EUR` alongside the converted figure).
+     - Give the first collection item's "Inspect Specifications" button ID `open-spec-drawer` and the specification drawer container ID `spec-drawer` (kept hidden/empty until opened; clicking `#open-spec-drawer` opens `#spec-drawer` visibly with technical specifications including the word `Caliber` or `Fineness`).
+expected:
+  browser:
+    - {name: switch_currency_eur, click: "#currency-eur", target: "#vault-total", contains: ["EUR"]}
+    - {name: open_spec_drawer, click: "#open-spec-drawer", target: "#spec-drawer"}
+rubric:
+  - "Editorial art direction & visual craft: authentic Swiss luxury watchmaker aesthetic, refined serif + tabular-nums monospace hierarchy, zero generic SaaS template slop"
+  - "Mechanical escapement Canvas centerpiece: crisp multi-part ticking balance wheel, hairspring, pallet fork, and escape wheel that visibly responds to beat-rate controls"
+  - "Precision bullion calculator: exact troy-ounce/purity/multi-currency/custody fee math with live itemized breakdown and clean EUR switch"
+  - "Accessible drawer & responsiveness: keyboard-navigable dialog (Escape/Tab/Arrow keys), working filter tabs, validated booking modal, zero overlap or contrast issues at 1440px and 390px"

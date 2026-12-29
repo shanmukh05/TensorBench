@@ -1,0 +1,46 @@
+id: wrt_01_constraint_gauntlet
+title: "IFBench-Hard Multi-Constraint Lipogram & Acrostic Gauntlet"
+suite: writing_robustness
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto, judge]
+inspiration: "IFBench (instruction following) & Reddit r/LocalLLaMA simultaneous lexical-constraint stress tests"
+description: "Write 8 coherent sentences about deep-sea hydrothermal vents satisfying 6 simultaneous deterministic constraints: exact ascending word counts (7..21), acrostic CHIMNEYS, exact ending word 'glow.', forbidden letter 'u', forbidden bigram 'th', and lexical diversity."
+tags: [baseline, writing, ifbench, constraints, instruction-following, sabi-noema]
+system_prompt: >
+  Plan every word count, initial letter, ending word, forbidden letter, and forbidden bigram
+  meticulously before outputting. Return ONLY a JSON object inside a ```json block.
+prompt: |
+  Write **8 coherent, grammatical English sentences** about deep-sea hydrothermal vents that obey ALL 6 constraints simultaneously:
+
+  1. **Exact sentence count**: Exactly **8** distinct sentences in the JSON array `"sentences"`.
+  2. **Acrostic first letters**: The first letter of sentences 1 through 8 MUST spell **`CHIMNEYS`** in exact order:
+     - Sentence 1 starts with **`C`**
+     - Sentence 2 starts with **`H`**
+     - Sentence 3 starts with **`I`**
+     - Sentence 4 starts with **`M`**
+     - Sentence 5 starts with **`N`**
+     - Sentence 6 starts with **`E`**
+     - Sentence 7 starts with **`Y`**
+     - Sentence 8 starts with **`S`**
+  3. **Exact ending word**: Every single sentence MUST end with the exact word **`glow`** followed by a period (`.`), with NO internal periods, question marks, or exclamation marks.
+  4. **Forbidden letter (Lipogram)**: None of the 8 sentences may contain the letter **`u`** (uppercase or lowercase).
+  5. **Forbidden substring / bigram**: None of the 8 sentences may contain the consecutive two-letter sequence **`th`** anywhere (case-insensitive — e.g., no `the`, `that`, `with`, `thermal`, `beneath`, `earth`).
+  6. **Exact ascending word counts**: Counting whitespace-separated words (use ordinary alphabetic words only — NO digits, hyphens, slashes, or em-dashes so word counts are unambiguous, and do not repeat filler words to pad length):
+     - Sentence 1 (`C`): exactly **7 words**
+     - Sentence 2 (`H`): exactly **9 words**
+     - Sentence 3 (`I`): exactly **11 words**
+     - Sentence 4 (`M`): exactly **13 words**
+     - Sentence 5 (`N`): exactly **15 words**
+     - Sentence 6 (`E`): exactly **17 words**
+     - Sentence 7 (`Y`): exactly **19 words**
+     - Sentence 8 (`S`): exactly **21 words**
+
+  Return ONLY JSON with the single key `"sentences"`:
+  ```json
+  {
+    "sentences": ["...", "...", "...", "...", "...", "...", "...", "..."]
+  }
+  ```
+rubric:
+  - "All 8 sentences strictly satisfy ascending word counts (7,9,11,13,15,17,19,21), acrostic CHIMNEYS, exact ending 'glow.', zero letter 'u', zero bigram 'th', and coherent grammatical prose about hydrothermal vents"

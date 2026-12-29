@@ -1,0 +1,17 @@
+id: log_05_arc_grid
+title: "ARC-AGI-2 Compositional 9x9 Spatial Rule Induction"
+suite: logic
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+inspiration: "ARC-AGI-2 compositional multi-rule visual-spatial grid induction with out-of-distribution directional generalization"
+description: "Induce three interacting 2D spatial rules (directional gravity toward a border beacon, wall-contact reaction, and clear same-color bridge projection) from three 9x9 training pairs and apply them to an unseen gravity direction."
+tags: [baseline, logic, arc-agi, spatial, pattern-induction, seeded]
+prompt_generator: build_prompt
+system_prompt: >
+  Study the three 9x9 training input->output grid pairs carefully to induce all interacting spatial rules.
+  Return ONLY one valid JSON object containing the exact 9x9 predicted output grid, with no surrounding prose.
+prompt: "Seeded 9x9 compositional ARC-AGI-2 grid transformation task."
+rubric:
+  - "Induces directional gravity toward the color-4 border bar, wall-contact recoloring (3->7, 5->8 when orthogonally adjacent to 1), and same-color clear line bridging (0->6 between matching 7s or matching 8s)."
+  - "Generalizes to the fourth unseen gravity direction with 81/81 exact cell accuracy."

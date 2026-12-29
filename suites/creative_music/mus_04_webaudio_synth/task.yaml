@@ -1,0 +1,67 @@
+id: mus_04_webaudio_synth
+title: "DSP Workstation: Poly-Synth, Lookahead Sequencer & Modulation Matrix"
+suite: creative_music
+difficulty: frontier
+artifact_type: html
+eval_modes: [render, judge, studio]
+inspiration: "Browser-native zero-dependency audio DSP engineering — Web Audio lookahead scheduling, polyphonic voice allocation, modulation routing, and live spectral analysis"
+description: "Build a studio-grade single-file Web Audio polyphonic synthesizer with dual-oscillator voices, LFO modulation matrix, lookahead 16-step sequencer, synthesized drums, 3 presets, and dual FFT/oscilloscope analyzer."
+tags: [creative, music, webaudio, synth, dsp, interactive, frontier]
+system_prompt: >
+  You are a senior audio DSP engineer and hardware UI designer. Build a single self-contained HTML file
+  using pure native Web Audio API (ZERO external audio files or external CDNs).
+  Ensure AudioContext is lazily created/resumed cleanly inside user interaction handlers so headless
+  browsers load and interact with ZERO console or runtime errors.
+  Return the complete HTML inside a single ```html code block.
+prompt: |
+  Build a tactile, hardware-inspired **Polyphonic Synthesizer, LFO Modulation Matrix & Sample-Accurate
+  16-Step Sequencer** in a single self-contained HTML file using the native Web Audio API (no external libraries).
+
+  Audio DSP & UI engineering requirements:
+  1. **Dual-Oscillator Polyphonic Synth Engine (8+ Voices with Clean Voice Stealing)**:
+     - Each voice combines Osc 1 + detunable Osc 2 (waveform selector: `sine`, `triangle`, `sawtooth`, `square`;
+       detune slider in cents), routed into a per-voice `BiquadFilterNode` (selectable `lowpass`, `bandpass`,
+       `highpass` with Cutoff, Resonance `Q`, and Filter Envelope depth) and a click-free **ADSR envelope**
+       using Web Audio parameter automation (`cancelScheduledValues`, `setValueAtTime`, `linearRampToValueAtTime`
+       and/or `exponentialRampToValueAtTime` — never abrupt `.value = 0` clicks).
+     - Master bus includes a feedback **Delay** (`DelayNode` + feedback `GainNode`), a **DynamicsCompressorNode**
+       (or `WaveShaperNode` soft limiter) preventing clipping, and a Master Volume slider.
+  2. **Live LFO Modulation Matrix**:
+     - Dedicated `OscillatorNode` LFO (Rate Hz slider, Depth slider, Waveform selector) routed through a
+       modulation `GainNode` to at least **3 selectable targets**: `Filter Cutoff`, `Pitch (Vibrato)`,
+       and `Amplitude (Tremolo)`.
+  3. **Sample-Accurate Web Audio Lookahead 16-Step Sequencer (NO naive `setInterval`-only triggering)**:
+     - Implement Chris Wilson's **Web Audio lookahead scheduler** pattern: a lightweight timer checks
+       `while (nextNoteTime < audioCtx.currentTime + scheduleAheadTime)` and schedules all drum & synth
+       events at exact Web Audio `nextNoteTime` timestamps (with BPM 65–175 and Swing 0–60%), syncing
+       the visual 16-step playhead cleanly via `requestAnimationFrame` or scheduled UI queue.
+     - **5 Sequencer Tracks**: Synthesized **Kick** (pitch-swept sine + click), **Snare** (bandpass noise
+       buffer via `createBuffer` + tone body), **Hi-Hat** (highpass metallic noise buffer), **Acid Bass**
+       (pitch + accent), and **Poly Lead/Chord** track, with per-track Mute toggles and a Clear button.
+     - Include **3 distinct musical presets** (`Synthwave Drive`, `Acid Warehouse`, `Ambient Pulse`) that
+       immediately update the 16-step grid, BPM, and synth parameters.
+  4. **Dual-Mode Real-Time Visualizer (`AnalyserNode`)**:
+     - Live HTML5 Canvas driven by real `AnalyserNode` readings using BOTH `getByteTimeDomainData`
+       (Oscilloscope) AND `getByteFrequencyData` (FFT Spectrum), with zero fake/hardcoded waveforms.
+  5. **Playable 2-Octave Keyboard & Exact Interactive DOM IDs**:
+     - Clickable + computer keyboard playable (`A–K` white keys, `W, E, T, Y, U` black keys) with live
+       pressed-key highlight.
+     - Use these exact DOM element IDs for automated verification:
+       - `#btn-play`: Play/Stop toggle button labeled `Play` initially, switching to `Stop` while running
+         and back to `Play` when stopped.
+       - `#btn-preset`: cycles through `Synthwave Drive` -> `Acid Warehouse` -> `Ambient Pulse` on click,
+         updating `#preset-name` immediately with the active preset's name.
+       - `#preset-name`: displays the active preset name (initialized to `Synthwave Drive`).
+       - `#btn-viz-mode`: cycles visualizer mode (`Oscilloscope` -> `FFT Spectrum` -> `Dual`) on click
+         and updates its own text label to reflect the active mode.
+expected:
+  browser:
+    - {name: play_start, click: "#btn-play", target: "#btn-play", contains: ["Stop"]}
+    - {name: play_stop, click: "#btn-play", target: "#btn-play", contains: ["Play"]}
+    - {name: preset_cycle, click: "#btn-preset", target: "#preset-name"}
+    - {name: viz_toggle, click: "#btn-viz-mode", target: "#btn-viz-mode"}
+rubric:
+  - "Audio DSP architecture: true dual-osc polyphony, click-free ADSR ramps, resonant BiquadFilter, real LFO modulation matrix, master delay + compressor, synthesized noise/tone drums"
+  - "Lookahead timing & presets: genuine audioCtx.currentTime lookahead scheduler (no naive setInterval jitter), swing, 5 tracks, and 3 distinct working presets"
+  - "Live AnalyserNode visualizer: genuine Oscilloscope + FFT Spectrum canvas modes driven by AnalyserNode"
+  - "Hardware UX & reliability: crisp studio console layout, responsive 2-octave keyboard, working #btn-play/#btn-preset/#btn-viz-mode controls, and zero console/page errors"

@@ -1,0 +1,47 @@
+id: web_03_workflow_studio
+title: "FlowForge: Interactive DAG Workflow Engine & Kanban Studio"
+suite: webdev
+difficulty: frontier
+artifact_type: html
+eval_modes: [auto, render, judge, studio]
+inspiration: "WebDev Arena & Sabi-Noema-1.5 FlowForge — hardened with true DAG node wiring, cycle detection, topological execution, undo/redo, JSON import/export, and bidirectional Kanban sync"
+description: "Build a single-file interactive DAG Workflow Engine and Kanban Studio with interactive port-to-port wiring, cycle detection, topological execution, undo/redo, JSON export/import, and live Kanban synchronization."
+tags: [webdev, app, dag, graph-algorithms, drag-and-drop, state-management]
+system_prompt: >
+  You are a senior full-stack UI and frontend architecture engineer. Build a single self-contained
+  HTML file with zero external JS libraries and zero external image URLs, featuring modern
+  high-contrast UI, real graph algorithms, clean state management, and zero runtime errors.
+prompt: |
+  Build **FlowForge**, a single-file interactive **DAG Workflow Automation Engine & Kanban Studio**
+  in pure HTML, CSS, and vanilla JS (zero external libraries).
+
+  Requirements:
+  1. **Interactive DAG Node Canvas (Pipeline Tab)**:
+     - Pre-populate a realistic branching 6-node CI/CD DAG (e.g., `Git Push Trigger` -> parallel `Lint & Typecheck` + `Security Audit` -> `Unit & E2E Tests` -> `Container Build` -> `Canary Deploy`), rendered with draggable node cards and live SVG cubic Bezier edges with directional arrowheads.
+     - **Interactive Node Wiring & Editing**: drag nodes to reposition (edges reroute smoothly in real time), add new nodes (`+ Add Node`), delete nodes/edges, and wire new directed edges interactively by dragging or clicking from an output port to an input port.
+     - **Strict Cycle Detection**: whenever the user attempts to add an edge that creates a directed cycle (checked via DFS 3-color cycle detection or Kahn's algorithm), REJECT the edge and display a clear diagnostic error message explaining the cycle — never allow a cyclic graph!
+     - **Topological Execution Engine**: clicking **Run Pipeline** computes a topological execution order (executing independent DAG levels in parallel or ordered stages), animates active edges and per-node status badges (`idle` -> `running` -> `passed` / `failed`), supports toggling a simulated failure on any node (which blocks downstream dependents!), and streams timestamped execution logs with per-stage latency.
+
+  2. **Kanban Board with Live Bidirectional DAG Sync**:
+     - 4 columns (`Backlog`, `In Progress`, `Review`, `Done`) pre-populated with 8 realistic engineering tasks, with at least 3 tasks explicitly linked to DAG pipeline nodes.
+     - True drag-and-drop cards across columns, Add Task modal (title, description, priority pill, assignee, linked DAG node), inline edit, delete, instant search bar, priority filter chips, and column counters.
+     - **Kanban ↔ DAG Sync**: running the DAG pipeline automatically moves linked Kanban cards (e.g., to `In Progress` while their node runs, `Done` when it passes, or `Review` if the node fails) and shows live pipeline status badges on linked cards.
+
+  3. **Production State Management**:
+     - Unified **Undo / Redo stack** (`Ctrl+Z` / `Ctrl+Y` and toolbar buttons) covering both Kanban mutations and DAG node/edge edits.
+     - **JSON Export / Import** modal/panel to export the complete workspace (Kanban + DAG nodes/edges) as JSON and import JSON back (validating schema and rejecting cyclic graphs on import).
+     - `localStorage` persistence, "Reset Demo Data" button, and a high-contrast Dark/Light theme toggle with zero contrast defects in either mode.
+
+  4. **Required DOM IDs (for automated interaction verification)**:
+     - Give the Pipeline tab button ID `pipeline-tab`, the Run Pipeline button ID `run-pipeline`, and the visible pipeline status readout ID `pipeline-status`.
+     - Clicking `#pipeline-tab` must display the DAG workspace including the visible text `Run Pipeline`.
+     - Clicking `#run-pipeline` must immediately update `#pipeline-status` (e.g., from `Idle` to `Running...`) and begin topological execution.
+expected:
+  browser:
+    - {name: pipeline_tab, click: "#pipeline-tab", target: "body", contains: ["Run Pipeline"]}
+    - {name: pipeline_start, click: "#run-pipeline", target: "#pipeline-status"}
+rubric:
+  - "DAG engine rigor: true interactive port wiring, smooth node dragging with SVG Bezier edges, real cycle detection rejecting cyclic edges, and level-aware topological execution"
+  - "Kanban & live sync: reliable drag-and-drop, filters/search, add/edit/delete, and automatic card state synchronization during pipeline runs"
+  - "State craft: working Undo/Redo across views, validated JSON export/import, localStorage persistence, and clean dark/light theme contrast"
+  - "Visual polish & usability: legible node graph layout without overlapping cards, crisp typography, clear execution logs"

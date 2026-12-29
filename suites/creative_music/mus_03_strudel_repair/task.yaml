@@ -1,0 +1,81 @@
+id: mus_03_strudel_repair
+title: "TuneLM Repair: 8-Bug Debug, Modal Transposition & Arrangement Refactor"
+suite: creative_music
+difficulty: frontier
+artifact_type: strudel
+eval_modes: [auto, judge, studio]
+inspiration: "shanmukh05/TuneLM — debugging multi-section broken executable Strudel programs under strict musical edit specs"
+description: "Fix 8 syntax, mini-notation, API, scope, and clipping bugs in a multi-section Strudel track, fix tempo to 124 BPM, transpose completely from F minor to A minor, and add an extended chord pad + Euclidean counter-melody."
+tags: [creative, music, strudel, tunelm, repair, debugging, frontier]
+system_prompt: >
+  You are an expert Strudel live-coding debugger and arranger. Output ONLY the complete, repaired,
+  directly executable Strudel JavaScript code inside a single ```javascript code block.
+prompt: |
+  The following multi-section Strudel live-coding track contains **8 distinct bugs** across JavaScript
+  syntax, Strudel mini-notation, method names, variable scope, tempo units, and gain staging.
+  Repair ALL 8 bugs AND apply every structural/musical transformation listed below.
+
+  Broken Strudel code (originally sketched in **F minor**):
+  ```javascript
+  // Bug 1: Wrong tempo unit & value (128 cycles/sec instead of 124 BPM!)
+  setcps(128)
+
+  const drums = stack(
+    // Bug 2: Unclosed bracket in mini-notation & missing closing paren
+    s("bd [~ bd] sd [~ bd"
+      .bank("RolandTR808")
+      .gain(0.85),
+
+    // Bug 3: Malformed Euclidean mini-notation (trailing comma & unclosed paren)
+    s("hh(7, 16, ")
+      .bank("RolandTR808")
+      .gain(0.45)
+  )
+
+  // Bug 4: Mismatched '[' with '>' and unclosed '<' in bass line
+  const bass = note("<f2 f2 [bb2 c3> ab2")
+    .s("sawtooth")
+    // Bug 5: Invalid Strudel method typo (.lpff) & unclosed paren
+    .lpff(sine.range(180, 1100)
+    // Bug 6: Severe clipping gain (> 1.0)
+    .gain(2.8)
+
+  // Bug 7: Stray single quote inside mini-notation, typo (.delai), and double-dot (..room)
+  const lead = note("f4 ab4 c5 eb5'")
+    .s("triangle")
+    .delai(0.35)
+    ..room(0.5)
+    .gain(0.55)
+
+  const intro = stack(drums, bass)
+  const main = stack(drums, bass, lead)
+  const outro = stack(bass, lead)
+
+  // Bug 8: Missing closing ']' on tuple AND undefined identifier `outtro`
+  arrange([4, intro], [8, main], [4, outtro)
+  ```
+
+  Required fixes & structural transformations:
+  1. **Fix all 8 bugs**:
+     - Valid JavaScript syntax and balanced Strudel mini-notation (all `[]`, `<>`, `()`, quotes valid).
+     - Fix method typos (`.lpf`, `.delay`, `.room`) and remove the double-dot syntax error.
+     - Fix the `arrange(...)` tuple syntax and undefined `outtro` reference so every referenced variable is defined.
+     - Fix gain staging: EVERY numeric `.gain(...)` value in the file must be strictly within `(0, 1.0]` (no clipping).
+  2. **Tempo to 124 BPM**:
+     - Replace `setcps(128)` with **124 BPM** using `setcpm(124/4)` (or mathematically equivalent `setcps(124/60/4)`).
+  3. **Full Transposition — F Minor to A Minor (up a major third)**:
+     - Transpose the bass and lead melodies cleanly from F minor (`f, g, ab, bb, c, db, eb`) to **A minor**
+       (`a, b, c, d, e, f, g`).
+     - ZERO F-minor flat accidentals (`ab`, `bb`, `db`, `eb` in octaves 1–6) may remain anywhere in the code!
+     - Ensure A minor root/tonic presence in bass (`a1`/`a2`) and upper voices (`a3`/`a4`/`a5`, `c`, `e`, or `.scale("A:minor")`).
+  4. **Enrich the `main` Arrangement (Keep 3-Section `arrange(...)`)**:
+     - Add a warm **A minor extended chord pad** (e.g., `Am9`, `Fmaj7`, `Dm9`, `Em7` via `chord(...)` or stacked
+       polyphonic bracket voicings like `[a3,c4,e4,g4]`) with modulated `.lpf(...)` and `.room(...)`.
+     - Add a **syncopated Euclidean counter-melody / arpeggio** in A minor using `.euclid(...)` or mini-notation
+       `(k,n)` AND stereo processing (`.jux(...)` or `.off(...)`).
+     - Preserve the 3-section `arrange(...)` macro form (`[4, intro], [8, main], [4, outro]` or equivalent 3-section `arrange`).
+  5. Return ONLY the complete repaired Strudel code inside a single ```javascript block.
+rubric:
+  - "Complete 8-bug repair: valid JS, balanced mini-notation, valid Strudel API calls, defined arrange variables, and safe gain staging <= 1.0"
+  - "Exact tempo (124 BPM) & clean F minor -> A minor transposition with zero stray Eb/Ab/Bb/Db notes"
+  - "Structural enrichment: preserved 3-section arrange(...), added A minor extended chord pad + Euclidean stereo counter-melody"

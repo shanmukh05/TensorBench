@@ -1,0 +1,15 @@
+id: lc_05_asof_ledger
+suite: long_context_factuality
+title: "Historical corrections in a versioned ledger"
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+challenge_of: lc_03_policy_revisions
+tags: [challenge, seeded, long-context, evidence, revision-tracking]
+description: "Join account aliases to out-of-order revisions, reject embedded decoy notes, and reconstruct two historical reports with different knowledge cutoffs."
+system_prompt: "Return only one JSON object with exactly the requested keys."
+prompt_generator: build_prompt
+prompt: "Join account aliases to out-of-order revisions, then reconstruct two historical reports with different knowledge cutoffs."
+rubric:
+  - "Select winning revisions before testing effective dates, trace reversals, ignore untrusted notes, and identify newly included and displaced evidence."
+min_context_window: 32768

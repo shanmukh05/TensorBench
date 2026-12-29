@@ -1,0 +1,50 @@
+id: web_04_telemetry_dash
+title: "Orbital Mission Control: Keplerian Mechanics & Interactive Telemetry"
+suite: webdev
+difficulty: frontier
+artifact_type: html
+eval_modes: [auto, render, judge, studio]
+inspiration: "Mission Control data-viz stress test — hardened with real Keplerian orbital propagation, zoomable/pannable linked Canvas charts, and cascading multi-subsystem anomalies"
+description: "Real-time Orbital Mission Control dashboard featuring Newton-Raphson Keplerian 2D orbital propagation, zoomable/pannable custom Canvas telemetry charts with linked crosshair scrubbing, and cascading multi-subsystem anomaly simulation."
+tags: [webdev, dataviz, dashboard, canvas, svg, orbital-mechanics]
+system_prompt: >
+  You are a senior aerospace data visualization and simulation engineer. Build a single
+  self-contained HTML file using pure HTML5 Canvas and SVG (ZERO external charting or physics
+  libraries, zero external image URLs) with crisp high-density mission control design and zero
+  runtime errors.
+prompt: |
+  Build a live **Orbital Mission Control & Telemetry Dashboard** (**AEGIS-7 Telemetry Console**)
+  in a single self-contained HTML file using pure HTML5 Canvas and SVG (no external JS libraries).
+
+  Requirements:
+  1. **Real Keplerian 2D Orbital Mechanics Propagation**:
+     - Propagate the spacecraft using **Kepler's Equation** ($M = E - e \sin E$) solved iteratively via Newton-Raphson each tick to derive eccentric anomaly $E$, true anomaly $\nu$, instantaneous orbital radius $r = a(1 - e \cos E)$, altitude, and vis-viva orbital velocity $v = \sqrt{\mu(2/r - 1/a)}$ (do NOT fake a constant-speed circular orbit!).
+     - Render BOTH a live **2D Orbital Plane View** (Earth with atmosphere, elliptical orbit path, perigee/apogee markers, Sun-eclipse shadow cone, instantaneous velocity vector) AND a **Ground-Track Projection** showing the spacecraft ground track, day/night terminator, and 3 ground station comms footprints (e.g., Goldstone, Madrid, Canberra) with live line-of-sight lock status.
+     - Provide interactive orbital element sliders (Semi-major Axis $a$, Eccentricity $e$, Inclination $i$) that immediately reshape the trajectory, period, apogee/perigee readouts, and eclipse/comms timing.
+
+  2. **Zoomable, Pannable Custom Canvas Charts with Linked Crosshair Scrubbing**:
+     - Render 3 stacked, synchronized custom HTML5 Canvas time-series charts with crisp axes, gridlines, and dynamic auto-scaling:
+       1. Thermal Subsystem: Core Temp (°C) & Radiator Temp (°C)
+       2. Power Subsystem: Solar Array Output (kW — drops to 0 in orbital eclipse!) & Battery Bus Voltage (V)
+       3. Propulsion & Comms: RCS Fuel Pressure (bar) & Downlink SNR (dB — peaks during ground station LOS!)
+     - **Interactive Zoom & Pan**: mouse wheel zooms the visible time window in/out across all 3 charts together; click-dragging horizontally pans through the rolling telemetry ring buffer (with a "Snap to Live" button).
+     - **Linked Crosshair Scrubbing**: hovering any chart draws a synchronized vertical hairline crosshair across ALL 3 Canvas charts simultaneously with a floating `tabular-nums` tooltip displaying exact interpolated values for every channel at that timestamp.
+
+  3. **Cascading Multi-Subsystem Anomaly Simulation & Recovery**:
+     - Provide an Anomaly Scenario selector (e.g., *Coolant Loop Leak*, *Solar Array Short*, *Reaction Wheel Saturation*) and an **"Inject Anomaly"** button (`#inject-anomaly`) plus a **"Run Recovery / Safe Mode"** button.
+     - Injecting an anomaly MUST cause realistic **cascading multi-subsystem degradation** over time (e.g., Coolant Leak spikes Thermal Core -> triggers thermal throttling -> reduces available Power / increases attitude drift -> degrades Link SNR -> pushes radial subsystem gauges from nominal to warning/critical -> activates a live alert banner).
+     - Live simulation controls: Pause/Resume (`#pause-sim`), Time Warp (`1x / 5x / 20x / 60x`), radial/arc gauges (Battery SOC, Attitude Drift, Link SNR), and a filterable timestamped Event Log (`ALL`, `INFO`, `WARN`, `CRIT`).
+
+  4. **Mission Control Polish & Required DOM IDs**:
+     - Dense, scannable aerospace aesthetic with strict monospace numeric alignment (`tabular-nums`), zero layout jank, and zero console errors.
+     - Give the Inject Anomaly button ID `inject-anomaly` and the event log container ID `event-log`. Clicking `#inject-anomaly` must immediately append a visible entry containing the word `Anomaly` inside `#event-log`.
+     - Give the Pause/Resume button ID `pause-sim`, labeled `Pause` while running and immediately changing to `Resume` when clicked.
+expected:
+  browser:
+    - {name: anomaly_logged, click: "#inject-anomaly", target: "#event-log", contains: ["Anomaly"]}
+    - {name: pause_simulation, click: "#pause-sim", target: "#pause-sim", contains: ["Resume"]}
+rubric:
+  - "Keplerian orbital fidelity: genuine Newton-Raphson Kepler solver, vis-viva velocity, interactive orbital elements, orbital plane + ground-track with eclipse and ground station LOS"
+  - "Custom Canvas chart engineering: crisp multi-panel charts with smooth wheel zoom, drag pan, and synchronized linked crosshair scrubbing across all panels"
+  - "Cascading anomaly physics & recovery: injecting an anomaly visibly cascades across thermal, power, gauges, alert banner, and filterable event log"
+  - "Mission Control visual hierarchy: dense scannable layout, tabular-nums alignment, legible contrast, responsive without overlapping widgets"

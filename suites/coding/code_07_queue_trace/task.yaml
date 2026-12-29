@@ -1,0 +1,14 @@
+id: code_07_queue_trace
+suite: coding
+title: "Concurrent job queue with cancellation and retry"
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+challenge_of: code_02_bug_hunt
+tags: [challenge, seeded, concurrency, simulation, debugging]
+description: "Trace two workers across same-tick completions, retries and cancellation. Recompute after changing one dispatch rule."
+system_prompt: "Return only one JSON object with exactly the requested keys."
+prompt_generator: build_prompt
+prompt: "Trace two workers across same-tick completions, retries and cancellation. Recompute after changing one dispatch rule."
+rubric:
+  - "Determine every dispatch and terminal event for both policies using the specified event order."

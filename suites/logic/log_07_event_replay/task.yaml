@@ -1,0 +1,13 @@
+id: log_07_event_replay
+suite: logic
+title: Stateful replay with savepoints and rejected transfers
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+tags: [baseline, stretch, seeded, state-tracking, transactions]
+description: Reconstruct inventory through nested rollbacks, duplicates and rejected events while retaining an audit trail.
+prompt_generator: build_prompt
+system_prompt: Process the event log exactly as specified. Return only one JSON object.
+prompt: Seeded transfer stream with nested transactions and persistent audit history.
+rubric:
+  - Match the final inventory, persistent rejection and duplicate logs, and final applied event IDs in chronological order.

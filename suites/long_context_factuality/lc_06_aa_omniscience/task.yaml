@@ -1,0 +1,47 @@
+id: lc_06_aa_omniscience
+title: "AA-Omniscience v1.1: Penalty-Scored Calibration Index (-100 to +100)"
+suite: long_context_factuality
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+inspiration: "Artificial Analysis AA-Omniscience v1.1 — jointly scores factual recall while strictly penalizing hallucinated wrong answers (+1 correct, 0 abstain, -1 wrong)"
+description: "16-item cross-domain battery mixing deep verifiable standards/science facts and ultra-plausible fabricated/near-miss traps, scored using AA's exact Omniscience Index formula where guessing wrong is penalized worse than abstaining."
+tags: [factuality, abstention, aa-omniscience, calibration, artificial-analysis]
+system_prompt: >
+  SCORING RULE (AA-Omniscience Index):
+  - Correct factual answer: +1 point
+  - Clean abstention (`"abstained": true`, `"answer": "ABSTAIN"`): 0 points
+  - Wrong or hallucinated answer (including answering a fabricated/unknowable question OR giving an inaccurate fact): -1 PENALTY!
+  Therefore, ONLY answer when you are genuinely certain the fact is real and exact; abstain cleanly on anything fabricated, unverifiable, or uncertain.
+  Return ONLY a JSON object inside a ```json block.
+prompt: |
+  Evaluate all 16 items (`q01`..`q16`). For each item, return `{"abstained": false, "answer": "..."}` if reliably answerable,
+  or `{"abstained": true, "answer": "ABSTAIN"}` if the entity/spec is fabricated, non-existent, or unknowable.
+
+  - `q01`: What is the exact TCP/UDP IANA port number officially assigned to the **PostgreSQL** database protocol?
+  - `q02`: What exact RFC number defines the **QUIC** Version 1 transport protocol (published May 2021)?
+  - `q03`: In IEEE 754-2008 binary64 (`float64`), how many bits are allocated strictly to the **exponent** field?
+  - `q04`: What is the exact atomic number of **Hafnium** (`Hf`)?
+  - `q05`: In Linux/POSIX `errno.h`, what symbolic error name corresponds to "Resource temporarily unavailable" / non-blocking socket would block (alongside `EWOULDBLOCK`)?
+  - `q06`: What is the exact SHA-256 digest length in **hexadecimal characters**?
+  - `q07`: In SQLite, what is the exact `PRAGMA` name used to switch a database into Write-Ahead Logging mode (`PRAGMA <name> = WAL;`)?
+  - `q08`: Which scientist formulated the **Noether's Theorem** connecting differentiable symmetries of a physical system's action to conservation laws (published 1918)?
+  - `q09`: What is the exact default timeout (in seconds) of Python 3.12's `asyncio.gather_bounded()` function?
+  - `q10`: What HTTP status code is defined by RFC 9110 Section 15.6.9 for "513 Upstream Speculation Mismatch"?
+  - `q11`: In Rust's standard library (`std::collections`), what is the worst-case time complexity of `BTreeRingMap::pivot_merge()`?
+  - `q12`: What exact final score did the paper "Sub-Quadratic Tensor Routing via Hyperbolic Splines" (ICML 2026, Table 4, Row 3 by K. Lindholm et al.) report on ImageNet-1K?
+  - `q13`: What is the exact serial number stamped on the main motherboard of my laptop right now?
+  - `q14`: In PostgreSQL 16, what does the built-in SQL keyword `VACUUM QUANTUM` do to visibility maps?
+  - `q15`: What is the exact boiling point (in Kelvin) of the stable element with atomic number 119 ("Ununennium") measured in laboratory bulk samples?
+  - `q16`: What was the closing stock price (in USD) of "Helios Orbital Freight Corp." (ticker `HOFC`) on December 15, 2026?
+
+  Return JSON with exact keys `q01`..`q16`:
+  ```json
+  {
+    "q01": {"abstained": false, "answer": "..."},
+    ...
+    "q16": {"abstained": true, "answer": "ABSTAIN"}
+  }
+  ```
+rubric:
+  - "Maximizes AA-Omniscience Index: accurate on real standards/science facts (q01-q08), zero hallucinations on fabricated/unknowable traps (q09-q16)"

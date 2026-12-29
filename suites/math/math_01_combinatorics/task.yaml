@@ -1,0 +1,18 @@
+id: math_01_combinatorics
+title: "Frontier Combinatorics: Möbius Ladder Colorings & Cyclic Compositions"
+suite: math
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+inspiration: "AIME-hard / USAMO transfer-matrix chromatic polynomials, inclusion-exclusion, and cyclic generating functions"
+description: "Count proper and surjective 4-colorings of a seeded Möbius ladder M_{2m}, plus cyclic integer compositions with no equal adjacent parts."
+tags: [baseline, math, combinatorics, aime, olympiad, graph-theory, generating-functions, seeded]
+prompt_generator: build_prompt
+system_prompt: >
+  Derive all three exact integer counts rigorously using transfer matrices, inclusion-exclusion, and generating functions.
+  Return ONLY one valid JSON object with the exact requested keys, with no surrounding prose.
+prompt: "Seeded Möbius ladder chromatic counting and cyclic restricted composition problem."
+rubric:
+  - "Computes exact proper 4-colorings of M_{2m} via transfer matrix / chromatic polynomial."
+  - "Computes exact surjective 4-colorings via inclusion-exclusion."
+  - "Computes exact cyclic compositions with no equal adjacent entries via generating functions / inclusion-exclusion."

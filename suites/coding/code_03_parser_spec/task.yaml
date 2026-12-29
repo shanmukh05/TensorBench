@@ -1,0 +1,75 @@
+id: code_03_parser_spec
+title: "Formal Mini-Language Parser: Lexical Let-Bindings, Short-Circuit Logic & ParseError(pos)"
+suite: coding
+difficulty: frontier
+artifact_type: python
+eval_modes: [auto]
+inspiration: "Strict compiler front-end specification — lexical scoping, short-circuit evaluation, operator precedence, and exact character-offset diagnostics"
+description: "Implement a zero-eval lexer, recursive-descent parser, and evaluator for a mini expression language with `let x = e1 in e2` lexical scoping & shadowing, short-circuit `&&`/`||`/`?:`, right-associative `^`, unary `-`/`+`/`!`, non-associative comparisons, built-in functions, and structured `ParseError(pos=...)` diagnostics."
+tags: [baseline, coding, parser, compiler, spec, ast, frontier]
+system_prompt: >
+  You are a compiler engineer. Output ONLY clean Python 3 code inside a single ```python block.
+  Do NOT use Python's `eval`, `exec`, `compile`, or `ast.parse`! Write your own tokenizer and recursive-descent parser.
+prompt: |
+  Implement a mini expression language in Python with:
+  1. `class ParseError(ValueError):`
+     - Must accept `(message: str, pos: int)` and store `self.pos: int` (the exact 0-based character offset in `expr` where the lexical or syntax error occurred; for unexpected end-of-input, `pos == len(expr)`).
+  2. `def evaluate(expr: str, env: dict[str, float] | None = None) -> float:`
+     - Must NOT use `eval`, `exec`, `compile`, or `ast.parse`.
+     - Must NOT mutate the caller's `env` dict.
+
+  **Formal EBNF Grammar & Semantics (lowest to highest precedence):**
+  ```ebnf
+  expr       := 'let' IDENT '=' expr 'in' expr
+              | ternary
+  ternary    := logical_or ( '?' expr ':' expr )?
+  logical_or := logical_and ( '||' logical_and )*
+  logical_and:= comparison ( '&&' comparison )*
+  comparison := additive ( ('==' | '!=' | '<' | '<=' | '>' | '>=') additive )?
+  additive   := mult ( ('+' | '-') mult )*
+  mult       := unary ( ('*' | '/' | '%') unary )*
+  unary      := ('-' | '+' | '!') unary
+              | power
+  power      := primary ( '^' unary )?
+  primary    := NUMBER
+              | IDENT '(' arg_list? ')'
+              | IDENT
+              | '(' expr ')'
+  arg_list   := expr ( ',' expr )*
+  ```
+
+  **Exact Behavioral Rules:**
+  - **Lexical `let` bindings & shadowing**:
+    - `let x = e1 in e2`: evaluate `e1` in the *current (outer)* scope FIRST, then evaluate `e2` in a child scope where `x` is bound to `e1`'s result. (So `let x = x + 1 in x * 2` with `env={"x": 5}` evaluates to `12.0`!)
+    - Nested `let` bindings shadow outer bindings without mutating outer scopes (`(let x = 10 in (let x = 3 in x) + x) == 13.0`).
+    - `let` and `in` are reserved keywords and CANNOT be used as variable or function names (using them where an identifier is expected raises `ParseError` at the keyword's `pos`).
+    - `let` can appear inside parentheses or branches of ternary/let expressions (e.g., `1 + (let a = 3 in a ^ 2)` or `0 ? (let x = 1/0 in x) : (let x = 7 in x)`).
+  - **Truthiness & Short-Circuiting**:
+    - A number is truthy iff `val != 0`.
+    - `cond ? t : f`: evaluate ONLY the chosen branch. Right-associative (`a ? b ? 1 : 2 : 3` is `a ? (b ? 1 : 2) : 3`; `a ? 1 : b ? 2 : 3` is `a ? 1 : (b ? 2 : 3)`).
+    - `a || b`: left-associative, short-circuiting. If `a != 0`, return `1.0` WITHOUT evaluating `b`; else evaluate `b` and return `1.0` if `b != 0` else `0.0`.
+    - `a && b`: left-associative, short-circuiting. If `a == 0`, return `0.0` WITHOUT evaluating `b`; else evaluate `b` and return `1.0` if `b != 0` else `0.0`.
+    - `!x`: returns `1.0` if `x == 0` else `0.0`.
+  - **Non-Associative Comparisons**:
+    - `==`, `!=`, `<`, `<=`, `>`, `>=` return `1.0` if true else `0.0`.
+    - Chained comparisons like `1 < 2 < 3` MUST raise `ParseError` with `pos` pointing to the second comparison operator!
+  - **Exponentiation & Unary**:
+    - `^` is right-associative and binds tighter than unary on the base while allowing unary in the exponent (`power := primary ('^' unary)?`):
+      - `2 ^ 3 ^ 2 == 512.0`
+      - `-2 ^ 2 == -4.0`
+      - `2 ^ -3 == 0.125`
+      - `2 ^ -2 ^ 2 == 0.0625`
+      - `(-2) ^ 2 == 4.0`
+  - **Numbers**:
+    - Support integers (`42`), decimals (`3.14`, `.5`, `5.`), and scientific notation (`1e-3`, `2.5E+2`). Reject malformed numbers like `1.2.3` or `1e` with `ParseError(pos=...)`.
+  - **Built-in Functions**:
+    - `min(a, b, ...)` (2 or more args), `max(a, b, ...)` (2 or more args), `abs(x)` (exactly 1 arg), `clamp(x, lo, hi)` (exactly 3 args; returns `min(max(x, lo), hi)`, raising `ValueError` if `lo > hi`).
+    - Unknown function or wrong arity raises `ValueError`.
+  - **Error Handling & `ParseError.pos`**:
+    - Empty/whitespace-only input, illegal characters (`@`, single `&`, single `|`), unexpected/missing tokens (`(2 + 3`, `let x = 1`, `1 ? 2`, `2 + 3 4`, `1 < 2 < 3`, `let in = 1 in 2`) MUST raise `ParseError` with exact 0-based `.pos` pointing to the offending token/character (or `len(expr)` on unexpected EOF).
+    - Unknown variable raises `ValueError`.
+    - Division or modulo by zero in an evaluated branch raises `ZeroDivisionError`.
+
+  Return your complete implementation in a single ```python code block.
+rubric:
+  - "Implements zero-eval lexer/parser/evaluator with lexical let-scoping, short-circuit logic, right-assoc ^, non-assoc comparisons, built-ins, and exact ParseError(pos=...) diagnostics"

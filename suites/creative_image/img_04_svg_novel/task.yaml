@@ -1,0 +1,50 @@
+id: img_04_svg_novel
+title: "Novel SVG: Isometric Cutaway — Octopus Pianist in a Sunken Glass Conservatory"
+suite: creative_image
+difficulty: frontier
+artifact_type: svg
+eval_modes: [render, judge, studio]
+inspiration: "Anti-'pelicanmaxxing' frontier SVG spatial-reasoning & multi-limb topological routing benchmark"
+description: "An intricate layered SVG cutaway of an 8-tentacled octopus playing a grand piano with accurate 2-3 keyboard groups inside a sunken Victorian glass conservatory."
+tags: [creative, svg, spatial, anti-contamination, frontier, geometry]
+system_prompt: >
+  You are a master architectural and editorial vector illustrator. Output ONLY a single standalone,
+  pure declarative `<svg viewBox="0 0 1000 660" xmlns="http://www.w3.org/2000/svg">...</svg>`
+  inside a single ```svg code block. Do NOT include `<script>` tags or raster `<image>` embeds.
+prompt: |
+  Draw an intricate, spatially coherent SVG cutaway illustration (`viewBox="0 0 1000 660"`) of an
+  **octopus playing a concert grand piano inside a sunken Victorian glass conservatory on the ocean floor**.
+
+  Strict architectural, anatomical, and SVG layering requirements:
+  1. **Mandatory Back-to-Front Semantic Layering**:
+     Organize the SVG into these exact `<g id="...">` layers in strict painter's z-order:
+     - `layer-ocean`: deep abyssal underwater `<linearGradient>`, at least 3 diagonal volumetric god-rays
+       filtering down from the surface, distant reef silhouettes, and at least 4 swimming fish / sea-creature
+       silhouettes outside the dome.
+     - `layer-conservatory-back`: symmetrical Victorian wrought-iron arched glass dome back ribs, curved
+       muntin panes, and a perspective-converging tiled stone/mosaic conservatory floor.
+     - `layer-piano-body`: concert grand piano with true curved S-rim tail, raised angled lid supported by
+       a diagonal lid-prop stick connecting the rim cleanly to the lid underside, visible interior golden
+       harp/strings, three tapered legs resting squarely on the conservatory floor, and a 3-pedal lyre
+       assembly centered beneath the keybed.
+     - `layer-keyboard-and-music`: clearly visible keyboard spanning at least 2 octaves of white keys with
+       **musically accurate 2-and-3 black-key groupings** (with gaps between E-F and B-C, NOT uniformly spaced
+       alternating bars!), plus an angled music rack holding open sheet music with visible 5-line staves and notes.
+     - `layer-octopus`: expressive octopus seated coherently on a tufted Victorian piano bench, featuring
+       **all 8 distinct curving Bezier tentacles** with visible suction-cup details performing coordinated roles:
+       - At least 4 tentacles arching onto the piano keyboard keys,
+       - 1 tentacle delicately turning the upper corner of the sheet music page,
+       - 1 tentacle reaching down to press a piano pedal or brace around the bench leg,
+       - 2 tentacles flourishing/balancing expressively in motion.
+     - `layer-conservatory-front`: foreground cutaway iron ribs, translucent specular glass reflections,
+       rising bubble streams with specular highlights, and subtle caustic shimmer clipped using a `<clipPath>`.
+  2. **Vector Craft**:
+     - `<defs>` must contain at least 5 distinct gradients (`linearGradient`/`radialGradient`) AND at least
+       1 `<clipPath>` or `<filter>`.
+     - Use crisp Bezier `<path>` curves (at least 20 curved paths) with zero floating/disconnected shapes.
+     - Pure declarative SVG only (no `<script>`, no raster `<image>`).
+rubric:
+  - "Grand piano & keyboard fidelity: true S-curved body, properly connected lid prop, visible strings/pedals, and musically accurate 2-3 black-key keyboard groups + sheet music"
+  - "Octopus 8-tentacle spatial routing: coherent mantle/bench contact, all 8 curving tentacles with suction cups convincingly touching keys, turning sheet music, and engaging pedal/bench"
+  - "Victorian conservatory & underwater lighting: symmetrical iron-glass ribs, perspective floor tiles, volumetric god-rays, fish outside dome, and clipped foreground glass/bubbles"
+  - "Z-order & vector polish: strict 6-layer depth separation, rich gradients/clipPaths, and zero chaotic coordinate overlaps"

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local model credentials
+.env
+.env.*
+!.env.example
+models/**/txt.txt
+
+# Run outputs & artifacts
+runs/
+dist_showcase/
+*.log
+
+# OS
+.DS_Store

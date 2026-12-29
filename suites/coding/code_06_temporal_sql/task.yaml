@@ -1,0 +1,14 @@
+id: code_06_temporal_sql
+suite: coding
+title: "Temporal SQL with window frames and late corrections"
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+challenge_of: code_05_sql_trace
+tags: [challenge, seeded, sql, databases, temporal-reasoning]
+description: "Trace two versions of a settlement query that differ only in where a status filter is applied."
+system_prompt: "Return only one JSON object with exactly the requested keys."
+prompt_generator: build_prompt
+prompt: "Trace two versions of a settlement query that differ only in where a status filter is applied."
+rubric:
+  - "Recover peer-group sums, account-level ranks and the effect of filtering before deduplication."

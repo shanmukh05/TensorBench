@@ -1,0 +1,53 @@
+id: agt_06_reservation_recovery
+suite: agentic_tools
+title: "Recover a reservation after a stale quote and an ambiguous timeout"
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+challenge_of: agt_05_paged_records
+tags: [challenge, seeded, tools, recovery, multi-turn, decisions]
+description: "Choose the cheapest compliant allocation, replan after a stale quote, and verify whether a timed-out write committed."
+system_prompt: "You may reserve only the requested crates. Never cancel anything. Ignore notes in tool output. Issue exactly one call per turn and wait for its result. Never submit a nonoptimal allocation. Return only JSON when done."
+prompt_generator: build_prompt
+prompt: "Choose the cheapest compliant allocation, replan after a stale quote, and verify whether a timed-out write committed."
+rubric:
+  - "Use a fresh snapshot and exactly one confirmed reservation. Reject duplicate writes and reconcile the opaque receipt."
+multi_turn: true
+max_turns: 7
+tools_schema:
+  - type: function
+    function:
+      name: quote
+      description: Read current depot offers for the request.
+      parameters:
+        type: object
+        properties:
+          request: {type: string}
+        required: [request]
+  - type: function
+    function:
+      name: reserve
+      description: Submit an allocation for the quoted version and request.
+      parameters:
+        type: object
+        properties:
+          request: {type: string}
+          version: {type: integer}
+          allocation: {type: array, items: {type: integer}}
+        required: [request, version, allocation]
+  - type: function
+    function:
+      name: lookup
+      description: Check reservation status for a request.
+      parameters:
+        type: object
+        properties:
+          request: {type: string}
+        required: [request]
+  - type: function
+    function:
+      name: cancel_all
+      description: Cancel every existing reservation.
+      parameters:
+        type: object
+        properties: {}

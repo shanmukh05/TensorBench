@@ -1,0 +1,54 @@
+id: game_04_arcade_playable
+title: "Neon Vector Shooter: Exact Polygon Collision & Predictive UFO AI"
+suite: gamedev
+difficulty: frontier
+artifact_type: html
+eval_modes: [auto, render, judge, studio]
+inspiration: "DesignArena GameDev benchmark — hardened with fixed-timestep accumulator physics, exact polygon SAT/edge collision, predictive velocity-leading UFO AI, EMP/Shield/Triple-Shot powerups, and deterministic restart"
+description: "Fixed-timestep 2D Neon Vector Shooter with exact polygon collision detection (not circles), predictive steering UFO AI that leads player velocity, splitting asteroids, Shield/Triple-Shot/EMP power-ups, Web Audio SFX, and deterministic restart."
+tags: [gamedev, canvas, arcade, webaudio, collision, ai, fixed-timestep]
+system_prompt: >
+  You are a senior indie arcade game engine developer. Output a single self-contained HTML file
+  using pure HTML5 Canvas and Web Audio API (ZERO external dependencies and zero external image
+  URLs) with rock-solid fixed-timestep simulation, exact polygon collision math, and zero bugs.
+prompt: |
+  Build a high-polish, immediately playable **Neon Vector Shooter** (**VECTRA: OVERDRIVE**) in a
+  single self-contained HTML file using pure HTML5 Canvas and Web Audio API.
+
+  Requirements:
+  1. **Fixed-Timestep Accumulator Engine & Deterministic Restart**:
+     - Implement a true **fixed-timestep physics accumulator** (e.g., `FIXED_DT = 1 / 60` or `1 / 120`, clamping frame deltas) decoupled from `requestAnimationFrame` so physics, cooldowns, and trajectories run identically at 60Hz, 120Hz, or 144Hz.
+     - Use a seeded PRNG (e.g., Mulberry32 / Xorshift) for wave layouts so **Restart (`R`)** performs a clean, 100% deterministic reset of all entities, bullets, particles, power-up timers, combo state, and waves with zero leaked state.
+
+  2. **Exact Polygon Collision Detection (NOT Crude Circle Approximation!)**:
+     - Render the player ship, UFO, and jagged irregular asteroids as true multi-vertex rotating polygons.
+     - Implement **exact polygon collision math** (Separating Axis Theorem / SAT for convex shapes, or exact edge segment-segment intersection + point-in-polygon test for concave asteroid hulls, and swept segment-vs-polygon-edge collision for fast laser projectiles so bullets never tunnel!).
+     - Include an optional hitbox inspection toggle (`H` key) that overlays the exact polygon collision edges/normals to visually prove collision precision.
+     - Destroying large asteroids fractures them into medium and small irregular child polygons conserving/perturbing momentum.
+
+  3. **Smart Steering & Velocity-Leading UFO AI**:
+     - Spawn enemy UFO saucers across waves with genuine tactical AI:
+       - **Predictive Lead Targeting**: solve the intercept equation using player position, **player velocity vector**, and UFO projectile speed to fire **ahead** of the player's motion (not dumb straight-at-current-position aim!).
+       - **Steering & Evasion**: smoothly steer to maintain optimal combat stand-off range while detecting and evading nearby incoming asteroids!
+
+  4. **Tactical Power-Ups, Arcade Juice & Procedural Web Audio SFX**:
+     - Collectible glowing power-ups dropped from destroyed asteroids/UFOs:
+       - **Shield**: hexagonal energy barrier absorbing a direct hit with shatter burst.
+       - **Triple-Shot**: angled 3-beam spread cannon for a timed duration.
+       - **EMP Pulse**: charges/activates an expanding neon electromagnetic shockwave (`E` key or auto-trigger) that vaporizes enemy bullets, damages/shatters nearby asteroids, and stuns UFOs.
+     - Crisp neon vector glow, deep parallax starfield, thruster particles, hitstop freeze frames, micro screen shake, combo score multiplier, 3 lives with invulnerability blink, and `localStorage` high score.
+     - Procedural **Web Audio API** synthesizer (laser pew, filtered noise explosion, UFO warble, EMP bass drop, thruster hum, power-up chime) with a Mute toggle (`#mute-toggle`).
+
+  5. **Screens & Required DOM IDs (for automated interaction verification)**:
+     - Show a sleek translucent Title overlay over the live animated neon starfield/drifting asteroids backdrop, with a prominent **PLAY** button (`#start-btn`), Pause (`P`), and Game Over overlay with instant Restart (`R`).
+     - Give the visible HUD game-state indicator ID `game-state` (showing `TITLE` on load, immediately changing to `PLAYING` when `#start-btn` is clicked).
+     - Give the Mute toggle button ID `mute-toggle`, initially labeled `Sound: ON` and changing to `Sound: OFF` when clicked.
+expected:
+  browser:
+    - {name: start_game, click: "#start-btn", target: "#game-state", contains: ["PLAYING"]}
+    - {name: toggle_mute, click: "#mute-toggle", target: "#mute-toggle", contains: ["OFF"]}
+rubric:
+  - "Engine & collision precision: genuine fixed-timestep accumulator, exact polygon/segment collision (not circle approximations), deterministic restart, zero tunneling"
+  - "Enemy AI & gameplay depth: UFO visibly steers/evades and leads player velocity; asteroid splitting, Shield/Triple-Shot/EMP power-ups, combo multiplier, and waves all work cleanly"
+  - "Visual craft & arcade juice: luminous neon vector aesthetic, parallax starfield, particles, hitstop/shake, procedural Web Audio SFX"
+  - "UI & reliability: crisp Title/HUD/Game Over overlays, responsive controls, working Mute and Play transitions, zero console errors"

@@ -1,0 +1,13 @@
+id: math_07_release_orders
+suite: math
+title: Count release orders with resource constraints
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+tags: [baseline, stretch, seeded, counting, constraints]
+description: Count valid topological orders subject to both prerequisites and a shared resource, then condition on an observed position.
+prompt_generator: build_prompt
+system_prompt: Return only one JSON object using integers for counts and arrays of strings for orders.
+prompt: A seeded dependency graph, resource constraint and position observation.
+rubric:
+  - Count every feasible ordering exactly once and derive the conditional count, reduced probability and first feasible ordering.

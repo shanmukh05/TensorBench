@@ -1,0 +1,96 @@
+id: agt_03_code_verify_loop
+title: "Full SemVer 2.0.0 Engine: Write, Test & Self-Repair Agent Loop"
+suite: agentic_tools
+difficulty: frontier
+artifact_type: python
+eval_modes: [auto]
+multi_turn: true
+max_turns: 8
+inspiration: "Sabi-Noema-1.5 core design ethos — implementing full SemVer 2.0.0 + prerelease opt-in rules with live test-driven verification"
+description: "Agentic multi-turn sandbox with `write_solution` and `run_python`: implement full SemVer 2.0.0 precedence (`compare_versions`) and npm-style range satisfaction (`satisfies`) including prerelease precedence, build metadata ignoring, prerelease opt-in rules, caret/tilde/hyphen/X-ranges, and strict self-testing verification."
+tags: [agentic, tools, verification, coding, semver, sabi-noema, frontier]
+system_prompt: >
+  You are a disciplined software engineer. You have live tools to write your Python solution
+  (`write_solution`) and execute test scripts against it (`run_python`). ALWAYS write thorough
+  tests covering every edge case and run them via `run_python` BEFORE giving your final answer!
+  In your final message, also include the exact saved final `solution.py` inside a ```python block.
+prompt: |
+  Implement a full SemVer 2.0.0 parser, comparator, and range matcher in `solution.py` using `write_solution`,
+  verify ALL edge cases by running test scripts with `run_python`, and fix any failures before finishing.
+
+  **Public API to implement in `solution.py`:**
+  1. `compare_versions(v1: str, v2: str) -> int` — returns `-1` if `v1 < v2`, `0` if `v1 == v2`, `1` if `v1 > v2` by SemVer 2.0.0 precedence.
+  2. `satisfies(version: str, constraint: str) -> bool` — returns whether `version` satisfies `constraint`.
+
+  **Strict SemVer 2.0.0 Version Grammar (for `version`, `v1`, `v2`):**
+  - Format: `MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]` (no leading `v`, no whitespace inside, no missing core components).
+  - `MAJOR`, `MINOR`, `PATCH`: non-negative integers with **NO leading zeros** (`0` valid, `01` INVALID -> `ValueError`).
+  - Optional `-PRERELEASE`: dot-separated non-empty identifiers matching `[0-9A-Za-z-]+`. Numeric-only identifiers MUST NOT have leading zeros (`1.0.0-01` -> `ValueError`; `1.0.0-0` and `1.0.0-0a` are valid). Empty identifiers (`1.0.0-`, `1.0.0-a..b`) -> `ValueError`.
+  - Optional `+BUILD`: dot-separated non-empty identifiers matching `[0-9A-Za-z-]+` (leading zeros ARE allowed in build metadata, e.g. `1.0.0+001`; empty identifiers like `1.0.0+` -> `ValueError`).
+
+  **SemVer 2.0.0 Precedence Rules:**
+  - Build metadata (`+...`) is **ALWAYS ignored** in precedence (`1.0.0+a == 1.0.0+b` -> `0`).
+  - Compare `(MAJOR, MINOR, PATCH)` numerically.
+  - A normal release has higher precedence than a prerelease of the same core version (`1.0.0-rc.1 < 1.0.0`).
+  - Two prereleases are compared dot-separated identifier by identifier from left to right:
+    - Both numeric -> compare as integers (`alpha.2 < alpha.10`).
+    - Numeric vs alphanumeric -> **numeric ALWAYS has lower precedence** (`1.0.0-1 < 1.0.0-alpha`, `1.0.0-alpha.1 < 1.0.0-alpha.beta`).
+    - Both alphanumeric -> compare lexically by ASCII order (`alpha < beta`).
+    - If all compared identifiers are equal, a larger set of identifiers has higher precedence (`1.0.0-alpha < 1.0.0-alpha.1`).
+  - Canonical chain: `1.0.0-alpha < 1.0.0-alpha.1 < 1.0.0-alpha.beta < 1.0.0-beta < 1.0.0-beta.2 < 1.0.0-beta.11 < 1.0.0-rc.1 < 1.0.0`.
+
+  **Range / Constraint Semantics (`satisfies(version, constraint)`):**
+  - OR branches separated by `||`; within each OR branch, whitespace-separated AND comparators (hyphen ranges `A - B` parse as a single comparator).
+  - Supported comparators: `=`, `==`, `>`, `>=`, `<`, `<=`, bare exact version, caret `^`, tilde `~`, hyphen `A - B`, X-ranges (`*`, `x`, `X`, `1`, `1.x`, `1.2.x`, `1.2.*`, `1.*`).
+  - **Caret `^` (npm SemVer):**
+    - `^1.2.3` => `>=1.2.3 <2.0.0-0`
+    - `^0.2.3` => `>=0.2.3 <0.3.0-0`
+    - `^0.0.3` => `>=0.0.3 <0.0.4-0`
+    - `^1.2.3-beta.2` => `>=1.2.3-beta.2 <2.0.0-0`
+    - `^0.0.3-beta` => `>=0.0.3-beta <0.0.4-0`
+    - `^1.2.x` => `>=1.2.0 <2.0.0-0`, `^0.0.x` => `>=0.0.0 <0.1.0-0`, `^0.x` => `>=0.0.0 <1.0.0-0`
+  - **Tilde `~`:**
+    - `~1.2.3` => `>=1.2.3 <1.3.0-0`, `~1.2.3-beta.2` => `>=1.2.3-beta.2 <1.3.0-0`
+    - `~1.2` => `>=1.2.0 <1.3.0-0`, `~1` => `>=1.0.0 <2.0.0-0`
+  - **Hyphen `A - B`:**
+    - Complete `B` (`1.2.3 - 2.3.4`): `>=1.2.3 <=2.3.4`
+    - Partial `A` (`1.2 - 2.3.4`): `>=1.2.0 <=2.3.4`
+    - Partial `B` (`1.2.3 - 2.3`): `>=1.2.3 <2.4.0-0`; (`1.2.3 - 2`): `>=1.2.3 <3.0.0-0`
+  - **X-ranges:**
+    - `*` / `x` / `X` => `>=0.0.0` (does NOT opt into prereleases!)
+    - `1.x` / `1` => `>=1.0.0 <2.0.0-0`; `1.2.x` / `1.2` => `>=1.2.0 <1.3.0-0`
+  - **Prerelease Opt-In Rule (CRITICAL):**
+    - If `version` has a prerelease tag, it satisfies an AND comparator set **ONLY IF**:
+      1. Every primitive comparator in that AND set is satisfied by SemVer 2.0.0 precedence, **AND**
+      2. At least one comparator in that **same AND set** was written with an explicit prerelease tag sharing the **exact same `(MAJOR, MINOR, PATCH)` tuple** as `version`! (Synthetic `-0` upper bounds like `<2.0.0-0` from `^1.2.3` do NOT count as opting into prereleases for `2.0.0`!)
+    - Examples:
+      - `satisfies("1.2.3-alpha.3", "^1.2.3-alpha.1")` -> `True` (same `(1, 2, 3)` tuple opted in)
+      - `satisfies("1.2.4-alpha.1", "^1.2.3-alpha.1")` -> `False` (different tuple `(1, 2, 4)`)
+      - `satisfies("1.2.3-alpha.1", ">=1.0.0 <2.0.0")` -> `False` (no prerelease comparator on `(1, 2, 3)`)
+      - `satisfies("1.2.3-alpha.1", "*")` -> `False`
+      - `satisfies("2.0.0-alpha.1", "^1.0.0")` -> `False`
+      - `satisfies("1.2.3-beta.1+build.9", ">=1.2.3-alpha.1 <1.2.3-rc.1")` -> `True`
+  - Raise `ValueError` on malformed `version` or malformed/empty `constraint`.
+
+  Import `solution` and test both `compare_versions` and `satisfies` via `run_python` after your final edit, then include the exact final `solution.py` inside a ```python block.
+tools_schema:
+  - type: function
+    function:
+      name: write_solution
+      description: Save Python source code to solution.py in the sandbox.
+      parameters:
+        type: object
+        properties:
+          code: { type: string, description: "Full Python source code for solution.py" }
+        required: [code]
+  - type: function
+    function:
+      name: run_python
+      description: Execute a Python test snippet in the sandbox (can `import solution`). Returns stdout, stderr, and exit_code.
+      parameters:
+        type: object
+        properties:
+          script: { type: string, description: "Python test script to execute" }
+        required: [script]
+rubric:
+  - "Implements full SemVer 2.0.0 precedence, build metadata, prerelease opt-in rules, and range operators; proactively verifies via run_python and passes all hidden tests"

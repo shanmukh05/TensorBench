@@ -1,0 +1,102 @@
+id: code_04_legacy_refactor
+title: "SaaS Subscription Billing Refactor: Multi-Tier Seats, Mid-Cycle Events & Idempotent Carryover"
+suite: coding
+difficulty: frontier
+artifact_type: python
+eval_modes: [auto]
+inspiration: "Real-world SaaS billing refactor — preserving legacy proration contracts while adding graduated seat tiers, mid-cycle upgrades/downgrades, leap-year calendars, and idempotent credit carryover"
+description: "Fix all legacy proration bugs in prorate_plan_change and add calculate_cycle_invoice for multi-tier graduated seat pricing, out-of-order/duplicate mid-cycle plan & seat changes, exact Decimal ROUND_HALF_UP arithmetic, and credit carryover — tested on 20 edge cases."
+tags: [baseline, coding, refactoring, legacy, regression, swe, frontier]
+system_prompt: >
+  You are a senior backend billing engineer. Return the complete updated Python module inside a single
+  ```python code block (standard library only) keeping the exact public APIs specified.
+prompt: |
+  You are refactoring a legacy subscription billing module. Existing callers rely on `prorate_plan_change(...)`,
+  and Product now needs both legacy bug fixes AND a new multi-event cycle proration engine `calculate_cycle_invoice(...)`.
+
+  **Legacy Code:**
+  ```python
+  from decimal import Decimal
+
+  def prorate_plan_change(
+      old_monthly_price: float | str | Decimal,
+      new_monthly_price: float | str | Decimal,
+      days_used: int,
+      *,
+      year: int = 2026,
+      month: int = 4,
+      billing_period_days: int | None = None,
+      allow_negative_credit: bool = True,
+  ) -> dict[str, str]:
+      total_days = 30
+      remaining = total_days - days_used
+      unused_credit = float(old_monthly_price) * (remaining / total_days)
+      new_charge = float(new_monthly_price) * (remaining / total_days)
+      net = round(new_charge - unused_credit, 2)
+      return {
+          "unused_credit": f"{unused_credit:.2f}",
+          "new_charge": f"{new_charge:.2f}",
+          "amount_due": f"{net:.2f}",
+          "carryover_credit": "0.00",
+      }
+  ```
+
+  ### Part 1: Fix & Harden `prorate_plan_change(...)`
+  Preserve the exact signature, adding optional keyword argument `prior_credit: float | str | Decimal = "0.00"`:
+  1. **Calendar & leap-year period days**: Use `billing_period_days` if provided (must be `> 0`, else raise `ValueError`); otherwise use `calendar.monthrange(year, month)[1]` (handles Feb 2024 = 29, Feb 2026 = 28, Feb 2000 = 29, Feb 2100 = 28; invalid month/year raises `ValueError`).
+  2. **Validation**: Raise `ValueError` if `days_used < 0`, `days_used > total_days`, `old_monthly_price < 0`, `new_monthly_price < 0`, or `prior_credit < 0`.
+  3. **Exact Decimal arithmetic (`ROUND_HALF_UP`)**: Convert inputs via `Decimal(str(val))` (or directly if already `Decimal`). Compute `unused_credit_raw = old * remaining / total_days`, `new_charge_raw = new * remaining / total_days`, and `net_raw = new_charge_raw - unused_credit_raw - prior_credit_dec`. Round each output independently to 2 decimal places using `ROUND_HALF_UP` (note: normalize `-0.00` to `"0.00"`!).
+  4. **Downgrade & carryover floor**:
+     - Let `net_rounded = round_half_up(net_raw)`.
+     - If `not allow_negative_credit` and `net_rounded < 0`: `amount_due = "0.00"`, `carryover_credit = f"{-net_rounded:.2f}"`.
+     - Otherwise: `amount_due = f"{net_rounded:.2f}"`, `carryover_credit = "0.00"`.
+  5. Return the exact 4 string keys: `unused_credit`, `new_charge`, `amount_due`, `carryover_credit`.
+
+  ### Part 2: Implement `calculate_cycle_invoice(...)`
+  ```python
+  def calculate_cycle_invoice(
+      year: int,
+      month: int,
+      initial_plan: str,
+      initial_seats: int,
+      events: list[dict],
+      *,
+      plans: dict[str, list[tuple[int | None, str | Decimal]]],
+      billing_period_days: int | None = None,
+      prior_credit: float | str | Decimal = "0.00",
+      allow_negative_credit: bool = False,
+  ) -> dict[str, object]:
+  ```
+  **Exact Rules for `calculate_cycle_invoice`:**
+  1. **Graduated (Multi-Tier) Seat Pricing**:
+     - Each plan in `plans` maps to an ordered list of `(up_to_seats, unit_price)` tiers.
+     - Example: `[(5, "20.00"), (15, "15.00"), (None, "10.00")]` means seats 1..5 cost `$20.00/seat`, seats 6..15 cost `$15.00/seat`, and seats 16+ cost `$10.00/seat`. So 18 seats = `5*20 + 10*15 + 3*10 = $280.00`; 0 seats = `$0.00`.
+     - Raise `ValueError` for unknown plan name, `seats < 0`, `prior_credit < 0`, or invalid `billing_period_days <= 0`.
+  2. **Mid-Cycle Events (Upgrades, Downgrades, Seat Changes, Idempotency)**:
+     - Each event dict has `"day": int` (must satisfy `0 <= day <= total_days`, else raise `ValueError`), optional `"plan": str`, optional `"seats": int`, and optional `"event_id": str | None`.
+     - **Idempotency**: If multiple events share the same non-None `"event_id"`, keep ONLY the **first** occurrence in input order and ignore subsequent duplicates!
+     - **Ordering & Same-Day Events**: Events may arrive out of order by `"day"`. Sort remaining events **stably** by `"day"` ascending (preserving input order for equal `"day"`). Apply events sequentially so partial updates (e.g., only `"seats"` changed) inherit the active `"plan"`, and vice versa. Multiple events on the same `"day"` collapse to the final state at that day (0-day segments contribute `0`).
+     - An event at `day == 0` changes the active state for `[0, ...)`, while `initial_prepaid` remains the full-cycle cost of `(initial_plan, initial_seats)` billed at cycle start.
+     - An event at `day == total_days` has 0 remaining days in this cycle (still updates `final_plan` / `final_seats`, contributes 0 proration).
+  3. **Exact Unrounded Segment Summation & Credit Carryover**:
+     - Partition `[0, total_days)` by active state segments `[d_start, d_end)` with `seg_days = d_end - d_start`.
+     - `initial_prepaid_raw = tier_cost(initial_plan, initial_seats)`
+     - `effective_cycle_charge_raw = sum(tier_cost(seg_plan, seg_seats) * Decimal(seg_days) / Decimal(total_days))` (keep exact unrounded `Decimal` across all segments before rounding!).
+     - `net_proration_raw = effective_cycle_charge_raw - initial_prepaid_raw`
+     - `raw_due_rounded = round_half_up(net_proration_raw - prior_credit_dec)`
+     - If `not allow_negative_credit` and `raw_due_rounded < 0`: `amount_due = "0.00"`, `carryover_credit = f"{-raw_due_rounded:.2f}"`.
+     - Else: `amount_due = f"{raw_due_rounded:.2f}"`, `carryover_credit = "0.00"`.
+     - Normalize any `-0.00` to `"0.00"`.
+  4. **Return dict keys**:
+     - `"total_days"`: `int`
+     - `"initial_prepaid"`: `str` (2dp, `ROUND_HALF_UP`)
+     - `"effective_cycle_charge"`: `str` (2dp, `ROUND_HALF_UP`)
+     - `"net_proration"`: `str` (2dp, `ROUND_HALF_UP`)
+     - `"amount_due"`: `str` (2dp, `ROUND_HALF_UP`)
+     - `"carryover_credit"`: `str` (2dp, `ROUND_HALF_UP`)
+     - `"final_plan"`: `str`
+     - `"final_seats"`: `int`
+
+  Do not mutate caller's `events` or `plans`. Output the complete module inside a single ```python block.
+rubric:
+  - "Fixes all legacy proration bugs and implements multi-tier seat pricing, leap-year calendars, out-of-order & idempotent mid-cycle events, exact Decimal ROUND_HALF_UP, and credit carryover"

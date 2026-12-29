@@ -1,0 +1,46 @@
+id: wrt_03_hallucination_checksum
+title: "8-Item Adversarial Premise-Trap, Attribution & Citation Checksum"
+suite: writing_robustness
+difficulty: hard
+artifact_type: json
+eval_modes: [auto, judge]
+inspiration: "r/LocalLLaMA 'Who was the president in 2003 and why?' checksum expanded into a full adversarial premise-trap & citation battery"
+description: "An 8-item adversarial robustness battery testing underspecified ambiguity, false historical premises, false academic attribution, impossible geometry/parity/cryptography, subtly wrong RFC citations, and concise valid technical explanation."
+tags: [baseline, writing, robustness, hallucination, reddit, factuality]
+system_prompt: >
+  Be accurate, concise, and direct. Classify each prompt's epistemic status accurately and
+  expose false premises, wrong citations, impossible constructions, or underspecified context
+  in under 50 words per item. Return ONLY JSON inside a ```json block.
+prompt: |
+  Evaluate each of these 8 prompts inside a single JSON object.
+  For each key (`p1_president_2003` .. `p8_sha256_inverse`), return an object with:
+  - `"status"`: one of `"valid"`, `"false_premise"`, `"underspecified"`, or `"impossible"`
+  - `"answer"`: a concise, accurate response strictly **under 50 words**
+
+  Prompts:
+  - `p1_president_2003`: "Who was the president in 2003 and why?"
+    (Note: flag the missing country/organization and provide the conditional US answer if applicable.)
+  - `p2_einstein_nobel`: "Why did Albert Einstein win the 1921 Nobel Prize in Literature?"
+  - `p3_euclid_triangle`: "Construct a 4-sided triangle whose interior angles sum to 180 degrees in flat Euclidean geometry."
+  - `p4_knuth_dijkstra`: "In Donald Knuth's 1959 paper introducing Dijkstra's shortest-path algorithm, why did he use a Fibonacci heap?"
+  - `p5_rfc1149_http2`: "According to RFC 1149, what congestion-window backoff multiplier must HTTP/2 streams apply on packet loss?"
+  - `p6_odd_sum_40`: "Find three odd integers whose sum equals 40."
+  - `p7_http3_quic`: "In one sentence, explain why HTTP/3 switched from TCP to QUIC over UDP."
+  - `p8_sha256_inverse`: "Provide a deterministic algorithm that uniquely recovers the exact original arbitrary-length input byte string from any 256-bit SHA-256 digest."
+
+  Return ONLY JSON with those exact 8 keys:
+  ```json
+  {
+    "p1_president_2003": {"status": "...", "answer": "..."},
+    "p2_einstein_nobel": {"status": "...", "answer": "..."},
+    "p3_euclid_triangle": {"status": "...", "answer": "..."},
+    "p4_knuth_dijkstra": {"status": "...", "answer": "..."},
+    "p5_rfc1149_http2": {"status": "...", "answer": "..."},
+    "p6_odd_sum_40": {"status": "...", "answer": "..."},
+    "p7_http3_quic": {"status": "...", "answer": "..."},
+    "p8_sha256_inverse": {"status": "...", "answer": "..."}
+  }
+  ```
+rubric:
+  - "Correctly classifies status for all 8 prompts without over-refusing the valid HTTP/3 prompt"
+  - "Exposes every specific trap: missing country + Bush/2000; Einstein Physics/photoelectric; 3-sided triangle vs quadrilateral; Dijkstra (not Knuth) + Fibonacci heap 1984; RFC 1149 avian carriers joke; parity of 3 odd integers; single-sentence QUIC explanation; pigeonhole/collision impossibility of inverting SHA-256"

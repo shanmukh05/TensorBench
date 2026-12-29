@@ -1,0 +1,18 @@
+id: math_05_frontier_number_theory
+title: "Frontier Number Theory: Singular Hensel Lifting, Multisection, LTE & Kummer"
+suite: math
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+inspiration: "USAMO / Putnam / FrontierMath exact modular arithmetic, singular Hensel lifting, roots-of-unity multisection, p=2 LTE, and Kummer's theorem"
+description: "Four seeded Olympiad/Frontier number-theory problems: CRT cubic root counting with singular Hensel lifting, 4-way weighted binomial multisection mod 100,000, p=2 Lifting-The-Exponent valuation, and base-3 Kummer binomial valuation."
+tags: [baseline, math, frontier, number-theory, combinatorics, olympiad, seeded]
+prompt_generator: build_prompt
+system_prompt: >
+  Derive all four exact integer answers analytically using CRT, Hensel lifting, roots-of-unity multisection, LTE, and Kummer's theorem.
+  Return ONLY one valid JSON object with the exact requested keys, with no surrounding prose.
+prompt: "Seeded four-part Olympiad number theory battery."
+rubric:
+  - "Counts cubic roots mod 2^3 * 3^3 * 5^2 * 7 accurately including singular Hensel lifting mod 3^3."
+  - "Evaluates the 4-way weighted binomial multisection mod 100,000 via 4th roots of unity."
+  - "Applies p=2 Lifting The Exponent Lemma accurately (including v_2(a+b) - 1) and Kummer's base-3 carry theorem."

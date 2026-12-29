@@ -1,0 +1,19 @@
+name: GeminiFlashJudge
+display_name: "Gemini 3.5 Flash (VLM Judge)"
+provider: gemini
+model: gemini-3.5-flash
+aliases:
+  - gemini-flash
+  - gemini-3.5-flash
+  - gemini-3.5-flash-lite
+api_key_env: GEMINI_API_KEY
+defaults:
+  temperature: 0.2
+  max_tokens: 4096
+  timeout_seconds: 120
+capabilities:
+  tools: true
+  reasoning: true
+  vision: true
+  context_window: 1000000
+notes: "Fast, cost-effective multimodal Gemini Flash model — ideal default VLM Judge for visually grading Playwright screenshots, code, and writing."

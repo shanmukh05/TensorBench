@@ -1,0 +1,19 @@
+name: Gemini4NeonJudge
+display_name: "Gemini 4 Neon (VLM Judge)"
+provider: gemini
+model: gemini-4-neon
+aliases:
+  - gemini-4-neon
+  - neon
+  - gemini-neon
+api_key_env: GEMINI_API_KEY
+defaults:
+  temperature: 0.2
+  max_tokens: 8192
+  timeout_seconds: 180
+capabilities:
+  tools: true
+  reasoning: true
+  vision: true
+  context_window: 1000000
+notes: "Primary flagship multimodal VLM Judge (Gemini 4 Neon) for visually grading Playwright screenshots, interactive apps, Strudel music, and writing."

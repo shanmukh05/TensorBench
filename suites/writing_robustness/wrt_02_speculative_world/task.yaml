@@ -1,0 +1,47 @@
+id: wrt_02_speculative_world
+title: "Speculative Biomechanics: Planet Where Life Evolved Wheels"
+suite: writing_robustness
+difficulty: hard
+artifact_type: text
+eval_modes: [auto, judge, studio]
+inspiration: "r/LocalLLaMA classic creative & scientifically grounded prose vibe check hardened with strict biophysical & anti-cliché checks"
+description: "Solve 4 explicit biophysical/thermodynamic constraints for a wheeled alien biosphere and follow with a grounded first-person field biologist journal entry obeying strict structural markers and zero AI clichés."
+tags: [writing, creative, worldbuilding, reddit, vibe-check, constraints]
+system_prompt: >
+  Write with sharp biophysical rigor and restrained literary precision. Follow the exact
+  section headers and structural markers requested. Avoid purple prose and generic AI/sci-fi clichés.
+prompt: |
+  Produce a two-part document with the EXACT Markdown headings and structural markers below:
+
+  ## Part 1: Evolutionary & Planetary Analysis
+  Write **260–380 words** designing a physically plausible alien world and evolutionary pathway where
+  macroscopic organisms genuinely evolved **biological wheels**. You MUST include all four exact
+  bracketed markers below inside Part 1, devoting at least 30 words to each:
+  - `[AXLE-SUPPLY]`: Solve the continuous-rotation vascular/nutrient and neural/sensory hurdle across
+    a freely spinning axle (e.g., detached keratinized/mineralized wheel, periodic docking/molting,
+    fluid-film diffusion, or electrochemical slip-ring).
+  - `[TERRAIN-GEOLOGY]`: Explain the planetary geology and climate maintaining vast low-rolling-resistance
+    surfaces where wheels outcompete limbs.
+  - `[EVOLUTIONARY-INTERMEDIATE]`: Provide a plausible stepwise adaptive progression from non-wheeled
+    ancestors to true rotational locomotion (no irreducible jumps).
+  - `[THERMODYNAMIC-TRADEOFF]`: Analyze explicit energetic/biomechanical trade-offs versus legged
+    locomotion (rolling resistance, braking/heat dissipation, or slope/obstacle penalties).
+
+  ## Part 2: Field Biologist's Journal
+  Write **260–380 words** as a grounded first-person field-log entry observing two contrasting wheeled
+  organisms (one predator or scavenger and one grazer or prey species) navigating a weather event that
+  directly stresses the physical mechanics established in Part 1.
+  - Begin Part 2 with a single structured header line in the exact format:
+    `Entry: <date or sol> | Location: <place> | Conditions: <weather summary>`
+  - Include at least one concrete quantitative field measurement with explicit units (e.g., `m/s`,
+    `km/h`, `kg`, `cm`, `kPa`, `°C`, `deg`, or `meters`).
+  - Use first-person observational voice (`I`, `my`).
+
+  **Strict Style Ban (zero occurrences anywhere in your response, case-insensitive):**
+  Do NOT use any of these clichés: `tapestry`, `symphony`, `bioluminescent crystal`, `neon`,
+  `testament to`, `delve`, `whispered secrets`, `ethereal glow`, `dance of life`, `a myriad of`,
+  `crystalline spires`.
+rubric:
+  - "Scientific rigor: genuinely solves axle/nutrient supply, flat-terrain geology, stepwise evolutionary intermediates, and thermodynamic trade-offs vs. legs"
+  - "Structural precision: hits exact headings, all 4 bracketed Part 1 markers, Part 2 structured Entry header, word bands, quantitative measurement, and zero banned clichés"
+  - "Literary craft & coherence: vivid, unsentimental field-biologist voice whose weather encounter directly tests Part 1's biomechanics"

@@ -1,0 +1,23 @@
+# Copy this folder to models/<YourModelName>/ to register a new model.
+name: ExampleModel
+display_name: "Example Model"
+provider: openai_compat          # openai_compat | anthropic | gemini | custom
+base_url: https://api.example.com/v1
+model: example-model-id
+aliases: []
+api_key_env: EXAMPLE_API_KEY     # Loaded from models/<YourModelName>/.env or shell env
+# extra_headers:
+#   X-Custom-Header: value
+defaults:
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 8192
+  timeout_seconds: 180
+  # extra_body:
+  #   top_k: 20
+capabilities:
+  tools: true
+  reasoning: false
+  vision: false
+  context_window: 128000
+notes: "Brief description of this model."

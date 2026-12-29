@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TensorBench — Interactive Frontier LLM Evaluation Studio</title>
+  <meta name="description" content="TensorBench: Interactive frontier LLM evaluation showcase across Creative Code-to-Image, Strudel Music, WebDev, 3D GameDev, Logic, Frontier Math, SWE, Agentic Tool Use, Long-Context, AA-Omniscience, and Vision." />
+  <meta property="og:title" content="TensorBench — Interactive Frontier LLM Evaluation Studio" />
+  <meta property="og:description" content="Play live model-generated games, inspect p5.js/SVG/GLSL art, listen to Strudel music, and compare frontier models across 11 suites & 68 tasks." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #06080e;
+      --bg-elev: #0c101b;
+      --bg-card: #111726;
+      --bg-hover: #172035;
+      --border: #1e2a42;
+      --border-hi: #32446a;
+      --text: #f1f5fb;
+      --muted: #8b9cb8;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --purple: #a78bfa;
+      --pink: #f472b6;
+      --radius: 14px;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: var(--sans); min-height: 100vh; -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(60% 42% at 18% 0%, rgba(99, 102, 241, 0.14), transparent 65%),
+        radial-gradient(48% 36% at 88% 4%, rgba(34, 211, 238, 0.10), transparent 62%);
+    }
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 60;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 11px 24px; background: rgba(6, 8, 14, 0.84);
+      backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15.5px; letter-spacing: -0.025em; }
+    .brand-dot {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: linear-gradient(135deg, #6366f1 0%, #22d3ee 100%);
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+      display: grid; place-items: center; font-family: var(--mono); font-size: 12px; font-weight: 800; color: #fff;
+    }
+    .nav-tabs {
+      display: flex; gap: 4px; background: var(--bg-elev); padding: 4px;
+      border-radius: 11px; border: 1px solid var(--border);
+    }
+    .nav-tab {
+      border: 0; background: transparent; color: var(--muted); padding: 7px 14px;
+      border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 0.16s;
+    }
+    .nav-tab:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+    .nav-tab.active { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; box-shadow: 0 2px 10px rgba(99,102,241,0.35); }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    select, button, input {
+      font-family: inherit; font-size: 12.5px; color: var(--text);
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 9px;
+      padding: 7px 11px; outline: none; transition: 0.15s;
+    }
+    select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99,102,241,0.18); }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { background: var(--bg-hover); border-color: var(--border-hi); }
+    button.primary { background: linear-gradient(135deg, #6366f1, #4f46e5); border-color: #6366f1; color: #fff; }
+    button.primary:hover { filter: brightness(1.1); }
+    button.ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+    button.ghost:hover { color: var(--text); background: var(--bg-elev); }
+    button.small { padding: 5px 10px; font-size: 11.5px; border-radius: 7px; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .container { position: relative; z-index: 1; max-width: 1500px; margin: 0 auto; padding: 24px 24px 72px; }
+
+    /* Showcase Hero Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(17,23,38,0.92) 0%, rgba(12,16,27,0.96) 100%);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px 24px; margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap;
+    }
+    .hero-title { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hero-desc { color: var(--muted); font-size: 13px; margin: 5px 0 0; max-width: 720px; }
+    .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* KPI Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px 17px; position: relative; overflow: hidden;
+    }
+    .kpi::after {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(99,102,241,0.5), transparent); opacity: 0.6;
+    }
+    .kpi-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 27px; font-weight: 800; margin-top: 6px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    /* Analytics Row: Radar + Suite Bars */
+    .analytics-grid { display: grid; grid-template-columns: 380px 1fr; gap: 16px; margin-bottom: 20px; }
+    @media (max-width: 1024px) { .analytics-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px; margin-bottom: 18px;
+    }
+    .analytics-grid .panel { margin-bottom: 0; }
+    .panel-title {
+      font-size: 13.5px; font-weight: 700; margin: 0 0 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .suite-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 11px 22px; }
+    .sbar-row { display: flex; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px 6px; border-radius: 8px; transition: 0.14s; }
+    .sbar-row:hover { background: rgba(255,255,255,0.03); }
+    .sbar-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; }
+    .sbar-track { height: 7px; background: #070a11; border-radius: 99px; overflow: hidden; border: 1px solid #1a2336; }
+    .sbar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+
+    .tok-bar { height: 5px; background: #070a11; border-radius: 99px; overflow: hidden; display: flex; margin-top: 4px; }
+    .tok-think { background: var(--amber); height: 100%; }
+    .tok-ans { background: var(--accent-2); height: 100%; }
+
+    /* Filter Toolbar */
+    .filter-toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .search-input { flex: 1; min-width: 220px; max-width: 380px; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+    .chip {
+      padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      background: var(--bg-elev); border: 1px solid var(--border); color: var(--muted); cursor: pointer; transition: 0.14s;
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-hi); }
+    .chip.active { background: var(--accent-soft); border-color: var(--accent); color: #d6dcff; }
+
+    /* Showcase Gallery Cards */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(335px, 1fr)); gap: 16px; }
+    .task-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: 0.18s;
+      position: relative;
+    }
+    .task-card:hover {
+      border-color: var(--accent); transform: translateY(-3px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(99, 102, 241, 0.25);
+    }
+    .card-thumb {
+      height: 192px; background: #070a10; border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .card-thumb iframe {
+      width: 200%; height: 200%; transform: scale(0.5); transform-origin: top left;
+      border: 0; pointer-events: none; background: #0b0d12;
+    }
+    .card-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+    .task-card:hover .card-thumb img { transform: scale(1.03); }
+    .card-thumb pre {
+      margin: 0; padding: 13px; font-family: var(--mono); font-size: 11px; color: #b4c4de;
+      width: 100%; height: 100%; overflow: hidden; white-space: pre-wrap; line-height: 1.48;
+      mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+    }
+    .thumb-tag {
+      position: absolute; bottom: 8px; right: 8px; z-index: 2;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 6px;
+      background: rgba(6, 8, 14, 0.82); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.12); color: #e2e8f0;
+    }
+    .card-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 700;
+      background: var(--bg-elev); border: 1px solid var(--border); color: var(--muted);
+    }
+    .pill.pass { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.45); color: var(--green); }
+    .pill.fail { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.45); color: var(--red); }
+    .pill.warn { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.45); color: var(--amber); }
+    .pill.info { background: rgba(34, 211, 238, 0.12); border-color: rgba(34, 211, 238, 0.4); color: var(--accent-2); }
+    .pill.purple { background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.45); color: var(--purple); }
+    .card-title { font-size: 14.5px; font-weight: 700; margin: 0; line-height: 1.3; letter-spacing: -0.01em; }
+    .card-summary { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .card-footer {
+      margin-top: auto; padding-top: 9px; border-top: 1px solid #1a2336;
+      display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--muted); font-family: var(--mono);
+    }
+    .card-footer-row { display: flex; justify-content: space-between; }
+
+    /* Interactive Stage Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100; background: rgba(3, 5, 10, 0.86);
+      backdrop-filter: blur(10px); display: none; padding: 18px; overflow: auto;
+    }
+    .modal-backdrop.open { display: flex; justify-content: center; align-items: flex-start; }
+    .modal {
+      width: min(1340px, 100%); background: var(--bg-card); border: 1px solid var(--border-hi);
+      border-radius: 16px; overflow: hidden; box-shadow: 0 28px 90px rgba(0, 0, 0, 0.78);
+    }
+    .modal-head {
+      padding: 14px 20px; background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
+    .stage-frame-wrap {
+      background: #05070c; border: 1px solid var(--border); border-radius: 11px; overflow: hidden;
+      display: flex; justify-content: center;
+    }
+    .stage-frame { width: 100%; height: 610px; border: 0; background: #0b0d12; transition: width 0.2s; }
+    .stage-frame.mobile { width: 390px; }
+    .shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+    .shot-card { background: #070a10; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .shot-card img { width: 100%; display: block; max-height: 290px; object-fit: contain; background: #05070b; }
+    .shot-cap { padding: 7px 10px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); }
+
+    .code-box {
+      background: #070a10; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; font-family: var(--mono); font-size: 12px; line-height: 1.5;
+      max-height: 460px; overflow: auto; white-space: pre-wrap; color: #d5e0f2;
+    }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; background: var(--bg-elev); }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .turn-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; margin-bottom: 8px; font-size: 12px; }
+    .empty-state { text-align: center; padding: 56px 24px; color: var(--muted); background: var(--bg-card); border: 1px dashed var(--border); border-radius: var(--radius); }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 200;
+      background: #182238; border: 1px solid var(--accent); color: #fff;
+      padding: 10px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5); opacity: 0; transform: translateY(10px);
+      transition: 0.2s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">TB</div>
+      <span>TensorBench</span>
+      <span id="staticBadge" class="pill purple hidden">Static Showcase</span>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="showcase">Model Showcase</button>
+      <button class="nav-tab" data-tab="matrix">Leaderboard &amp; Pareto</button>
+      <button class="nav-tab" data-tab="arena">Side-by-Side Arena</button>
+      <button class="nav-tab" data-tab="explorer">Suites &amp; Runner</button>
+    </nav>
+    <div class="controls">
+      <select id="runSelect" title="Select evaluation run"></select>
+      <select id="modelSelect" title="Select model to showcase"></select>
+      <a id="catalogLink" href="/catalog" target="_blank"><button class="ghost small">📖 Task Catalog</button></a>
+      <button id="refreshBtn" class="ghost small" title="Reload latest results">↻</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: MODEL SHOWCASE -->
+    <section id="tab-showcase">
+      <div class="hero-banner">
+        <div>
+          <h1 class="hero-title">
+            <span id="heroModelTitle">Model Showcase</span>
+            <span id="modelMetaBadge" class="pill info"></span>
+          </h1>
+          <p id="heroModelNotes" class="hero-desc">Interactive frontier benchmark results across 11 capability suites — click any card to interact with live apps, 3D games, Strudel music, Playwright captures, and VLM judge critiques.</p>
+        </div>
+        <div class="hero-actions">
+          <button id="shareModelBtn" class="ghost small">🔗 Copy View Link</button>
+        </div>
+      </div>
+
+      <div id="kpiGrid" class="kpi-grid"></div>
+
+      <div class="analytics-grid">
+        <div class="panel">
+          <div class="panel-title"><span>11-Suite Capability Radar</span><span class="pill">0–100%</span></div>
+          <div id="radarChart" style="display:flex; justify-content:center; align-items:center;"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><span>Suite Breakdown (Click a Suite to Filter)</span><span class="pill info" id="suiteSummaryPill"></span></div>
+          <div id="suiteBars" class="suite-bars"></div>
+        </div>
+      </div>
+
+      <div class="filter-toolbar">
+        <input id="cardSearch" class="search-input" type="search" placeholder="Filter tasks by title, ID, or keyword..." />
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="statusChips">
+          <button class="chip active" data-status="all">All Status</button>
+          <button class="chip" data-status="pass">Passed</button>
+          <button class="chip" data-status="fail">Failed</button>
+          <button class="chip" data-status="trunc">Truncated</button>
+          <button class="chip" data-status="visual">Visual / Playable</button>
+        </div>
+      </div>
+
+      <div id="suiteChips" class="chips"></div>
+      <div id="cardsGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- TAB 2: MATRIX, LEADERBOARD & PARETO CHART -->
+    <section id="tab-matrix" class="hidden">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Efficiency Frontier (Pareto Chart — X/Twitter Ready)</span>
+          <div style="display:flex; gap:6px;">
+            <button id="paretoTokBtn" class="primary small">Score vs. Output Tokens</button>
+            <button id="paretoLatBtn" class="small">Score vs. Latency (s)</button>
+          </div>
+        </div>
+        <div id="paretoChart" style="width:100%; overflow-x:auto;"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span>Model Summary &amp; Arena Elo Leaderboard</span></div>
+        <div style="overflow-x:auto"><table id="leaderboardTable"></table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span>Model × Task Score Matrix</span></div>
+        <div style="overflow-x:auto"><table id="matrixTable"></table></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SIDE-BY-SIDE ARENA -->
+    <section id="tab-arena" class="hidden">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Side-by-Side Interactive Comparison &amp; Blind Voting</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="arenaTaskSelect"></select>
+            <select id="arenaModelA"></select>
+            <span style="color:var(--muted)">vs</span>
+            <select id="arenaModelB"></select>
+            <label style="font-size:12px; display:flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="blindToggle" /> Blind Mode
+            </label>
+          </div>
+        </div>
+        <div id="arenaStage" class="two-col"></div>
+        <div id="arenaVoteBar" style="margin-top:16px; display:flex; justify-content:center; gap:12px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SUITE EXPLORER & LIVE RUNNER -->
+    <section id="tab-explorer" class="hidden">
+      <div class="panel">
+        <div class="panel-title">
+          <span>All TestSuites — Browse Prompts &amp; Trigger Live Single-Task Runs</span>
+          <div id="liveRunnerControls" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label style="font-size:12px; display:flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="liveBrowserToggle" checked /> Playwright Render
+            </label>
+            <span style="font-size:12px; color:var(--muted)">VLM Judge:</span>
+            <select id="liveJudgeSelect"></select>
+          </div>
+        </div>
+        <div id="explorerList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- INTERACTIVE STAGE MODAL -->
+  <div id="stageModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div id="modalTitle" style="font-weight:700; font-size:16px;"></div>
+          <div id="modalSub" style="font-size:11.5px; color:var(--muted); margin-top:3px; font-family:var(--mono);"></div>
+        </div>
+        <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
+          <button id="modalPrevBtn" class="ghost small" title="Previous task (←)">← Prev</button>
+          <button id="modalNextBtn" class="ghost small" title="Next task (→)">Next →</button>
+          <button id="modalCopyLinkBtn" class="ghost small">🔗 Share</button>
+          <div id="modalJudgeControls" style="display:flex; gap:6px; align-items:center;">
+            <select id="modalJudgeSelect" title="Select VLM/LLM judge model"></select>
+            <button id="modalRunJudgeBtn" class="primary small">⚖ Run VLM Judge</button>
+          </div>
+          <button id="modalCloseBtn" class="small">✕ Esc</button>
+        </div>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STATIC_DATA = window.__STATIC_DATA__ || null;
+    const IS_STATIC = Boolean(STATIC_DATA);
+    const STATIC_BASE = window.location.pathname.startsWith("/tensorbench") ? "/tensorbench" : ".";
+    function resolveStaticUrl(u) {
+      if (!u || !IS_STATIC) return u;
+      return u.startsWith("./") ? `${STATIC_BASE}/${u.slice(2)}` : u;
+    }
+
+    const state = {
+      overview: null,
+      runId: IS_STATIC ? STATIC_DATA.run_id : "latest_merged",
+      results: [],
+      votes: { votes: [], elo: [] },
+      selectedModel: "",
+      selectedSuite: "all",
+      selectedStatus: "all",
+      searchQuery: "",
+      paretoAxis: "tokens",
+      filteredList: [],
+      activeIdx: -1,
+      activeResult: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function scoreColor(score) {
+      if (score == null) return "#64748b";
+      if (score >= 0.8) return "#34d399";
+      if (score >= 0.5) return "#fbbf24";
+      return "#f87171";
+    }
+
+    function scorePill(res) {
+      if (res.status === "error") return `<span class="pill fail">ERROR</span>`;
+      if (res.final_score != null) {
+        const pct = Math.round(res.final_score * 100);
+        const cls = res.final_score >= 0.8 ? "pass" : (res.final_score >= 0.5 ? "warn" : "fail");
+        const std = res.trial_std_score != null ? ` ±${Math.round(res.trial_std_score * 100)}%` : "";
+        return `<span class="pill ${cls}">${pct}%${std}</span>`;
+      }
+      if (res.verification && res.verification.passed != null) {
+        return res.verification.passed ? `<span class="pill pass">PASS</span>` : `<span class="pill fail">FAIL</span>`;
+      }
+      return `<span class="pill info">VISUAL</span>`;
+    }
+
+    function tokenBreakdownBar(usage) {
+      const comp = (usage && usage.completion_tokens) || 0;
+      const reason = Math.min(comp, (usage && usage.reasoning_tokens) || 0);
+      if (!comp) return "";
+      const rPct = Math.round((reason / comp) * 100);
+      return `
+        <div class="tok-bar" title="Reasoning: ${reason.toLocaleString()} tok (${rPct}%) | Answer: ${(comp - reason).toLocaleString()} tok (${100 - rPct}%)">
+          <div class="tok-think" style="width:${rPct}%"></div>
+          <div class="tok-ans" style="width:${100 - rPct}%"></div>
+        </div>`;
+    }
+
+    function renderRadarChart(suiteEntries) {
+      const N = suiteEntries.length;
+      if (!N) return;
+      const cx = 175, cy = 152, R = 104;
+      const shortNames = {
+        creative_image: "Image", creative_music: "Music", webdev: "WebDev", gamedev: "GameDev",
+        logic: "Logic", math: "Math", coding: "Coding", agentic_tools: "Agentic",
+        long_context_factuality: "LongCtx", writing_robustness: "Writing", vision: "Vision",
+      };
+      const pt = (idx, r) => {
+        const ang = -Math.PI / 2 + (idx * 2 * Math.PI) / N;
+        return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+      };
+      const rings = [0.25, 0.5, 0.75, 1.0].map((frac) => {
+        const pts = suiteEntries.map((_, i) => pt(i, R * frac).map((v) => v.toFixed(1)).join(",")).join(" ");
+        return `<polygon points="${pts}" fill="none" stroke="#1e2a42" stroke-width="1" stroke-dasharray="${frac === 1 ? "" : "3 3"}"/>`;
+      }).join("");
+
+      const spokes = suiteEntries.map((s, i) => {
+        const [x2, y2] = pt(i, R);
+        const [lx, ly] = pt(i, R + 22);
+        const anchor = Math.abs(lx - cx) < 12 ? "middle" : (lx > cx ? "start" : "end");
+        return `
+          <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#1e2a42" stroke-width="1"/>
+          <text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" fill="#cbd5e1" font-size="10.5" font-weight="600" text-anchor="${anchor}">${shortNames[s.id] || s.id}</text>
+        `;
+      }).join("");
+
+      const polyPts = suiteEntries.map((s, i) => pt(i, R * (s.avg ?? 0)).map((v) => v.toFixed(1)).join(",")).join(" ");
+      const dots = suiteEntries.map((s, i) => {
+        const [x, y] = pt(i, R * (s.avg ?? 0));
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${scoreColor(s.avg)}" stroke="#06080e" stroke-width="1.5"><title>${esc(s.title)}: ${s.avg != null ? Math.round(s.avg*100) + "%" : "—"}</title></circle>`;
+      }).join("");
+
+      $("radarChart").innerHTML = `
+        <svg viewBox="0 0 350 304" style="width:100%; max-width:345px; height:auto;">
+          <defs>
+            <linearGradient id="radarGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#6366f1" stop-opacity="0.42"/>
+              <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.28"/>
+            </linearGradient>
+          </defs>
+          ${rings}${spokes}
+          <polygon points="${polyPts}" fill="url(#radarGrad)" stroke="#6366f1" stroke-width="2"/>
+          ${dots}
+        </svg>`;
+    }
+
+    async function loadAll() {
+      if (IS_STATIC) {
+        $("staticBadge").classList.remove("hidden");
+        $("refreshBtn").classList.add("hidden");
+        $("modalJudgeControls").classList.add("hidden");
+        $("liveRunnerControls").classList.add("hidden");
+        $("catalogLink").href = `${STATIC_BASE}/catalog.html`;
+        state.overview = STATIC_DATA.overview;
+        state.votes = STATIC_DATA.votes || { votes: [], elo: [] };
+        state.results = (STATIC_DATA.results || []).map((r) => ({
+          ...r,
+          preview_url: resolveStaticUrl(r.preview_url),
+          screenshot_url: resolveStaticUrl(r.screenshot_url),
+          frame2_url: resolveStaticUrl(r.frame2_url),
+          mobile_url: resolveStaticUrl(r.mobile_url),
+          input_image_urls: (r.input_image_urls || []).map(resolveStaticUrl),
+        }));
+        populateSelectors();
+        finishRunLoad();
+        applyDeepLink();
+        return;
+      }
+      const [ov, vt] = await Promise.all([
+        fetch("/api/overview").then((r) => r.json()),
+        fetch("/api/votes").then((r) => r.json()),
+      ]);
+      state.overview = ov;
+      state.votes = vt;
+      populateSelectors();
+      await loadRun(state.runId);
+      applyDeepLink();
+    }
+
+    function applyDeepLink() {
+      const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const m = params.get("model");
+      const s = params.get("suite");
+      const t = params.get("task");
+      if (m && [...$("modelSelect").options].some((o) => o.value === m)) {
+        state.selectedModel = m;
+        $("modelSelect").value = m;
+      }
+      if (s) state.selectedSuite = s;
+      renderShowcase();
+      if (t) {
+        const idx = state.filteredList.findIndex((r) => r.task_id === t);
+        if (idx >= 0) openStageModal(state.filteredList[idx], idx);
+        else {
+          const any = state.results.find((r) => r.task_id === t && r.model_name === state.selectedModel);
+          if (any) openStageModal(any, -1);
+        }
+      }
+    }
+
+    function populateSelectors() {
+      const runSel = $("runSelect");
+      const prevRun = runSel.value || state.runId;
+      runSel.innerHTML = IS_STATIC
+        ? `<option value="${esc(state.runId)}">${esc(state.runId)} (${state.results.length} results)</option>`
+        : `<option value="latest_merged">All Runs (Latest Merged)</option>` +
+          state.overview.runs.map((r) => `<option value="${esc(r.run_id)}">${esc(r.run_id)} (${r.result_count} results)</option>`).join("");
+      runSel.value = [...runSel.options].some((o) => o.value === prevRun) ? prevRun : runSel.options[0]?.value;
+      state.runId = runSel.value;
+
+      const judgeModels = state.overview.models;
+      const defaultJudge =
+        judgeModels.find((m) => m.name.toLowerCase().includes("gemini4neon")) ||
+        judgeModels.find((m) => m.name.toLowerCase().includes("geminiflash")) ||
+        judgeModels[0];
+      $("liveJudgeSelect").innerHTML = `<option value="">No Judge</option>` +
+        judgeModels.map((m) => `<option value="${esc(m.name)}" ${defaultJudge && m.name === defaultJudge.name ? "selected" : ""}>${esc(m.display_name)}</option>`).join("");
+      $("modalJudgeSelect").innerHTML = judgeModels.map((m) =>
+        `<option value="${esc(m.name)}" ${defaultJudge && m.name === defaultJudge.name ? "selected" : ""}>${esc(m.display_name)}</option>`
+      ).join("");
+    }
+
+    async function loadRun(runId) {
+      if (IS_STATIC) return;
+      state.runId = runId;
+      const data = await fetch(`/api/runs/${encodeURIComponent(runId)}`).then((r) => r.json());
+      state.results = data.results || [];
+      finishRunLoad();
+    }
+
+    function finishRunLoad() {
+      const modelNames = [...new Set([
+        ...state.results.map((r) => r.model_name),
+        ...state.overview.models.filter((m) => !m.name.toLowerCase().endsWith("judge")).map((m) => m.name),
+      ])];
+      const mSel = $("modelSelect");
+      const prevM = state.selectedModel || mSel.value;
+      mSel.innerHTML = modelNames.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+      state.selectedModel = modelNames.includes(prevM) ? prevM : (modelNames[0] || "");
+      mSel.value = state.selectedModel;
+
+      renderShowcase();
+      renderMatrix();
+      renderArenaControls();
+      renderExplorer();
+    }
+
+    function renderShowcase() {
+      const mResults = state.results.filter((r) => r.model_name === state.selectedModel);
+      const mInfo = state.overview.models.find((m) => m.name === state.selectedModel);
+      $("heroModelTitle").textContent = mInfo ? mInfo.display_name : (state.selectedModel || "Model Showcase");
+      $("modelMetaBadge").textContent = mInfo ? `${mInfo.model} · ${mInfo.provider}` : state.selectedModel;
+      if (mInfo && mInfo.notes) $("heroModelNotes").textContent = mInfo.notes;
+
+      const scores = mResults.map((r) => r.final_score).filter((x) => x != null);
+      const avgScore = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length) * 100 : null;
+      const autoRes = mResults.filter((r) => r.verification && r.verification.passed != null);
+      const autoPass = autoRes.filter((r) => r.verification.passed).length;
+      const judgeScores = mResults.filter((r) => r.judge && !r.judge.error).map((r) => r.judge.overall_score);
+      const visJudged = mResults.filter((r) => r.judge && !r.judge.error && r.judge.visually_judged).length;
+      const avgJudge = judgeScores.length ? judgeScores.reduce((a, b) => a + b, 0) / judgeScores.length : null;
+      const avgLat = mResults.length ? mResults.reduce((a, r) => a + (r.latency_seconds || 0), 0) / mResults.length : null;
+      const avgTok = mResults.length ? mResults.reduce((a, r) => a + ((r.usage && r.usage.completion_tokens) || 0), 0) / mResults.length : null;
+      const avgReason = mResults.length ? mResults.reduce((a, r) => a + ((r.usage && r.usage.reasoning_tokens) || 0), 0) / mResults.length : null;
+      const truncCount = mResults.filter((r) => r.truncated).length;
+
+      $("kpiGrid").innerHTML = `
+        <div class="kpi"><div class="kpi-label">Overall Score</div><div class="kpi-val" style="color:${scoreColor(avgScore != null ? avgScore/100 : null)}">${avgScore != null ? avgScore.toFixed(1) + "%" : "—"}</div><div class="kpi-sub">${mResults.length} / ${state.overview.tasks.length} tasks evaluated</div></div>
+        <div class="kpi"><div class="kpi-label">Auto-Verified Pass</div><div class="kpi-val">${autoRes.length ? autoPass + "/" + autoRes.length : "—"}</div><div class="kpi-sub">${autoRes.length ? Math.round(autoPass / autoRes.length * 100) + "% deterministic accuracy" : "no auto checks"}</div></div>
+        <div class="kpi"><div class="kpi-label">VLM Visual Judge</div><div class="kpi-val" style="color:var(--accent-2)">${avgJudge != null ? avgJudge.toFixed(1) + "/10" : "—"}</div><div class="kpi-sub">${judgeScores.length} judged · ${visJudged} pixel-inspected</div></div>
+        <div class="kpi"><div class="kpi-label">Token Efficiency</div><div class="kpi-val">${avgTok != null ? Math.round(avgTok).toLocaleString() : "—"}</div><div class="kpi-sub">${avgReason ? Math.round(avgReason).toLocaleString() + " think / " + Math.max(0, Math.round(avgTok - avgReason)).toLocaleString() + " ans" : "avg output tok/task"}</div></div>
+        <div class="kpi"><div class="kpi-label">Avg Latency</div><div class="kpi-val">${avgLat != null ? avgLat.toFixed(1) + "s" : "—"}</div><div class="kpi-sub">${truncCount} hit max_tokens (TRUNC)</div></div>
+      `;
+
+      const suitesMeta = state.overview.suites;
+      const suiteEntries = Object.entries(suitesMeta).map(([sid, meta]) => {
+        const items = mResults.filter((r) => r.suite === sid);
+        const sScores = items.map((r) => r.final_score).filter((x) => x != null);
+        const avg = sScores.length ? sScores.reduce((a, b) => a + b, 0) / sScores.length : null;
+        return { id: sid, title: meta.title, count: items.length, avg };
+      });
+      $("suiteSummaryPill").textContent = `${suiteEntries.filter((s) => s.count > 0).length} / ${suiteEntries.length} suites active`;
+
+      renderRadarChart(suiteEntries);
+
+      $("suiteBars").innerHTML = suiteEntries.map((s) => {
+        const pct = s.avg != null ? Math.round(s.avg * 100) : 0;
+        return `
+          <div class="sbar-row" data-jump-suite="${esc(s.id)}">
+            <div class="sbar-head">
+              <span>${esc(s.title)}</span>
+              <span style="font-family:var(--mono); color:${s.avg != null ? scoreColor(s.avg) : "var(--muted)"}">${s.count ? (s.avg != null ? pct + "%" : s.count + " run") : "—"}</span>
+            </div>
+            <div class="sbar-track"><div class="sbar-fill" style="width:${pct}%; background:${scoreColor(s.avg)}"></div></div>
+          </div>`;
+      }).join("");
+      $("suiteBars").querySelectorAll("[data-jump-suite]").forEach((row) => {
+        row.onclick = () => { state.selectedSuite = row.dataset.jumpSuite; renderShowcase(); $("suiteChips").scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+      });
+
+      const chipEntries = [["all", `All (${mResults.length})`], ...suiteEntries.map((s) => [s.id, `${s.title} (${s.count})`])];
+      $("suiteChips").innerHTML = chipEntries.map(([k, label]) =>
+        `<button class="chip ${state.selectedSuite === k ? "active" : ""}" data-suite="${esc(k)}">${esc(label)}</button>`
+      ).join("");
+      $("suiteChips").querySelectorAll(".chip").forEach((btn) => {
+        btn.onclick = () => { state.selectedSuite = btn.dataset.suite; renderShowcase(); };
+      });
+
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = mResults.filter((r) => {
+        if (state.selectedSuite !== "all" && r.suite !== state.selectedSuite) return false;
+        if (q && !(r.task_title + " " + r.task_id + " " + r.suite + " " + r.artifact_type).toLowerCase().includes(q)) return false;
+        if (state.selectedStatus === "pass") return (r.verification?.passed === true) || (r.final_score != null && r.final_score >= 0.8);
+        if (state.selectedStatus === "fail") return (r.verification?.passed === false) || (r.final_score != null && r.final_score < 0.5);
+        if (state.selectedStatus === "trunc") return Boolean(r.truncated);
+        if (state.selectedStatus === "visual") return Boolean(r.preview_url || r.screenshot_url || r.artifact_type === "strudel");
+        return true;
+      });
+      state.filteredList = filtered;
+
+      if (!filtered.length) {
+        $("cardsGrid").innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1">
+            <h3>No tasks match this filter</h3>
+            <p>Try switching suite/status filters or clearing your search box.</p>
+          </div>`;
+        return;
+      }
+
+      $("cardsGrid").innerHTML = filtered.map((r, i) => {
+        let thumb = "", tag = r.artifact_type;
+        if (r.screenshot_url && !r.truncated) {
+          thumb = `<img src="${esc(r.screenshot_url)}" alt="${esc(r.task_title)}" loading="lazy" />`;
+          tag = r.preview_url ? "Play Live / Shot" : "Screenshot";
+        } else if (r.preview_url) {
+          thumb = `<iframe sandbox="allow-scripts" src="${esc(r.preview_url)}" loading="lazy"></iframe>`;
+          tag = "Live Interactive";
+        } else if (r.input_image_urls && r.input_image_urls.length) {
+          thumb = `<img src="${esc(r.input_image_urls[0])}" alt="Vision input" loading="lazy" />`;
+          tag = "Vision Input";
+        } else if (r.artifact_type === "strudel") {
+          thumb = `<pre>🎵 Strudel Live-Coding Pattern\n\n${esc((r.extracted_artifact || "").slice(0, 380))}</pre>`;
+          tag = "Strudel REPL";
+        } else {
+          thumb = `<pre>${esc((r.extracted_artifact || r.raw_content || r.error || "[Empty — truncated in thinking trace]").slice(0, 380))}</pre>`;
+          tag = r.truncated ? "Truncated" : r.artifact_type;
+        }
+        const verifText = r.verification ? r.verification.summary : (r.judge ? r.judge.summary : "Click to inspect interactive output");
+        const rTok = (r.usage && r.usage.reasoning_tokens) || 0;
+        const cTok = (r.usage && r.usage.completion_tokens) || 0;
+        return `
+          <article class="task-card" data-idx="${i}">
+            <div class="card-thumb">${thumb}<span class="thumb-tag">${esc(tag)}</span></div>
+            <div class="card-body">
+              <div class="card-meta">
+                <span class="pill">${esc(r.suite)}</span>
+                <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                  ${r.truncated ? `<span class="pill warn">TRUNC</span>` : ""}
+                  ${r.trials && r.trials.length > 1 ? `<span class="pill purple">${r.trials.length}x</span>` : ""}
+                  ${r.judge && !r.judge.error ? `<span class="pill info">${r.judge.visually_judged ? "👁 " : "⚖ "}${r.judge.overall_score}/10</span>` : ""}
+                  ${scorePill(r)}
+                </div>
+              </div>
+              <h3 class="card-title">${esc(r.task_title)}</h3>
+              <div class="card-summary">${esc((verifText || "").slice(0, 145))}</div>
+              <div class="card-footer">
+                <div class="card-footer-row">
+                  <span>${r.latency_seconds?.toFixed(1) || 0}s${r.tokens_per_second ? " · " + r.tokens_per_second + " t/s" : ""}</span>
+                  <span>${cTok.toLocaleString()} tok${rTok ? " (" + rTok.toLocaleString() + " think)" : ""}</span>
+                </div>
+                ${tokenBreakdownBar(r.usage)}
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+
+      $("cardsGrid").querySelectorAll(".task-card").forEach((el) => {
+        el.onclick = () => {
+          const idx = Number(el.dataset.idx);
+          openStageModal(filtered[idx], idx);
+        };
+      });
+    }
+
+    function openStageModal(res, idx = -1) {
+      state.activeResult = res;
+      state.activeIdx = idx;
+      window.history.replaceState(null, "", `#model=${encodeURIComponent(res.model_name)}&task=${encodeURIComponent(res.task_id)}`);
+      $("modalPrevBtn").disabled = idx <= 0;
+      $("modalNextBtn").disabled = idx < 0 || idx >= state.filteredList.length - 1;
+      $("modalTitle").textContent = `${res.task_title} — ${res.model_name}`;
+      const rTok = (res.usage && res.usage.reasoning_tokens) || 0;
+      const cTok = (res.usage && res.usage.completion_tokens) || 0;
+      $("modalSub").textContent = `${res.suite} · ${res.task_id} · ${res.artifact_type} · ${res.latency_seconds}s · ${cTok.toLocaleString()} out tok (${rTok.toLocaleString()} think / ${Math.max(0, cTok - rTok).toLocaleString()} ans)${res.truncated ? " · ⚠ TRUNCATED" : ""}`;
+
+      let html = "";
+
+      if (res.preview_url) {
+        html += `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span style="font-weight:700; font-size:13px;">Live Interactive Preview</span>
+            <div style="display:flex; gap:6px;">
+              <button class="small" onclick="document.getElementById('liveFrame').classList.remove('mobile')">Desktop</button>
+              <button class="small" onclick="document.getElementById('liveFrame').classList.add('mobile')">Mobile (390px)</button>
+              <button class="small" onclick="document.getElementById('liveFrame').src = document.getElementById('liveFrame').src">↻ Reload</button>
+              <a href="${esc(res.preview_url)}" target="_blank"><button class="small">↗ Fullscreen</button></a>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe id="liveFrame" class="stage-frame" sandbox="allow-scripts allow-same-origin allow-modals" src="${esc(res.preview_url)}"></iframe>
+          </div>`;
+      }
+
+      if (res.artifact_type === "strudel" && res.strudel_embed_url) {
+        html += `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span style="font-weight:700; font-size:13px;">🎵 Interactive Strudel Music Player (TuneLM)</span>
+            <div style="display:flex; gap:8px;">
+              <button class="primary small" onclick="document.getElementById('strudelWrap').classList.toggle('hidden')">▶ Toggle Embedded Strudel REPL</button>
+              <a href="${esc(res.strudel_embed_url)}" target="_blank"><button class="small">↗ Play on strudel.cc</button></a>
+            </div>
+          </div>
+          <div id="strudelWrap" class="stage-frame-wrap">
+            <iframe class="stage-frame" style="height:460px" src="${esc(res.strudel_embed_url)}" allow="autoplay; midi"></iframe>
+          </div>`;
+      }
+
+      const shots = [];
+      (res.input_image_urls || []).forEach((u, i) => shots.push({ label: `Vision Input Image #${i + 1}`, url: u }));
+      if (res.screenshot_url) shots.push({ label: "Playwright Desktop Capture (1280×800)", url: res.screenshot_url });
+      if (res.frame2_url) shots.push({ label: "Animation Frame 2 (+1.4s Motion Check)", url: res.frame2_url });
+      if (res.mobile_url) shots.push({ label: "Mobile Responsive Capture (390×844)", url: res.mobile_url });
+
+      if (shots.length) {
+        const br = res.browser_render || {};
+        const errCount = (br.console_errors?.length || 0) + (br.page_errors?.length || 0);
+        html += `
+          <div class="panel" style="margin:0">
+            <div class="panel-title">
+              <span>Captured Visual Evidence &amp; Screenshots</span>
+              ${br.rendered ? `<span class="pill ${errCount ? "fail" : "pass"}">${errCount ? errCount + " JS Error(s)" : "0 Console Errors"} · ${br.load_time_ms || 0}ms</span>` : ""}
+            </div>
+            <div class="shot-grid">
+              ${shots.map((s) => `<div class="shot-card"><a href="${esc(s.url)}" target="_blank"><img src="${esc(s.url)}" alt="${esc(s.label)}" /></a><div class="shot-cap">${esc(s.label)}</div></div>`).join("")}
+            </div>
+          </div>`;
+      }
+
+      const verifHtml = res.verification ? `
+        <div class="panel" style="margin:0">
+          <div class="panel-title"><span>Automated Verifier (${esc(res.verification.verifier)})</span>${scorePill(res)}</div>
+          <div style="font-size:13px; margin-bottom:8px;">${esc(res.verification.summary)}</div>
+          <pre class="code-box" style="max-height:220px">${esc(JSON.stringify(res.verification.details || {}, null, 2))}</pre>
+        </div>` : `<div class="panel" style="margin:0"><div class="panel-title">Automated Verifier</div><div style="color:var(--muted); font-size:13px;">Qualitative visual/creative task — inspect preview or VLM Judge.</div></div>`;
+
+      const judgeHtml = res.judge && !res.judge.error ? `
+        <div class="panel" style="margin:0">
+          <div class="panel-title">
+            <span>${res.judge.visually_judged ? "👁 VLM Visual Judge" : "⚖ LLM Judge"} (${esc(res.judge.judge_model)})</span>
+            <span class="pill info">${res.judge.overall_score} / 10</span>
+          </div>
+          <div style="font-size:13px; margin-bottom:10px;">${esc(res.judge.summary)}</div>
+          ${(res.judge.criteria || []).map((c) => `
+            <div style="font-size:12px; margin-bottom:6px; padding:6px 8px; background:var(--bg-elev); border-radius:6px;">
+              <b>${c.score}/10</b> — ${esc(c.criterion)}<div style="color:var(--muted); margin-top:2px;">${esc(c.comment)}</div>
+            </div>`).join("")}
+        </div>` : `<div class="panel" style="margin:0"><div class="panel-title">VLM / LLM Judge</div><div style="color:var(--muted); font-size:13px;">${res.judge?.error ? esc(res.judge.error) : "Deterministic task (graded objectively at 0 judge cost) or not yet judged."}</div></div>`;
+
+      html += `<div class="two-col">${verifHtml}${judgeHtml}</div>`;
+
+      if (res.trials && res.trials.length > 1) {
+        html += `<div class="panel" style="margin:0"><div class="panel-title"><span>Multi-Trial Consistency (${res.trials.length} trials)</span><span class="pill purple">Mean ${(res.trial_mean_score * 100).toFixed(1)}% ± ${(res.trial_std_score * 100).toFixed(1)}%</span></div>
+          <table><thead><tr><th>Trial</th><th>Score</th><th>Auto Pass</th><th>Judge</th><th>Latency</th><th>Tokens</th></tr></thead><tbody>
+          ${res.trials.map((t) => `<tr><td>#${t.trial}</td><td>${t.final_score != null ? Math.round(t.final_score*100) + "%" : "—"}</td><td>${t.passed == null ? "—" : (t.passed ? "PASS" : "FAIL")}</td><td>${t.judge_score ?? "—"}</td><td>${t.latency_seconds}s</td><td>${t.completion_tokens}</td></tr>`).join("")}
+          </tbody></table></div>`;
+      }
+
+      if (res.turns && res.turns.some((t) => (t.tool_calls && t.tool_calls.length) || (t.tool_results && t.tool_results.length))) {
+        html += `<div class="panel" style="margin:0"><div class="panel-title"><span>Agentic Tool-Call Timeline (${res.turns.length} turn(s))</span></div>` +
+          res.turns.map((t) => `
+            <div class="turn-card">
+              <b>Turn ${t.turn}</b> <span style="color:var(--muted)">(${t.latency_seconds}s)</span>
+              ${(t.tool_calls || []).map((tc) => `<div style="margin-top:4px; font-family:var(--mono); color:var(--accent-2)">→ ${esc(tc.name)}(${esc(JSON.stringify(tc.arguments))})</div>`).join("")}
+              ${(t.tool_results || []).map((tr) => `<div style="margin-top:4px; font-family:var(--mono); color:var(--green)">← ${esc(tr.name)}: ${esc(JSON.stringify(tr.output)).slice(0, 320)}</div>`).join("")}
+              ${t.content ? `<div style="margin-top:6px; color:#d5e0f2; white-space:pre-wrap">${esc(t.content.slice(0, 500))}</div>` : ""}
+            </div>`).join("") + `</div>`;
+      }
+
+      if (res.reasoning) {
+        html += `
+          <details>
+            <summary style="cursor:pointer; font-weight:600; font-size:13px; color:var(--amber);">💭 Reasoning / Thinking Trace (${res.reasoning.length.toLocaleString()} chars)</summary>
+            <pre class="code-box" style="margin-top:8px">${esc(res.reasoning)}</pre>
+          </details>`;
+      }
+
+      html += `
+        <details ${res.preview_url ? "" : "open"}>
+          <summary style="cursor:pointer; font-weight:600; font-size:13px;">📄 Extracted Artifact / Output</summary>
+          <pre class="code-box" style="margin-top:8px">${esc(res.extracted_artifact || res.raw_content || res.error || "")}</pre>
+        </details>`;
+
+      $("modalBody").innerHTML = html;
+      $("stageModal").classList.add("open");
+    }
+
+    function renderParetoChart(modelStats) {
+      if (!modelStats.length) {
+        $("paretoChart").innerHTML = `<div style="color:var(--muted); font-size:13px; padding:18px;">Run at least 1 model to render the Efficiency Frontier chart.</div>`;
+        return;
+      }
+      const isTok = state.paretoAxis === "tokens";
+      const W = 800, H = 300, padL = 58, padR = 44, padT = 26, padB = 44;
+      const xs = modelStats.map((m) => isTok ? m.avgTok : m.avgLat);
+      const maxX = Math.max(...xs, 1) * 1.25;
+      const colors = ["#6366f1", "#22d3ee", "#34d399", "#fbbf24", "#f472b6", "#a78bfa", "#fb923c"];
+      const xScale = (v) => padL + (v / maxX) * (W - padL - padR);
+      const yScale = (pct) => H - padB - (pct / 100) * (H - padT - padB);
+
+      const gridY = [0, 25, 50, 75, 100].map((v) => `
+        <line x1="${padL}" y1="${yScale(v)}" x2="${W - padR}" y2="${yScale(v)}" stroke="#1a2336" stroke-dasharray="4 4"/>
+        <text x="${padL - 8}" y="${yScale(v) + 4}" fill="#8b9cb8" font-size="11" text-anchor="end">${v}%</text>
+      `).join("");
+
+      const points = modelStats.map((m, idx) => {
+        const xVal = isTok ? m.avgTok : m.avgLat;
+        const cx = xScale(xVal);
+        const cy = yScale(m.avgScore ?? 0);
+        const col = colors[idx % colors.length];
+        return `
+          <circle cx="${cx}" cy="${cy}" r="9" fill="${col}" fill-opacity="0.9" stroke="#fff" stroke-width="1.8"/>
+          <text x="${cx + 14}" y="${cy + 4}" fill="#f1f5fb" font-size="12" font-weight="700">${esc(m.model)} (${(m.avgScore ?? 0).toFixed(1)}% · ${isTok ? Math.round(xVal).toLocaleString() + " tok" : xVal.toFixed(1) + "s"})</text>`;
+      }).join("");
+
+      $("paretoChart").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%; max-width:900px; height:auto; background:#080c14; border:1px solid var(--border); border-radius:11px;">
+          ${gridY}
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#32446a"/>
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#32446a"/>
+          <text x="${W / 2}" y="${H - 11}" fill="#8b9cb8" font-size="12" text-anchor="middle">${isTok ? "Average Output Tokens per Task (Lower = More Token-Efficient)" : "Average Latency Seconds per Task (Lower = Faster)"}</text>
+          <text x="16" y="${H / 2}" fill="#8b9cb8" font-size="12" text-anchor="middle" transform="rotate(-90 16 ${H / 2})">Overall Score (%)</text>
+          ${points}
+        </svg>`;
+    }
+
+    function renderMatrix() {
+      const models = [...new Set(state.results.map((r) => r.model_name))];
+      const eloMap = Object.fromEntries((state.votes.elo || []).map((e) => [e.model, e]));
+      const modelStats = models.map((m) => {
+        const items = state.results.filter((r) => r.model_name === m);
+        const scores = items.map((r) => r.final_score).filter((x) => x != null);
+        const avgScore = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length) * 100 : null;
+        const auto = items.filter((r) => r.verification && r.verification.passed != null);
+        const ap = auto.filter((r) => r.verification.passed).length;
+        const j = items.filter((r) => r.judge && !r.judge.error).map((r) => r.judge.overall_score);
+        const avgJ = j.length ? (j.reduce((a, b) => a + b, 0) / j.length).toFixed(1) + "/10" : "—";
+        const avgTok = items.length ? items.reduce((a, r) => a + (r.usage?.completion_tokens || 0), 0) / items.length : 0;
+        const avgLat = items.length ? items.reduce((a, r) => a + (r.latency_seconds || 0), 0) / items.length : 0;
+        return { model: m, count: items.length, avgScore, autoPass: ap, autoTotal: auto.length, avgJ, avgTok, avgLat, elo: eloMap[m] };
+      });
+      renderParetoChart(modelStats);
+
+      $("leaderboardTable").innerHTML = `
+        <thead><tr><th>Model</th><th>Tasks</th><th>Avg Score</th><th>Auto Pass</th><th>VLM Judge</th><th>Arena Elo</th><th>Avg Out Tok</th><th>Avg Latency</th></tr></thead>
+        <tbody>
+          ${modelStats.map((s) => `
+            <tr>
+              <td><b>${esc(s.model)}</b></td>
+              <td>${s.count}</td>
+              <td style="color:${scoreColor(s.avgScore != null ? s.avgScore/100 : null)}; font-weight:700">${s.avgScore != null ? s.avgScore.toFixed(1) + "%" : "—"}</td>
+              <td>${s.autoTotal ? s.autoPass + "/" + s.autoTotal : "—"}</td>
+              <td>${s.avgJ}</td>
+              <td>${s.elo ? `${s.elo.elo} (${s.elo.wins}W/${s.elo.losses}L)` : "—"}</td>
+              <td>${Math.round(s.avgTok).toLocaleString()}</td>
+              <td>${s.avgLat.toFixed(1)}s</td>
+            </tr>`).join("") || `<tr><td colspan="8" style="color:var(--muted); text-align:center;">No completed runs yet.</td></tr>`}
+        </tbody>`;
+
+      const taskIds = [...new Set(state.results.map((r) => r.task_id))];
+      const lookup = {};
+      state.results.forEach((r) => { lookup[`${r.model_name}::${r.task_id}`] = r; });
+      $("matrixTable").innerHTML = `
+        <thead><tr><th>Task</th><th>Suite</th>${models.map((m) => `<th>${esc(m)}</th>`).join("")}</tr></thead>
+        <tbody>
+          ${taskIds.map((tid) => {
+            const meta = state.overview.tasks.find((t) => t.id === tid) || { title: tid, suite: "" };
+            return `<tr><td><b>${esc(meta.title)}</b><div style="font-size:11px;color:var(--muted);font-family:var(--mono)">${esc(tid)}</div></td><td><span class="pill">${esc(meta.suite)}</span></td>` +
+              models.map((m) => {
+                const r = lookup[`${m}::${tid}`];
+                return r ? `<td style="cursor:pointer" data-open="${esc(m)}::${esc(tid)}">${scorePill(r)}</td>` : `<td style="color:var(--muted)">—</td>`;
+              }).join("") + `</tr>`;
+          }).join("") || `<tr><td colspan="${models.length + 2}" style="color:var(--muted); text-align:center;">No results to compare yet.</td></tr>`}
+        </tbody>`;
+      $("matrixTable").querySelectorAll("[data-open]").forEach((td) => { td.onclick = () => openStageModal(lookup[td.dataset.open], -1); });
+    }
+
+    function renderArenaControls() {
+      const models = [...new Set(state.results.map((r) => r.model_name))];
+      const taskIds = [...new Set(state.results.map((r) => r.task_id))];
+      $("arenaTaskSelect").innerHTML = taskIds.map((tid) => `<option value="${esc(tid)}">${esc(tid)}</option>`).join("");
+      $("arenaModelA").innerHTML = models.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+      $("arenaModelB").innerHTML = models.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+      if (models.length > 1) $("arenaModelB").value = models[1];
+      renderArenaStage();
+    }
+
+    function renderArenaStage() {
+      const tid = $("arenaTaskSelect").value;
+      const mA = $("arenaModelA").value;
+      const mB = $("arenaModelB").value;
+      const blind = $("blindToggle").checked;
+      const rA = state.results.find((r) => r.task_id === tid && r.model_name === mA);
+      const rB = state.results.find((r) => r.task_id === tid && r.model_name === mB);
+
+      const pane = (label, r) => {
+        if (!r) return `<div class="empty-state">No output for ${esc(label)}</div>`;
+        let body = "";
+        if (r.preview_url) body = `<iframe class="stage-frame" style="height:480px" sandbox="allow-scripts allow-same-origin" src="${esc(r.preview_url)}"></iframe>`;
+        else if (r.artifact_type === "strudel" && r.strudel_embed_url) body = `<iframe class="stage-frame" style="height:420px" src="${esc(r.strudel_embed_url)}" allow="autoplay"></iframe>`;
+        else body = `<pre class="code-box" style="height:420px">${esc(r.extracted_artifact || r.raw_content || "")}</pre>`;
+        return `<div class="panel" style="margin:0"><div class="panel-title"><span>${esc(label)}</span>${blind ? "" : scorePill(r)}</div>${body}</div>`;
+      };
+
+      $("arenaStage").innerHTML = pane(blind ? "Candidate A" : mA, rA) + pane(blind ? "Candidate B" : mB, rB);
+      $("arenaVoteBar").innerHTML = (!IS_STATIC && rA && rB && mA !== mB) ? `
+        <button class="primary" onclick="castVote('a')">👈 ${blind ? "Candidate A" : esc(mA)} Wins</button>
+        <button onclick="castVote('tie')">🤝 Tie</button>
+        <button class="primary" onclick="castVote('b')">👉 ${blind ? "Candidate B" : esc(mB)} Wins</button>
+      ` : `<span style="color:var(--muted); font-size:12px;">${IS_STATIC ? "Static showcase mode — add 2+ models to compare outputs side-by-side." : "Select two different models with results for this task to cast an Arena Elo vote."}</span>`;
+    }
+
+    window.castVote = async (winner) => {
+      const resp = await fetch("/api/votes", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task_id: $("arenaTaskSelect").value, model_a: $("arenaModelA").value, model_b: $("arenaModelB").value, winner, blind: $("blindToggle").checked }),
+      }).then((r) => r.json());
+      state.votes.elo = resp.elo;
+      toast("Vote recorded! Arena Elo updated.");
+      renderMatrix();
+    };
+
+    function renderExplorer() {
+      const grouped = {};
+      state.overview.tasks.forEach((t) => { (grouped[t.suite] ||= []).push(t); });
+      $("explorerList").innerHTML = Object.entries(grouped).map(([sid, tasks]) => {
+        const meta = state.overview.suites[sid] || { title: sid, description: "" };
+        return `
+          <div style="margin-bottom:22px;">
+            <h3 style="margin:0 0 4px; font-size:15px;">${esc(meta.title)} <span style="color:var(--muted); font-weight:400; font-size:12px;">(${tasks.length} tasks)</span></h3>
+            <p style="margin:0 0 10px; font-size:12px; color:var(--muted);">${esc(meta.description)}</p>
+            <table>
+              <thead><tr><th>Task</th><th>Type</th><th>Diff</th><th>Inspiration</th>${IS_STATIC ? "" : `<th>Live Run (${esc(state.selectedModel || "model")})</th>`}</tr></thead>
+              <tbody>
+                ${tasks.map((t) => `
+                  <tr>
+                    <td><b>${esc(t.title)}</b><div style="font-size:11px; color:var(--muted)">${esc(t.description)}</div></td>
+                    <td><span class="pill">${esc(t.artifact_type)}</span></td>
+                    <td><span class="pill">${esc(t.difficulty)}</span></td>
+                    <td style="font-size:12px; color:var(--muted); max-width:260px">${esc(t.inspiration)}</td>
+                    ${IS_STATIC ? "" : `<td><button class="primary small" onclick="runTaskLive('${esc(t.id)}', this)">▶ Run Now</button></td>`}
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      }).join("");
+    }
+
+    window.runTaskLive = async (taskId, btn) => {
+      if (!state.selectedModel) return alert("No model selected.");
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Running...";
+      try {
+        const res = await fetch("/api/run-task", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model_name: state.selectedModel,
+            task_id: taskId,
+            judge_model: $("liveJudgeSelect").value || null,
+            enable_browser: $("liveBrowserToggle").checked,
+          }),
+        }).then((r) => r.json());
+        await loadAll();
+        openStageModal(res, -1);
+      } catch (e) {
+        alert("Live run failed: " + e);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    };
+
+    // Event bindings
+    document.querySelectorAll(".nav-tab").forEach((tab) => {
+      tab.onclick = () => {
+        document.querySelectorAll(".nav-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        ["showcase", "matrix", "arena", "explorer"].forEach((k) => {
+          $(`tab-${k}`).classList.toggle("hidden", k !== tab.dataset.tab);
+        });
+      };
+    });
+    $("statusChips").querySelectorAll(".chip").forEach((btn) => {
+      btn.onclick = () => {
+        $("statusChips").querySelectorAll(".chip").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.selectedStatus = btn.dataset.status;
+        renderShowcase();
+      };
+    });
+    $("cardSearch").addEventListener("input", (e) => { state.searchQuery = e.target.value; renderShowcase(); });
+    $("paretoTokBtn").onclick = () => { state.paretoAxis = "tokens"; $("paretoTokBtn").classList.add("primary"); $("paretoLatBtn").classList.remove("primary"); renderMatrix(); };
+    $("paretoLatBtn").onclick = () => { state.paretoAxis = "latency"; $("paretoLatBtn").classList.add("primary"); $("paretoTokBtn").classList.remove("primary"); renderMatrix(); };
+    $("runSelect").onchange = (e) => loadRun(e.target.value);
+    $("modelSelect").onchange = (e) => { state.selectedModel = e.target.value; renderShowcase(); renderExplorer(); };
+    $("refreshBtn").onclick = () => loadAll();
+    ["arenaTaskSelect", "arenaModelA", "arenaModelB", "blindToggle"].forEach((id) => { $(id).onchange = () => renderArenaStage(); });
+
+    function closeModal() {
+      $("stageModal").classList.remove("open");
+      window.history.replaceState(null, "", `#model=${encodeURIComponent(state.selectedModel)}&suite=${encodeURIComponent(state.selectedSuite)}`);
+    }
+    $("modalCloseBtn").onclick = closeModal;
+    $("stageModal").onclick = (e) => { if (e.target === $("stageModal")) closeModal(); };
+    $("modalPrevBtn").onclick = () => { if (state.activeIdx > 0) openStageModal(state.filteredList[state.activeIdx - 1], state.activeIdx - 1); };
+    $("modalNextBtn").onclick = () => { if (state.activeIdx >= 0 && state.activeIdx < state.filteredList.length - 1) openStageModal(state.filteredList[state.activeIdx + 1], state.activeIdx + 1); };
+    $("modalCopyLinkBtn").onclick = () => { navigator.clipboard?.writeText(window.location.href); toast("Direct task link copied!"); };
+    $("shareModelBtn").onclick = () => {
+      const url = `${window.location.origin}${window.location.pathname}#model=${encodeURIComponent(state.selectedModel)}&suite=${encodeURIComponent(state.selectedSuite)}`;
+      navigator.clipboard?.writeText(url);
+      toast("Showcase link copied!");
+    };
+    window.addEventListener("keydown", (e) => {
+      if (!$("stageModal").classList.contains("open")) return;
+      if (e.key === "Escape") closeModal();
+      if (e.key === "ArrowLeft" && !$("modalPrevBtn").disabled) $("modalPrevBtn").click();
+      if (e.key === "ArrowRight" && !$("modalNextBtn").disabled) $("modalNextBtn").click();
+    });
+
+    $("modalRunJudgeBtn").onclick = async () => {
+      const r = state.activeResult;
+      const jm = $("modalJudgeSelect").value;
+      if (!r || !jm) return;
+      const btn = $("modalRunJudgeBtn");
+      btn.disabled = true;
+      btn.textContent = "Judging...";
+      try {
+        const updated = await fetch("/api/judge", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ run_id: r.run_id, model_name: r.model_name, task_id: r.task_id, judge_model: jm }),
+        }).then((resp) => resp.json());
+        await loadRun(state.runId);
+        openStageModal(updated, state.activeIdx);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⚖ Run VLM Judge";
+      }
+    };
+
+    loadAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+id: math_03_geometry_calc
+title: "3D Constrained Optimization, Skew-Line Geometry & Feynman Integral"
+suite: math
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+inspiration: "Putnam / Olympiad multivariable calculus, 3D analytic geometry, and Feynman differentiation under the integral sign"
+description: "Solve three seeded exact closed-form problems (3D ellipsoid-plane Lagrange maximization, skew-line closest-point tetrahedron volume, and improper logarithmic-rational integral) verified symbolically with SymPy."
+tags: [baseline, math, calculus, geometry, optimization, sympy, seeded]
+prompt_generator: build_prompt
+system_prompt: >
+  Derive exact closed-form symbolic expressions (no decimal approximations).
+  Return ONLY one valid JSON object with the exact requested keys, with no surrounding prose.
+prompt: "Seeded 3D Lagrange optimization, skew-line tetrahedron volume, and improper Feynman integral."
+rubric:
+  - "Solves 3D two-constraint Lagrange optimization on an ellipsoid-plane intersection."
+  - "Computes exact closest-point parameters on skew lines and resulting tetrahedron volume."
+  - "Evaluates the improper logarithmic-rational integral via Feynman parameterization or contour integration."

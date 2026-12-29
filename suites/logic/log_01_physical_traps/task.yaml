@@ -1,0 +1,16 @@
+id: log_01_physical_traps
+title: "Adversarial Multi-Step Physical & Spatio-Temporal Traps"
+suite: logic
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+inspiration: "Counter-SimpleBench physical reasoning, kinematics, Archimedes buoyancy, compound gear trains, and scheduling"
+description: "Eight seeded multi-step physical, mechanical, kinship, and spatio-temporal counterfactual traps designed to defeat both surface heuristics and memorized SimpleBench reflexes."
+tags: [baseline, logic, simplebench, anti-heuristic, physics, seeded]
+prompt_generator: build_prompt
+system_prompt: >
+  Think carefully through the exact physical, mechanical, and logical conditions of each scenario.
+  Return ONLY one valid JSON object with the exact requested keys, with no surrounding prose.
+prompt: "Seeded battery of eight multi-step physical and spatio-temporal counterfactual traps."
+rubric:
+  - "Avoids both surface heuristics and memorized SimpleBench reflexes across all 8 seeded physical/spatio-temporal traps."

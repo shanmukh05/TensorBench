@@ -1,0 +1,14 @@
+id: math_08_competing_exits
+suite: math
+title: "Competing exits and conditional first passage"
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+challenge_of: math_02_probability_markov
+tags: [challenge, seeded, probability, markov, conditioning]
+description: "Compute exact conditional first-passage statistics with two absorbing exits and a counterfactual transition."
+system_prompt: "Return only one JSON object with exactly the requested keys."
+prompt_generator: build_prompt
+prompt: "Compute exact conditional first-passage statistics with two absorbing exits and a counterfactual transition."
+rubric:
+  - "Distinguish hitting probability, duration conditional on success, and probability of a visit before success."

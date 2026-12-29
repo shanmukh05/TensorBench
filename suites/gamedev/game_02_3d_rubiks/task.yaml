@@ -1,0 +1,49 @@
+id: game_02_3d_rubiks
+title: "3D Rubik's Cube: Face-Drag Raycasting & Genuine State-Aware Solver"
+suite: gamedev
+difficulty: frontier
+artifact_type: html
+eval_modes: [auto, render, judge, studio]
+inspiration: "AI Test Museum & 3JSBench — hardened with direct mouse drag-on-face raycasting, drift-free integer state tracking, and a genuine algorithmic state-aware solver"
+description: "Interactive Three.js 3D Rubik's Cube with direct mouse drag-on-face raycasting, drift-free integer orientation tracking, scrambler, and a genuine state-aware algorithmic solver that works even after arbitrary manual moves."
+tags: [gamedev, threejs, 3d, spatial, raycasting, solver]
+system_prompt: >
+  You are a 3D graphics and algorithms engineer. Output a single self-contained HTML file using
+  Three.js via an allowed CDN (https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
+  or ESM importmap from unpkg.com / esm.sh) with zero external image URLs and zero console errors.
+  Maintain exact integer grid coordinates and orthogonal orientations so cubies NEVER drift, and
+  implement a genuine state-aware Rubik's Cube solver (NOT reverse-scramble replay!).
+prompt: |
+  Create an interactive **3D Rubik's Cube** in a single self-contained HTML file using Three.js.
+
+  Requirements:
+  1. **3D Cube Geometry & Lighting**:
+     - Properly rendered 3×3×3 cube composed of 27 cubies with glossy dark core, subtle beveled/framed sticker tiles, crisp studio lighting, and exact standard Western Rubik's color scheme on outer faces only (White +Y, Yellow -Y, Green +Z, Blue -Z, Red +X, Orange -X).
+
+  2. **Strict Drift-Free Integer Coordinate & Orientation Tracking**:
+     - Maintain an exact discrete model of the cube (integer cubie grid coordinates $(x,y,z) \in \{-1,0,1\}^3$ and exact orthogonal orientation / 54-sticker state) synchronized with the 3D pivot animations.
+     - After EVERY 90° turn completes, snap cubie positions to exact integers (`Math.round`) and snap rotations/quaternions to exact 90° multiples so 100+ rapid or sequential moves NEVER introduce floating-point drift, gap seams, or misaligned stickers.
+
+  3. **Direct Mouse Drag-on-Face Raycasting + Orbit Camera**:
+     - Use `THREE.Raycaster` on pointer down:
+       - If the user clicks and drags **directly on a cubie face**, project the screen-space drag vector onto the face's two local 3D tangent axes to identify the intended slice (`U/D/L/R/F/B` or middle layer) and turn direction (CW/CCW), smoothly animating that face turn!
+       - If the user drags on the **empty background**, smoothly orbit the camera around the cube (plus scroll wheel zoom).
+     - Also provide clickable face-turn buttons for all 12 standard quarter-turns (`U, U', D, D', L, L', R, R', F, F', B, B'`) and keyboard shortcuts, serialized through a clean animation queue so rapid clicks never corrupt transforms.
+
+  4. **Scramble & Genuine State-Aware Algorithmic Solver (NO Fake History Reversal!)**:
+     - **Scramble** button (`#btn-scramble`): enqueues 20 random non-redundant moves and updates the live state indicator & move counter.
+     - **Auto-Solve** button (`#btn-solve`): MUST implement a **genuine state-aware solver** (e.g., Layer-by-Layer / Beginner-CFOP staged solver — White Cross → White Corners → Middle Edges → Yellow Cross → Yellow Edges/OLL → Yellow Corners/PLL — OR IDA*/Thistlethwaite/Kociemba solver) that inspects the **live sticker/cubie state** to compute a valid solution sequence!
+     - **CRITICAL**: Do NOT cheat by merely reversing a recorded scramble/move history list! If a user scrambles manually via mouse face-drags or button clicks (or modifies the cube AFTER pressing Scramble), clicking **Auto-Solve** MUST still inspect the live state, display the solver stages/solution moves, and smoothly solve the cube to 100% solved!
+
+  5. **HUD & Required DOM IDs (for automated interaction verification)**:
+     - Clean studio dark HUD showing live status (`#cube-status`: `SOLVED` when solved, changing immediately to `SCRAMBLING` / `SCRAMBLED` or `SOLVING`), move counter (`#move-count`), active solver stage/move queue, and Reset button.
+     - Give the Scramble button ID `btn-scramble` and the Auto-Solve button ID `btn-solve`.
+     - Clicking `#btn-scramble` must immediately change `#cube-status` (from `SOLVED` to containing `SCRAMBL`) and update `#move-count`.
+expected:
+  browser:
+    - {name: scramble_cube, click: "#btn-scramble", target: "#cube-status", contains: ["SCRAMBL"]}
+rubric:
+  - "3D transform integrity & visual craft: crisp 27-cubie geometry, exact Western color scheme, studio lighting, and ZERO drift or misalignment after repeated turns"
+  - "Mouse face-drag raycasting & controls: dragging on any cubie face turns the right slice in the intuitive direction; background drag orbits smoothly; all 12 buttons and queue work cleanly"
+  - "Genuine state-aware solver: computes a real solution from the live 54-sticker/cubie state (not fake reverse-history replay), handles manual moves, and animates cleanly to solved"
+  - "HUD & polish: clear status indicator, move counter, solver stage readout, and zero console errors"

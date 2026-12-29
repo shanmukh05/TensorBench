@@ -1,0 +1,16 @@
+id: math_10_critpt_physics
+title: "CritPt v2: Degenerate Schrieffer-Wolff Perturbation & Relativistic Threshold"
+suite: math
+difficulty: frontier
+artifact_type: json
+eval_modes: [auto]
+inspiration: "Artificial Analysis CritPt v2 — research-level theoretical physics (degenerate 2nd/3rd-order perturbation theory & relativistic invariant kinematics)"
+description: "Solve a seeded 3-level quantum system whose degeneracy is unlifted at 1st order (requiring 2nd-order Schrieffer-Wolff decoupling + exact 3rd-order energy shift) AND a relativistic head-on collider threshold kinematics derivation."
+tags: [math, physics, critpt, quantum, relativity, frontier, seeded]
+prompt_generator: build_prompt
+system_prompt: >
+  You are a theoretical physicist. Derive exact rational/symbolic answers analytically (no floating-point approximations).
+  Return ONLY a single JSON object inside a ```json block with the exact requested keys.
+prompt: "Solve the seeded degenerate quantum perturbation theory and relativistic kinematics problems."
+rubric:
+  - "Correctly identifies the dark/bright states when 1st-order perturbation fails to lift degeneracy, computes exact 2nd- and 3rd-order shifts, and derives the exact relativistic threshold kinetic energy"
