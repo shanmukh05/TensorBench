@@ -104,10 +104,22 @@ def export_static_studio(run_id: str, out_dir: Path) -> Path:
     votes_file = RUNS_DIR / "arena_votes.json"
     votes = json.loads(votes_file.read_text(encoding="utf-8")) if votes_file.exists() else []
 
-    run_info = {"run_id": run_id, "result_count": len(results)}
+    run_info: dict[str, Any] = {"run_id": run_id, "result_count": len(results)}
     manifest = RUNS_DIR / run_id / "manifest.json"
     if run_id != "latest_merged" and manifest.is_file():
-        run_info["challenge_pairs"] = json.loads(manifest.read_text(encoding="utf-8")).get("challenge_pairs", {})
+        manifest_data = json.loads(manifest.read_text(encoding="utf-8"))
+        run_info["challenge_pairs"] = manifest_data.get("challenge_pairs", {})
+        if manifest_data.get("model_summaries"):
+            run_info["model_summaries"] = manifest_data["model_summaries"]
+    elif run_id == "latest_merged":
+        merged_summaries: dict[str, Any] = {}
+        for child in sorted(RUNS_DIR.iterdir(), key=lambda p: p.stat().st_mtime_ns):
+            mf = child / "manifest.json"
+            if child.is_dir() and mf.is_file():
+                ms = json.loads(mf.read_text(encoding="utf-8")).get("model_summaries") or {}
+                merged_summaries.update(ms)
+        if merged_summaries:
+            run_info["model_summaries"] = merged_summaries
     static_bundle = {
         "static_mode": True,
         "run_id": run_id,

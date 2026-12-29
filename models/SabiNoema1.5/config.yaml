@@ -11,8 +11,8 @@ api_key_env: SABI_NOEMA_API_KEY
 defaults:
   temperature: 1.0
   top_p: 0.95
-  max_tokens: 32768
-  timeout_seconds: 240
+  max_tokens: 65536
+  timeout_seconds: 480
   extra_body:
     top_k: 20
 capabilities:
