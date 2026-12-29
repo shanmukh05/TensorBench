@@ -1,5 +1,5 @@
 name: SabiNoema1.5
-display_name: "Sabi-Noema-1.5 (27B LoopRes)"
+display_name: "Sabi-Noema-1.5"
 provider: openai_compat
 base_url: https://noema15.sabi.com/v1
 model: sabi-noema-1.5

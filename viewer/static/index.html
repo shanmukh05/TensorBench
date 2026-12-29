@@ -621,8 +621,7 @@
           </span>
           <span class="brand-name">TensorBench</span>
         </a>
-        <span id="staticBadge" class="pill accent hidden">Published Report</span>
-        <span id="devBadge" class="pill warn hidden">Dev Mode</span>
+        <span id="devBadge" class="pill warn hidden">Dev</span>
         <span id="twBackWrap" class="hidden" style="display:inline-flex; align-items:center; gap:10px;">
           <span class="brand-sep"></span>
           <a class="back-link" href="/">← TensorWrites</a>
@@ -652,14 +651,15 @@
       <div class="masthead">
         <div class="masthead-main">
           <div class="masthead-kicker">
-            <span class="eyebrow">Frontier Model Evaluation</span>
             <span id="modelMetaBadge" class="pill"></span>
           </div>
           <h1 id="heroModelTitle" class="masthead-title">Model Overview</h1>
-          <p id="heroModelNotes" class="masthead-desc">Quantitative and interactive evaluation across 11 capability suites and 68 frontier tasks — inspect live browser apps, 3D simulations, Strudel compositions, Playwright captures, and multimodal VLM critiques.</p>
+          <p id="heroModelNotes" class="masthead-desc"></p>
         </div>
         <div class="masthead-actions">
-          <button id="shareModelBtn" class="ghost small" type="button">Copy View Link</button>
+          <button id="shareModelBtn" class="ghost icon-btn" type="button" title="Copy view link" aria-label="Copy view link">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </button>
         </div>
       </div>
 
@@ -670,29 +670,29 @@
 
       <div class="analytics-grid">
         <div class="panel">
-          <div class="panel-title"><span>11-Suite Capability Profile</span><span class="pill">0–100%</span></div>
+          <div class="panel-title"><span>Capability Profile</span></div>
           <div id="radarChart" style="display:flex; justify-content:center; align-items:center;"></div>
         </div>
         <div class="panel">
-          <div class="panel-title"><span>Suite Breakdown</span><span class="pill info" id="suiteSummaryPill"></span></div>
+          <div class="panel-title"><span>Suite Breakdown</span><span class="pill" id="suiteSummaryPill"></span></div>
           <div id="suiteBars" class="suite-bars"></div>
         </div>
       </div>
 
       <div class="section-head">
-        <h2>Task Outputs &amp; Artifacts</h2>
+        <h2>Task Results</h2>
         <span id="galleryCount" class="eyebrow"></span>
       </div>
 
       <div class="filter-toolbar">
         <div class="filter-left">
-          <input id="cardSearch" class="search-input" type="search" placeholder="Filter by title, task ID, suite, or artifact type..." />
+          <input id="cardSearch" class="search-input" type="search" placeholder="Search tasks..." />
           <select id="cardSort" aria-label="Sort tasks">
-            <option value="default">Sort: Suite Order</option>
-            <option value="score_desc">Score: High to Low</option>
-            <option value="score_asc">Score: Low to High</option>
-            <option value="lat_asc">Latency: Fastest First</option>
-            <option value="tok_desc">Tokens: Highest First</option>
+            <option value="default">Suite Order</option>
+            <option value="score_desc">Score: High → Low</option>
+            <option value="score_asc">Score: Low → High</option>
+            <option value="lat_asc">Fastest First</option>
+            <option value="tok_desc">Most Tokens</option>
           </select>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;" id="statusChips">
@@ -741,16 +741,15 @@
         </div>
         <div class="matrix-toolbar">
           <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1; min-width:240px;">
-            <input id="matrixSearch" type="search" placeholder="Search tasks in matrix..." style="flex:1; min-width:190px; max-width:300px;" />
+            <input id="matrixSearch" type="search" placeholder="Search tasks..." style="flex:1; min-width:190px; max-width:300px;" />
             <select id="matrixSuiteFilter" aria-label="Filter matrix by suite"></select>
             <select id="matrixSort" aria-label="Sort matrix rows">
               <option value="suite">Group by Suite</option>
-              <option value="hardest">Hardest Tasks First</option>
-              <option value="easiest">Highest Scoring First</option>
-              <option value="variance">Largest Model Spread</option>
+              <option value="hardest">Hardest First</option>
+              <option value="easiest">Highest First</option>
+              <option value="variance">Largest Spread</option>
             </select>
           </div>
-          <span class="eyebrow">Click any cell to inspect output</span>
         </div>
         <div id="matrixModelPills" class="matrix-model-pills"></div>
         <div class="matrix-scroll">
@@ -852,15 +851,23 @@
           <div id="modalTitle" class="modal-title"></div>
           <div id="modalSub" style="font-size:11.5px; color:var(--muted); margin-top:3px; font-family:var(--mono);"></div>
         </div>
-        <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
-          <button id="modalPrevBtn" class="ghost small" title="Previous task (Left arrow)" type="button">← Prev</button>
-          <button id="modalNextBtn" class="ghost small" title="Next task (Right arrow)" type="button">Next →</button>
-          <button id="modalCopyLinkBtn" class="ghost small" type="button">Copy Link</button>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button id="modalPrevBtn" class="ghost icon-btn" title="Previous (←)" aria-label="Previous task" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button id="modalNextBtn" class="ghost icon-btn" title="Next (→)" aria-label="Next task" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <button id="modalCopyLinkBtn" class="ghost icon-btn" title="Copy task link" aria-label="Copy task link" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </button>
           <div id="modalJudgeControls" class="hidden" style="display:flex; gap:6px; align-items:center;">
-            <select id="modalJudgeSelect" title="Select VLM/LLM judge model"></select>
-            <button id="modalRunJudgeBtn" class="primary small" type="button">Run VLM Judge</button>
+            <select id="modalJudgeSelect" title="Select judge model"></select>
+            <button id="modalRunJudgeBtn" class="primary small" type="button">Judge</button>
           </div>
-          <button id="modalCloseBtn" class="small" type="button">Close (Esc)</button>
+          <button id="modalCloseBtn" class="ghost icon-btn" title="Close (Esc)" aria-label="Close" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
       </div>
       <div id="modalBody" class="modal-body"></div>
@@ -1167,7 +1174,6 @@
         $("modalJudgeControls").classList.remove("hidden");
       }
       if (IS_STATIC) {
-        $("staticBadge").classList.remove("hidden");
         state.overview = STATIC_DATA.overview;
         state.votes = STATIC_DATA.votes || { votes: [], elo: [] };
         state.results = (STATIC_DATA.results || []).map((r) => ({
@@ -1471,12 +1477,20 @@
       if (res.preview_url) {
         html += `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <span class="eyebrow" style="color:var(--ink);">Live Interactive Preview</span>
-            <div style="display:flex; gap:6px;">
-              <button class="small" type="button" onclick="document.getElementById('liveFrame').classList.remove('mobile')">Desktop</button>
-              <button class="small" type="button" onclick="document.getElementById('liveFrame').classList.add('mobile')">Mobile (390px)</button>
-              <button class="small" type="button" onclick="document.getElementById('liveFrame').src = document.getElementById('liveFrame').src">Reload</button>
-              <a href="${esc(res.preview_url)}" target="_blank"><button class="small" type="button">Fullscreen ↗</button></a>
+            <span class="eyebrow" style="color:var(--ink);">Preview</span>
+            <div style="display:flex; gap:5px;">
+              <button class="ghost icon-btn" type="button" title="Desktop view" aria-label="Desktop view" onclick="document.getElementById('liveFrame').classList.remove('mobile')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </button>
+              <button class="ghost icon-btn" type="button" title="Mobile view (390px)" aria-label="Mobile view" onclick="document.getElementById('liveFrame').classList.add('mobile')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              </button>
+              <button class="ghost icon-btn" type="button" title="Reload preview" aria-label="Reload preview" onclick="document.getElementById('liveFrame').src = document.getElementById('liveFrame').src">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              </button>
+              <a href="${esc(res.preview_url)}" target="_blank" title="Open fullscreen" aria-label="Open fullscreen"><button class="ghost icon-btn" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </button></a>
             </div>
           </div>
           <div class="stage-frame-wrap">
@@ -1487,10 +1501,14 @@
       if (res.artifact_type === "strudel" && res.strudel_embed_url) {
         html += `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <span class="eyebrow" style="color:var(--ink);">Interactive Strudel Music Player</span>
-            <div style="display:flex; gap:8px;">
-              <button class="primary small" type="button" onclick="document.getElementById('strudelWrap').classList.toggle('hidden')">Toggle Strudel REPL</button>
-              <a href="${esc(res.strudel_embed_url)}" target="_blank"><button class="small" type="button">Open on strudel.cc ↗</button></a>
+            <span class="eyebrow" style="color:var(--ink);">Strudel Player</span>
+            <div style="display:flex; gap:5px;">
+              <button class="ghost icon-btn" type="button" title="Toggle Strudel REPL" aria-label="Toggle Strudel REPL" onclick="document.getElementById('strudelWrap').classList.toggle('hidden')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </button>
+              <a href="${esc(res.strudel_embed_url)}" target="_blank" title="Open on strudel.cc" aria-label="Open on strudel.cc"><button class="ghost icon-btn" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </button></a>
             </div>
           </div>
           <div id="strudelWrap" class="stage-frame-wrap">
@@ -1679,8 +1697,7 @@
             <span class="tt-k">Avg Tokens</span><span class="tt-v">${Math.round(m.avgTok).toLocaleString()} (${m.thinkPct}% think)</span>
             <span class="tt-k">Avg Latency</span><span class="tt-v">${m.avgLat.toFixed(1)}s${m.avgTps ? ` · ${m.avgTps} t/s` : ""}</span>
             <span class="tt-k">Truncated</span><span class="tt-v">${m.truncCount}</span>
-          </div>
-          <div style="margin-top:6px; font-family:var(--mono); font-size:10px; color:var(--subtle);">Click to open in Overview</div>`;
+          </div>`;
         const relX = ev ? ev.clientX - wrapRect.left : 120;
         const relY = ev ? ev.clientY - wrapRect.top : 40;
         tt.style.left = `${Math.min(wrapRect.width - 235, Math.max(12, relX + 16))}px`;
@@ -1710,8 +1727,7 @@
         });
       });
 
-      legendEl.innerHTML = `<span class="eyebrow" style="margin-right:4px;">Models (hover or click):</span>` +
-        modelStats.map((m, idx) => `
+      legendEl.innerHTML = modelStats.map((m, idx) => `
           <button type="button" class="legend-pill" data-model="${esc(m.model)}" data-idx="${idx}">
             <span class="legend-dot" style="background:${palette[idx % palette.length]}"></span>
             <span>${esc(m.model)}</span>
@@ -1907,7 +1923,7 @@
               </div>
               <div style="display:flex; gap:6px; align-items:center;">
                 ${blind ? "" : scorePill(r)}
-                ${r.preview_url ? `<a href="${esc(r.preview_url)}" target="_blank"><button class="ghost small" type="button">Fullscreen ↗</button></a>` : ""}
+                ${r.preview_url ? `<a href="${esc(r.preview_url)}" target="_blank" title="Open fullscreen" aria-label="Open fullscreen"><button class="ghost icon-btn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button></a>` : ""}
               </div>
             </div>
             ${body}
@@ -2147,7 +2163,7 @@
         openStageModal(updated, state.activeIdx);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Run VLM Judge";
+        btn.textContent = "Judge";
       }
     };
 
