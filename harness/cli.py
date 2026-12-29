@@ -299,11 +299,34 @@ def judge_existing_run(
 def export_static_cmd(
     run_id: str = typer.Option("latest_merged", "--run", "-r", help="Run ID or 'latest_merged' (all models merged)"),
     out: Path = typer.Option(ROOT_DIR / "dist_showcase", "--out", "-o", help="Output folder for static website"),
+    hf_repo: Optional[str] = typer.Option(None, "--hf-repo", help="Load runs dynamically from a Hugging Face Dataset (e.g. tensorfiend/tensorbench)"),
+    hf_revision: str = typer.Option("main", "--hf-revision", help="Hugging Face dataset branch/revision"),
 ) -> None:
-    """Export a self-contained static Interactive Studio site (ready for GitHub Pages / Vercel / X)."""
-    target = export_static_studio(run_id, out)
+    """Export a static Interactive Studio site (self-contained or backed by a Hugging Face Dataset)."""
+    target = export_static_studio(run_id, out, hf_repo=hf_repo, hf_revision=hf_revision)
     console.print(f"[bold green]Static Interactive Studio exported to:[/bold green] {target}")
+    if hf_repo:
+        console.print(f"[dim]Data source:[/dim] https://huggingface.co/datasets/{hf_repo} ({hf_revision})")
     console.print(f"[dim]Preview locally:[/dim] python3 -m http.server -d {target} 8080")
+
+
+@app.command("publish-hf")
+def publish_hf_cmd(
+    run_id: str = typer.Option("latest", "--run", "-r", help="Run ID under runs/ or 'latest'"),
+    repo: str = typer.Option("tensorbench", "--repo", help="HF Dataset repo name or 'owner/name'"),
+    models: Optional[str] = typer.Option(None, "--models", "-m", help="Optional comma-separated model names to publish"),
+    private: bool = typer.Option(False, "--private", help="Create the HF Dataset as private"),
+) -> None:
+    """Publish a run under <ModelName>/<run_id>/ to a Hugging Face Dataset and update index.json."""
+    from harness.hf_publish import publish_run_to_hf
+
+    resolved_dir = _resolve_run_dir(run_id)
+    model_list = [x.strip() for x in models.split(",") if x.strip()] if models else None
+    repo_id, entries = publish_run_to_hf(resolved_dir.name, repo=repo, private=private, models_filter=model_list)
+    console.print(f"[bold green]Published to Hugging Face Dataset:[/bold green] https://huggingface.co/datasets/{repo_id}")
+    for e in entries:
+        sc = f"{e['mean_score'] * 100:.1f}%" if e.get("mean_score") is not None else "—"
+        console.print(f"  [cyan]{e['base_path']}[/cyan] · {e['result_count']} tasks · score={sc}")
 
 
 @app.command("docs")

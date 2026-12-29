@@ -16,6 +16,7 @@ dependencies = [
     "uvicorn>=0.34.0",
     "sympy>=1.13.3",
     "pytest>=8.3.4",
+    "huggingface-hub>=2.8.0",
 ]
 
 [project.optional-dependencies]

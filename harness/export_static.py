@@ -12,11 +12,34 @@ from harness.registry import RUNS_DIR, SUITE_METADATA, discover_models, discover
 STATIC_HTML_SRC = Path(__file__).resolve().parent.parent / "viewer" / "static" / "index.html"
 
 
-def export_static_studio(run_id: str, out_dir: Path) -> Path:
-    """Bundle `index.html` + embedded JSON results + all artifact files & screenshots into `out_dir`."""
+def export_static_studio(
+    run_id: str,
+    out_dir: Path,
+    *,
+    hf_repo: str | None = None,
+    hf_revision: str = "main",
+) -> Path:
+    """Export a static Interactive Studio bundle (either self-contained or backed by a Hugging Face Dataset)."""
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    if hf_repo:
+        html = STATIC_HTML_SRC.read_text(encoding="utf-8")
+        hf_cfg = {"repo_id": hf_repo, "revision": hf_revision}
+        payload_script = (
+            "<script>window.__HF_CONFIG__ = "
+            + json.dumps(hf_cfg).replace("<", "\\u003c")
+            + ";</script>\n</head>"
+        )
+        html = html.replace("</head>", payload_script, 1)
+        (out_dir / "index.html").write_text(html, encoding="utf-8")
+        catalog_src = Path(__file__).resolve().parent.parent / "docs" / "testsuite_catalog.html"
+        if catalog_src.exists():
+            shutil.copy2(catalog_src, out_dir / "catalog.html")
+        _write_vercel_config(out_dir)
+        return out_dir
+
     artifacts_root = out_dir / "artifacts"
     artifacts_root.mkdir(parents=True, exist_ok=True)
 
@@ -147,6 +170,11 @@ def export_static_studio(run_id: str, out_dir: Path) -> Path:
     if catalog_src.exists():
         shutil.copy2(catalog_src, out_dir / "catalog.html")
 
+    _write_vercel_config(out_dir)
+    return out_dir
+
+
+def _write_vercel_config(out_dir: Path) -> None:
     vercel_cfg = {
         "cleanUrls": False,
         "rewrites": [
@@ -172,4 +200,3 @@ def export_static_studio(run_id: str, out_dir: Path) -> Path:
         ],
     }
     (out_dir / "vercel.json").write_text(json.dumps(vercel_cfg, indent=2), encoding="utf-8")
-    return out_dir

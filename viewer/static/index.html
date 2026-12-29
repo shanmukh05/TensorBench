@@ -883,19 +883,81 @@
       } catch (_) {}
     })();
 
+    const HF_QUERY = new URLSearchParams(window.location.search).get("hf");
+    const HF_CONFIG = HF_QUERY ? { repo_id: HF_QUERY, revision: "main" } : (window.__HF_CONFIG__ || null);
+    const IS_HF = Boolean(HF_CONFIG && HF_CONFIG.repo_id);
+    const HF_BASE = IS_HF
+      ? `https://huggingface.co/datasets/${HF_CONFIG.repo_id}/resolve/${HF_CONFIG.revision || "main"}`
+      : "";
     const STATIC_DATA = window.__STATIC_DATA__ || null;
-    const IS_STATIC = Boolean(STATIC_DATA);
+    const IS_STATIC = Boolean(STATIC_DATA) || IS_HF;
     const IS_DEV = !IS_STATIC && new URLSearchParams(window.location.search).get("dev") === "1";
     const IS_SUBPATH = window.location.pathname.startsWith("/tensorbench");
     const STATIC_BASE = IS_SUBPATH ? "/tensorbench" : ".";
     function resolveStaticUrl(u) {
-      if (!u || !IS_STATIC) return u;
+      if (!u || !STATIC_DATA) return u;
       return u.startsWith("./") ? `${STATIC_BASE}/${u.slice(2)}` : u;
     }
+    function resolveHfUrl(basePath, u) {
+      if (!u) return u;
+      if (/^https?:\/\//i.test(u)) return u;
+      return u.startsWith("./") ? `${HF_BASE}/${basePath}/${u.slice(2)}` : `${HF_BASE}/${basePath}/${u}`;
+    }
+
+    const htmlPreviewCache = new Map();
+    const hfBundleCache = new Map();
+
+    async function fetchPreviewHtml(url) {
+      if (htmlPreviewCache.has(url)) return htmlPreviewCache.get(url);
+      const text = await fetch(url).then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.text();
+      });
+      htmlPreviewCache.set(url, text);
+      return text;
+    }
+
+    function hydrateRemoteIframes(root) {
+      if (!IS_HF) return;
+      (root || document).querySelectorAll("iframe[data-remote-src]").forEach((frame) => {
+        const url = frame.getAttribute("data-remote-src");
+        if (!url) return;
+        fetchPreviewHtml(url)
+          .then((html) => { frame.srcdoc = html; })
+          .catch((err) => {
+            frame.srcdoc = `<body style="margin:0;padding:24px;font-family:monospace;background:#161513;color:#e27e75;">Failed to load preview: ${esc(err.message)}</body>`;
+          });
+      });
+    }
+
+    window.reloadLiveFrame = () => {
+      const f = $("liveFrame");
+      if (!f) return;
+      const remoteUrl = f.getAttribute("data-remote-src");
+      if (remoteUrl) {
+        const cached = htmlPreviewCache.get(remoteUrl);
+        if (cached) { f.srcdoc = ""; setTimeout(() => { f.srcdoc = cached; }, 10); }
+        else hydrateRemoteIframes(f.parentElement);
+      } else {
+        f.src = f.src;
+      }
+    };
+
+    window.openPreviewFullscreen = async (url) => {
+      if (!IS_HF) { window.open(url, "_blank", "noopener"); return; }
+      try {
+        const html = await fetchPreviewHtml(url);
+        const blobUrl = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+        window.open(blobUrl, "_blank", "noopener");
+      } catch (e) {
+        toast("Failed to open fullscreen preview.");
+      }
+    };
 
     const state = {
       overview: null,
-      runId: IS_STATIC ? STATIC_DATA.run_id : "latest_merged",
+      hfRuns: [],
+      runId: IS_HF ? "latest_merged" : (STATIC_DATA ? STATIC_DATA.run_id : "latest_merged"),
       results: [],
       votes: { votes: [], elo: [] },
       selectedModel: "",
@@ -991,7 +1053,7 @@
 
     function getRunModelSummary(modelName) {
       const runs = state.overview?.runs || [];
-      const activeRun = runs.find((r) => r.run_id === state.runId) || runs[0];
+      const activeRun = runs.find((r) => (r.base_path || r.run_id) === state.runId || r.run_id === state.runId) || runs[0];
       if (activeRun?.model_summaries?.[modelName]) return activeRun.model_summaries[modelName];
       for (const r of runs) {
         if (r.model_summaries?.[modelName]) return r.model_summaries[modelName];
@@ -1166,6 +1228,25 @@
         </svg>`;
     }
 
+    async function loadHfBundle(entry) {
+      const key = entry.base_path;
+      if (hfBundleCache.has(key)) return hfBundleCache.get(key);
+      const raw = await fetch(`${HF_BASE}/${entry.bundle_path}`, { cache: "no-cache" }).then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status} loading ${entry.bundle_path}`);
+        return r.json();
+      });
+      const mapped = (raw || []).map((r) => ({
+        ...r,
+        preview_url: resolveHfUrl(entry.base_path, r.preview_url),
+        screenshot_url: resolveHfUrl(entry.base_path, r.screenshot_url),
+        frame2_url: resolveHfUrl(entry.base_path, r.frame2_url),
+        mobile_url: resolveHfUrl(entry.base_path, r.mobile_url),
+        input_image_urls: (r.input_image_urls || []).map((u) => resolveHfUrl(entry.base_path, u)),
+      }));
+      hfBundleCache.set(key, mapped);
+      return mapped;
+    }
+
     async function loadAll() {
       if (IS_SUBPATH) $("twBackWrap").classList.remove("hidden");
       if (IS_DEV) {
@@ -1173,7 +1254,25 @@
         $("liveRunnerControls").classList.remove("hidden");
         $("modalJudgeControls").classList.remove("hidden");
       }
-      if (IS_STATIC) {
+      if (IS_HF) {
+        $("cardsGrid").innerHTML = `<div class="empty-state" style="grid-column:1/-1"><h3>Loading evaluation runs from Hugging Face…</h3><p style="margin:0; font-family:var(--mono); font-size:12px;">${esc(HF_CONFIG.repo_id)}</p></div>`;
+        try {
+          const idx = await fetch(`${HF_BASE}/index.json`, { cache: "no-cache" }).then((r) => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+          });
+          state.overview = idx.overview;
+          state.hfRuns = idx.runs || (idx.overview && idx.overview.runs) || [];
+          state.votes = idx.votes || { votes: [], elo: [] };
+          populateSelectors();
+          await loadRun(state.runId);
+          applyDeepLink();
+        } catch (err) {
+          $("cardsGrid").innerHTML = `<div class="empty-state" style="grid-column:1/-1"><h3>Failed to load Hugging Face dataset</h3><p style="margin:0;">${esc(err.message)}</p></div>`;
+        }
+        return;
+      }
+      if (STATIC_DATA) {
         state.overview = STATIC_DATA.overview;
         state.votes = STATIC_DATA.votes || { votes: [], elo: [] };
         state.results = (STATIC_DATA.results || []).map((r) => ({
@@ -1224,8 +1323,20 @@
     function populateSelectors() {
       const runSel = $("runSelect");
       const prevRun = runSel.value || state.runId;
-      const runs = state.overview.runs || [];
-      if (IS_STATIC || runs.length <= 1) {
+      const runs = IS_HF ? state.hfRuns : (state.overview.runs || []);
+      if (IS_HF) {
+        if (runs.length <= 1 && runs[0]) {
+          const r0 = runs[0];
+          runSel.innerHTML = `<option value="${esc(r0.base_path)}">${esc(r0.run_id)} (${r0.result_count})</option>`;
+          runSel.value = r0.base_path;
+          state.runId = r0.base_path;
+        } else {
+          runSel.innerHTML = `<option value="latest_merged">All Models (Latest)</option>` +
+            runs.map((r) => `<option value="${esc(r.base_path)}">${esc(r.model_name)} / ${esc(r.run_id)} (${r.result_count})</option>`).join("");
+          runSel.value = [...runSel.options].some((o) => o.value === prevRun) ? prevRun : "latest_merged";
+          state.runId = runSel.value;
+        }
+      } else if (STATIC_DATA || runs.length <= 1) {
         const r0 = runs[0] || { run_id: state.runId, result_count: state.results.length };
         runSel.innerHTML = `<option value="${esc(r0.run_id)}">${esc(r0.run_id)} (${r0.result_count})</option>`;
         runSel.value = r0.run_id;
@@ -1254,7 +1365,25 @@
     }
 
     async function loadRun(runId) {
-      if (IS_STATIC) return;
+      if (IS_HF) {
+        state.runId = runId;
+        if (runId === "latest_merged") {
+          // Pick newest run per model (state.hfRuns is sorted newest-first)
+          const seen = new Set();
+          const latestPerModel = [];
+          for (const entry of state.hfRuns) {
+            if (!seen.has(entry.model_name)) { seen.add(entry.model_name); latestPerModel.push(entry); }
+          }
+          const bundles = await Promise.all(latestPerModel.map(loadHfBundle));
+          state.results = bundles.flat();
+        } else {
+          const entry = state.hfRuns.find((r) => r.base_path === runId || r.run_id === runId);
+          state.results = entry ? await loadHfBundle(entry) : [];
+        }
+        finishRunLoad();
+        return;
+      }
+      if (STATIC_DATA) return;
       state.runId = runId;
       const data = await fetch(`/api/runs/${encodeURIComponent(runId)}`).then((r) => r.json());
       state.results = data.results || [];
@@ -1475,6 +1604,9 @@
       let html = "";
 
       if (res.preview_url) {
+        const frameAttr = IS_HF
+          ? `data-remote-src="${esc(res.preview_url)}" srcdoc="<body style='margin:0;height:100vh;display:grid;place-items:center;background:#161513;color:#b8ac9c;font-family:monospace;font-size:12px;'>Loading interactive preview…</body>"`
+          : `src="${esc(res.preview_url)}"`;
         html += `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <span class="eyebrow" style="color:var(--ink);">Preview</span>
@@ -1485,16 +1617,16 @@
               <button class="ghost icon-btn" type="button" title="Mobile view (390px)" aria-label="Mobile view" onclick="document.getElementById('liveFrame').classList.add('mobile')">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
               </button>
-              <button class="ghost icon-btn" type="button" title="Reload preview" aria-label="Reload preview" onclick="document.getElementById('liveFrame').src = document.getElementById('liveFrame').src">
+              <button class="ghost icon-btn" type="button" title="Reload preview" aria-label="Reload preview" onclick="reloadLiveFrame()">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
               </button>
-              <a href="${esc(res.preview_url)}" target="_blank" title="Open fullscreen" aria-label="Open fullscreen"><button class="ghost icon-btn" type="button">
+              <button class="ghost icon-btn" type="button" title="Open fullscreen" aria-label="Open fullscreen" onclick="openPreviewFullscreen('${esc(res.preview_url)}')">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-              </button></a>
+              </button>
             </div>
           </div>
           <div class="stage-frame-wrap">
-            <iframe id="liveFrame" class="stage-frame" sandbox="allow-scripts allow-same-origin allow-modals" src="${esc(res.preview_url)}"></iframe>
+            <iframe id="liveFrame" class="stage-frame" sandbox="allow-scripts allow-same-origin allow-modals" ${frameAttr}></iframe>
           </div>`;
       }
 
@@ -1592,6 +1724,7 @@
         </details>`;
 
       $("modalBody").innerHTML = html;
+      hydrateRemoteIframes($("modalBody"));
       $("stageModal").classList.add("open");
     }
 
@@ -1905,7 +2038,10 @@
         if (!r) return `<div class="empty-state">No output for ${esc(label)}</div>`;
         let body = "";
         if (r.preview_url) {
-          body = `<div class="stage-frame-wrap"><iframe class="stage-frame" style="height:460px" sandbox="allow-scripts allow-same-origin" src="${esc(r.preview_url)}"></iframe></div>`;
+          const attr = IS_HF
+            ? `data-remote-src="${esc(r.preview_url)}" srcdoc="<body style='margin:0;height:100vh;display:grid;place-items:center;background:#161513;color:#b8ac9c;font-family:monospace;font-size:12px;'>Loading preview…</body>"`
+            : `src="${esc(r.preview_url)}"`;
+          body = `<div class="stage-frame-wrap"><iframe class="stage-frame" style="height:460px" sandbox="allow-scripts allow-same-origin" ${attr}></iframe></div>`;
         } else if (r.artifact_type === "strudel" && r.strudel_embed_url) {
           body = `<div class="stage-frame-wrap"><iframe class="stage-frame" style="height:420px" src="${esc(r.strudel_embed_url)}" allow="autoplay"></iframe></div>`;
         } else if (r.screenshot_url) {
@@ -1923,7 +2059,7 @@
               </div>
               <div style="display:flex; gap:6px; align-items:center;">
                 ${blind ? "" : scorePill(r)}
-                ${r.preview_url ? `<a href="${esc(r.preview_url)}" target="_blank" title="Open fullscreen" aria-label="Open fullscreen"><button class="ghost icon-btn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button></a>` : ""}
+                ${r.preview_url ? `<button class="ghost icon-btn" type="button" title="Open fullscreen" aria-label="Open fullscreen" onclick="openPreviewFullscreen('${esc(r.preview_url)}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button>` : ""}
               </div>
             </div>
             ${body}
@@ -1931,6 +2067,7 @@
       };
 
       $("arenaStage").innerHTML = pane(blind ? "Candidate A" : mA, rA) + pane(blind ? "Candidate B" : mB, rB);
+      hydrateRemoteIframes($("arenaStage"));
       $("arenaVoteBar").innerHTML = (IS_DEV && rA && rB && mA !== mB) ? `
         <button class="primary" type="button" onclick="castVote('a')">${blind ? "Candidate A" : esc(mA)} Wins</button>
         <button type="button" onclick="castVote('tie')">Tie</button>
