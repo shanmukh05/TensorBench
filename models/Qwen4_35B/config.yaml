@@ -12,11 +12,19 @@ aliases:
 api_key_env: OPENROUTER_API_KEY
 defaults:
   temperature: 0.7
-  max_tokens: 65536
-  timeout_seconds: 480
+  max_tokens: 196608
+  timeout_seconds: 900
+  extra_body:
+    provider:
+      order:
+        - DeepInfra
+        - Pearl Research
+        - NextBit
+        - CoreWeave
+      allow_fallbacks: false
 capabilities:
   tools: true
   reasoning: true
   vision: true
   context_window: 1048576
-notes: "Alibaba Qwen 4 Mixture-of-Experts (35B total / 3B active, 1M context, multimodal reasoning), run via OpenRouter Batch API."
+notes: "Alibaba Qwen 4 Mixture-of-Experts (35B total / 3B active, 1M context, multimodal reasoning)."

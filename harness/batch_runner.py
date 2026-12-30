@@ -229,7 +229,12 @@ async def _run_openai_batch(
 
         await asyncio.sleep(poll_interval)
         while True:
-            st = await client.get(f"{base_url}/batches/{batch_id}", headers=headers)
+            try:
+                st = await client.get(f"{base_url}/batches/{batch_id}", headers=headers)
+            except (httpx.TimeoutException, httpx.TransportError) as net_exc:
+                log(f"  [OpenRouter Batch] {cfg.name} {batch_id}: transient network error ({net_exc!r}), retrying...")
+                await asyncio.sleep(poll_interval)
+                continue
             if st.status_code in {404, 429, 500, 502, 503, 504}:
                 log(f"  [OpenAI Batch] {cfg.name} {batch_id}: transient HTTP {st.status_code}, retrying...")
                 await asyncio.sleep(poll_interval)
@@ -341,7 +346,12 @@ async def _run_openrouter_batch(
 
         await asyncio.sleep(poll_interval)
         while True:
-            st = await client.get(f"{base_url}/batches/{batch_id}", headers=headers)
+            try:
+                st = await client.get(f"{base_url}/batches/{batch_id}", headers=headers)
+            except (httpx.TimeoutException, httpx.TransportError) as net_exc:
+                log(f"  [OpenRouter Batch] {cfg.name} {batch_id}: transient network error ({net_exc!r}), retrying...")
+                await asyncio.sleep(poll_interval)
+                continue
             if st.status_code in {404, 429, 500, 502, 503, 504}:
                 log(f"  [OpenRouter Batch] {cfg.name} {batch_id}: transient HTTP {st.status_code} (propagating), retrying...")
                 await asyncio.sleep(poll_interval)
@@ -1062,7 +1072,12 @@ async def run_openrouter_batch_judge(
 
             await asyncio.sleep(poll_interval)
             while True:
-                st = await client.get(f"{base_url}/batches/{batch_id}", headers=headers)
+                try:
+                    st = await client.get(f"{base_url}/batches/{batch_id}", headers=headers)
+                except (httpx.TimeoutException, httpx.TransportError) as net_exc:
+                    log(f"  [OpenRouter Batch Judge] {m_name} {batch_id}: transient network error ({net_exc!r}), retrying...")
+                    await asyncio.sleep(poll_interval)
+                    continue
                 if st.status_code in {404, 429, 500, 502, 503, 504}:
                     log(f"  [OpenRouter Batch Judge] {m_name} {batch_id}: transient HTTP {st.status_code}, retrying...")
                     await asyncio.sleep(poll_interval)
@@ -1294,7 +1309,7 @@ async def run_hybrid_batch_suite(
                 else:
                     batch_resps = await _run_openrouter_batch(cfg, prepared, job_file, log)
             except Exception as exc:
-                log(f"  [{cfg.name}] Batch API error ({exc}); falling back to async sync for {len(single_tasks)} single-turn tasks")
+                log(f"  [{cfg.name}] Batch API error ({exc!r}); falling back to async sync for {len(single_tasks)} single-turn tasks")
                 batch_resps = None
                 sync_queue = single_tasks + sync_queue
 

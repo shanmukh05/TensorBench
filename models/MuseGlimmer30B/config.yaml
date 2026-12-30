@@ -12,11 +12,16 @@ aliases:
 api_key_env: OPENROUTER_API_KEY
 defaults:
   temperature: 0.7
-  max_tokens: 16384
-  timeout_seconds: 480
+  max_tokens: 110000
+  timeout_seconds: 900
+  extra_body:
+    provider:
+      order:
+        - Together
+      allow_fallbacks: false
 capabilities:
   tools: true
   reasoning: true
   vision: true
   context_window: 131072
-notes: "Meta Muse Glimmer 30B multimodal reasoning model (128K context, 16K max output), run via OpenRouter Batch API."
+notes: "Meta Muse Glimmer 30B multimodal reasoning model (128K context, 110K max output via Together)."

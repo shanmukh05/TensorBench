@@ -9,8 +9,15 @@ aliases:
 api_key_env: OPENROUTER_API_KEY
 defaults:
   temperature: 0.7
-  max_tokens: 65536
-  timeout_seconds: 480
+  max_tokens: 196608
+  timeout_seconds: 600
+  extra_body:
+    provider:
+      order:
+        - DeepInfra
+        - NextBit
+        - Inferact vLLM
+      allow_fallbacks: false
 capabilities:
   tools: true
   reasoning: true

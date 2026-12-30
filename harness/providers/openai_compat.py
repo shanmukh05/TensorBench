@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 import time
 from typing import Any
@@ -94,15 +95,33 @@ class OpenAICompatProvider(BaseProvider):
         if extra_body:
             kwargs["extra_body"] = extra_body
 
+        wall_timeout = float(self.config.defaults.timeout_seconds)
         try:
-            return await self._generate_stream(kwargs, t0)
+            return await asyncio.wait_for(self._generate_stream(kwargs, t0), timeout=wall_timeout)
+        except asyncio.TimeoutError:
+            return ModelResponse(
+                error=f"OpenAI-compat streaming request timed out after {wall_timeout:.0f}s",
+                latency_seconds=time.perf_counter() - t0,
+            )
         except Exception as stream_exc:
-            # Some OpenAI-compatible gateways reject stream_options or streaming with tools;
-            # cleanly fall back to non-streaming.
+            # Only fall back to non-streaming when the gateway rejects streaming/stream_options
+            # (e.g. HTTP 400); do not hang retrying non-stream after a mid-stream network/timeout drop.
+            msg_l = str(stream_exc).lower()
+            is_stream_unsupported = any(k in msg_l for k in ("stream_options", "stream", "unsupported", "400"))
+            if not is_stream_unsupported:
+                return ModelResponse(
+                    error=f"OpenAI-compat stream error: {stream_exc!r}",
+                    latency_seconds=time.perf_counter() - t0,
+                )
             kwargs.pop("stream", None)
             kwargs.pop("stream_options", None)
             try:
-                return await self._generate_non_stream(kwargs, t0)
+                return await asyncio.wait_for(self._generate_non_stream(kwargs, t0), timeout=wall_timeout)
+            except asyncio.TimeoutError:
+                return ModelResponse(
+                    error=f"OpenAI-compat non-stream request timed out after {wall_timeout:.0f}s (stream error: {stream_exc})",
+                    latency_seconds=time.perf_counter() - t0,
+                )
             except Exception as exc:
                 return ModelResponse(
                     error=f"OpenAI-compat request failed: {exc} (stream error: {stream_exc})",
