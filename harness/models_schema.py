@@ -4,40 +4,60 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+Identifier = Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,119}$")]
 
 
-class ModelDefaults(BaseModel):
+class StrictConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
+
+class ModelDefaults(StrictConfig):
     temperature: float | None = 0.7
     top_p: float | None = None
-    max_tokens: int = 8192
+    stream: bool = True
+    max_tokens: int = Field(8192, gt=0)
     use_max_completion_tokens: bool = False
-    timeout_seconds: int = 240
+    timeout_seconds: int = Field(240, gt=0)
     extra_body: dict[str, Any] = Field(default_factory=dict)
 
 
-class ModelCapabilities(BaseModel):
+class ModelCapabilities(StrictConfig):
     tools: bool = True
     reasoning: bool = False
     vision: bool = False
-    context_window: int = 128000
+    context_window: int = Field(128000, gt=0)
 
 
-class ModelConfig(BaseModel):
-    name: str
+class DeploymentProfile(StrictConfig):
+    parameters_b: float | None = Field(None, gt=0, allow_inf_nan=False)
+    runtime: str | None = None
+    hardware: str | None = None
+    quantization: str | None = None
+    input_usd_per_million: float | None = Field(None, ge=0, allow_inf_nan=False)
+    output_usd_per_million: float | None = Field(None, ge=0, allow_inf_nan=False)
+
+
+class ModelConfig(StrictConfig):
+    profile: DeploymentProfile = Field(default_factory=DeploymentProfile)
+    name: Identifier
     display_name: str = ""
-    provider: Literal["openai_compat", "anthropic", "gemini", "custom"] = "openai_compat"
+    provider: Literal[
+        "openai_compat", "openai_responses", "azure_openai", "anthropic", "gemini", "custom"
+    ] = "openai_compat"
     base_url: str | None = None
-    model: str
+    model: str = Field(min_length=1)
     aliases: list[str] = Field(default_factory=list)
-    api_key_env: str | None = None
-    api_key: str | None = None  # Populated at runtime from .env / .env.local / shell env
+    api_key_env: str | None = Field(None, pattern=r"^[A-Za-z_][A-Za-z0-9_]*$")
+    api_key: str | None = Field(None, exclude=True, repr=False)
+    api_version: str | None = None
     batch_api: Literal["openai", "openrouter", "gemini"] | None = None
     batch_model: str | None = None
-    batch_max_tokens: int | None = None
-    extra_headers: dict[str, str] = Field(default_factory=dict)
+    batch_max_tokens: int | None = Field(None, gt=0)
+    extra_headers: dict[str, str] = Field(default_factory=dict, repr=False, exclude=True)
     defaults: ModelDefaults = Field(default_factory=ModelDefaults)
     capabilities: ModelCapabilities = Field(default_factory=ModelCapabilities)
     notes: str = ""
@@ -49,6 +69,9 @@ class ModelConfig(BaseModel):
 
 
 class TokenUsage(BaseModel):
+    peak_memory_gib: float | None = Field(None, ge=0, allow_inf_nan=False)
+    energy_wh: float | None = Field(None, ge=0, allow_inf_nan=False)
+    cached_input_tokens: int | None = Field(None, ge=0)
     prompt_tokens: int = 0
     completion_tokens: int = 0
     reasoning_tokens: int = 0
@@ -73,6 +96,7 @@ class TurnTrace(BaseModel):
 
 
 class ModelResponse(BaseModel):
+    first_answer_seconds: float | None = None
     content: str = ""
     reasoning: str = ""
     tool_calls: list[ToolCallRecord] = Field(default_factory=list)
@@ -98,13 +122,20 @@ ArtifactType = Literal[
 ]
 
 
-class TaskDefinition(BaseModel):
-    id: str
-    title: str
-    suite: str
+ScorePolicy = Literal["default", "multiply", "mean"]
+
+
+class TaskDefinition(StrictConfig):
+    split: Literal["public", "private"] = Field("public", exclude=True)
+    score_policy: ScorePolicy = "default"
+    id: Identifier
+    title: str = Field(min_length=1)
+    suite: Identifier
     difficulty: Literal["standard", "hard", "frontier"] = "hard"
     artifact_type: ArtifactType = "text"
-    eval_modes: list[str] = Field(default_factory=lambda: ["auto"])
+    eval_modes: list[Literal["auto", "render", "judge", "studio"]] = Field(
+        default_factory=lambda: ["auto"], min_length=1
+    )
     description: str = ""
     inspiration: str = ""
     system_prompt: str = ""
@@ -115,10 +146,10 @@ class TaskDefinition(BaseModel):
     input_images: list[str] = Field(default_factory=list)  # Relative image files inside task_dir
     tools_schema: list[dict[str, Any]] = Field(default_factory=list)
     multi_turn: bool = False
-    max_turns: int = 8
+    max_turns: int = Field(8, gt=0)
     temperature: float | None = None
-    max_tokens: int | None = None
-    timeout_seconds: int = 240
+    max_tokens: int | None = Field(None, gt=0)
+    timeout_seconds: int = Field(240, gt=0)
     rubric: list[str] = Field(default_factory=list)
     expected: dict[str, Any] = Field(default_factory=dict)
     tags: list[str] = Field(default_factory=list)
@@ -148,6 +179,7 @@ class JudgeResult(BaseModel):
     strengths: list[str] = Field(default_factory=list)
     weaknesses: list[str] = Field(default_factory=list)
     criteria: list[JudgeCriterionScore] = Field(default_factory=list)
+    score_range: float | None = None
     panel_results: list[dict[str, Any]] = Field(default_factory=list)
     error: str | None = None
 
@@ -167,6 +199,10 @@ class BrowserRenderResult(BaseModel):
 
 
 class TaskRunResult(BaseModel):
+    split: Literal["public", "private"] = "public"
+    metrics: dict[str, float | None] = Field(default_factory=dict)
+    profile: DeploymentProfile | None = None
+    score_policy: ScorePolicy | None = None
     task_id: str
     task_title: str
     suite: str
@@ -200,10 +236,30 @@ class TaskRunResult(BaseModel):
     trial_std_score: float | None = None
     display_trial: int | None = None
     pass_at_k: bool | None = None
+    pass_all_k: bool | None = None
     trial_pass_rate: float | None = None
+
+    def attempts(self) -> list[dict[str, Any]]:
+        """Use every trial for reliability and resource summaries, including older results."""
+        return self.trials or [
+            {
+                "status": self.status,
+                "truncated": self.truncated,
+                "passed": self.verification.passed if self.verification else None,
+                "judge_score": self.judge.overall_score if self.judge and not self.judge.error else None,
+                "latency_seconds": self.latency_seconds,
+                "completion_tokens": self.usage.completion_tokens,
+                "reasoning_tokens": self.usage.reasoning_tokens,
+                "tokens_per_second": self.tokens_per_second,
+                "metrics": self.metrics,
+                "prompt_tokens": self.usage.prompt_tokens,
+                "visually_judged": bool(self.judge and not self.judge.error and self.judge.visually_judged),
+            }
+        ]
 
 
 class RunManifest(BaseModel):
+    split: Literal["public", "private"] = "public"
     run_id: str
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     models: list[str] = Field(default_factory=list)
@@ -211,10 +267,13 @@ class RunManifest(BaseModel):
     task_ids: list[str] = Field(default_factory=list)
     seed: int = 0
     challenge_pairs: dict[str, str] = Field(default_factory=dict)
+    model_fingerprints: dict[str, str] = Field(default_factory=dict)
+    batch_size: int | None = None
     task_fingerprints: dict[str, str] = Field(default_factory=dict)
     output_budgets: dict[str, dict[str, int]] = Field(default_factory=dict)
     model_ids: dict[str, str] = Field(default_factory=dict)
     trials: int = 1
     judge_models: list[str] = Field(default_factory=list)
+    judge_fingerprints: dict[str, str] = Field(default_factory=dict)
     notes: str = ""
     model_summaries: dict[str, Any] = Field(default_factory=dict)

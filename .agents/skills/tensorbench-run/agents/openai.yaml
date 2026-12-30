@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run TensorBench"
+  short_description: "Plan costs and execute a reproducible benchmark"
+  default_prompt: "Use $tensorbench-run to plan a paired evaluation before calling any provider."

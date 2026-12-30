@@ -27,4 +27,6 @@ capabilities:
   reasoning: true
   vision: true
   context_window: 1048576
-notes: "Alibaba Qwen 4 Mixture-of-Experts (35B total / 3B active, 1M context, multimodal reasoning)."
+notes: "Alibaba Qwen 4 Mixture-of-Experts (reference only, ~57B including n-gram embeddings and MTP, 3B active core, 1M context, multimodal reasoning)."
+profile:
+  parameters_b: 56.823

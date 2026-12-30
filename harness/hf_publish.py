@@ -29,7 +29,9 @@ from dotenv import load_dotenv
 from huggingface_hub import HfApi, hf_hub_download
 from huggingface_hub.utils import EntryNotFoundError, HfHubHTTPError
 
-from harness.registry import ROOT_DIR, RUNS_DIR, SUITE_METADATA, discover_models, discover_tasks
+from harness.export_static import public_files, public_results, public_runs, public_votes
+from harness.models_schema import TaskRunResult
+from harness.registry import ROOT_DIR, SUITE_METADATA, discover_models, discover_tasks
 
 
 def _load_hf_token() -> str:
@@ -56,6 +58,7 @@ def _safe_overview_payload(existing_models: list[dict[str, Any]] | None = None) 
             "aliases": cfg.aliases,
             "has_api_key": False,
             "capabilities": cfg.capabilities.model_dump(),
+            "profile": cfg.profile.model_dump(exclude_none=True),
             "notes": cfg.notes,
         }
     safe_tasks = [
@@ -78,7 +81,7 @@ def _safe_overview_payload(existing_models: list[dict[str, Any]] | None = None) 
     ]
     return {
         "models": list(by_name.values()),
-        "suites": SUITE_METADATA,
+        "suites": {t.suite: SUITE_METADATA[t.suite] for t in tasks},
         "tasks": safe_tasks,
     }
 
@@ -108,7 +111,7 @@ tags:
 
 # TensorBench Evaluation Runs
 
-Official evaluation runs, raw task traces, extracted artifacts, and Playwright screenshots published by [TensorBench](https://github.com/shanmukh05/TensorBench) and rendered live at [tensorwrites.com/tensorbench](https://tensorwrites.com/tensorbench).
+Public showcase runs, raw task traces, extracted artifacts, and Playwright screenshots published by [TensorBench](https://github.com/shanmukh05/TensorBench) and rendered live at [tensorwrites.com/tensorbench](https://tensorwrites.com/tensorbench).
 
 ## Directory Layout
 
@@ -124,6 +127,8 @@ Official evaluation runs, raw task traces, extracted artifacts, and Playwright s
             ├── artifact.*     # Extracted HTML / SVG / Python / JSON / Strudel
             └── screenshot_*.png
 ```
+
+These examples are excluded from the official holdout leaderboard.
 
 ## Published Runs
 
@@ -141,18 +146,24 @@ def publish_run_to_hf(
     models_filter: list[str] | None = None,
 ) -> tuple[str, list[dict[str, Any]]]:
     """Upload `<ModelName>/<run_id>/...` for a run into a Hugging Face Dataset and update `index.json`."""
+    task_ids = {task.id for task in discover_tasks()}
+    if run_id == "latest_merged" or not (entry := next(public_runs(run_id, task_ids), None)):
+        raise ValueError("Only individual public showcase runs may be published")
+    run_dir, manifest_data = entry
+    wanted = {m.lower() for m in models_filter or []}
+    grouped: dict[str, list[tuple[Path, dict]]] = {}
+    for folder, item in public_results(run_dir, manifest_data):
+        name = folder.parent.name
+        if not wanted or name.lower() in wanted:
+            grouped.setdefault(name, []).append((folder, item))
+    if not grouped:
+        raise ValueError("No public model results found")
+
     token = _load_hf_token()
     api = HfApi(token=token)
     who = api.whoami()
     username = who["name"]
     repo_id = repo if "/" in repo else f"{username}/{repo}"
-
-    run_dir = RUNS_DIR / run_id
-    if not run_dir.is_dir():
-        raise FileNotFoundError(f"Run directory not found: {run_dir}")
-
-    manifest_path = run_dir / "manifest.json"
-    manifest_data = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {"run_id": run_id}
 
     api.create_repo(repo_id=repo_id, repo_type="dataset", private=private, exist_ok=True)
 
@@ -164,16 +175,6 @@ def publish_run_to_hf(
     except (EntryNotFoundError, HfHubHTTPError, FileNotFoundError):
         existing_index = {}
 
-    model_dirs = [
-        p for p in sorted(run_dir.iterdir())
-        if p.is_dir() and any(p.glob("*/result.json"))
-    ]
-    if models_filter:
-        wanted = {m.lower() for m in models_filter}
-        model_dirs = [p for p in model_dirs if p.name.lower() in wanted]
-    if not model_dirs:
-        raise ValueError(f"No model result folders found in {run_dir}")
-
     existing_runs: dict[tuple[str, str], dict[str, Any]] = {
         (r["model_name"], r["run_id"]): r
         for r in existing_index.get("runs", [])
@@ -184,24 +185,20 @@ def publish_run_to_hf(
     with tempfile.TemporaryDirectory(prefix="tb_hf_stage_") as tmp:
         stage = Path(tmp)
 
-        for m_dir in model_dirs:
-            model_name = m_dir.name
+        for model_name, items in grouped.items():
             rel_base = f"{model_name}/{run_id}"
             dest_run = stage / model_name / run_id
             dest_run.mkdir(parents=True, exist_ok=True)
 
             bundle_items: list[dict[str, Any]] = []
-            for rf in sorted(m_dir.glob("*/result.json")):
-                task_dir = rf.parent
+            for task_dir, data in items:
                 task_id = task_dir.name
                 dest_task = dest_run / task_id
                 dest_task.mkdir(parents=True, exist_ok=True)
 
-                for f in task_dir.iterdir():
-                    if f.is_file():
-                        shutil.copy2(f, dest_task / f.name)
-
-                data = json.loads(rf.read_text(encoding="utf-8"))
+                for f in public_files(task_dir, data):
+                    shutil.copy2(f, dest_task / f.name)
+                (dest_task / "result.json").write_text(json.dumps(data), encoding="utf-8")
                 data["run_id"] = run_id
                 atype = data.get("artifact_type")
                 afile = data.get("artifact_file")
@@ -213,9 +210,19 @@ def publish_run_to_hf(
                     data["preview_url"] = None
 
                 br = data.get("browser_render") or {}
-                data["screenshot_url"] = f"./{task_id}/{br['screenshot_path']}" if br.get("screenshot_path") else None
-                data["frame2_url"] = f"./{task_id}/{br['frame2_screenshot_path']}" if br.get("frame2_screenshot_path") else None
-                data["mobile_url"] = f"./{task_id}/{br['mobile_screenshot_path']}" if br.get("mobile_screenshot_path") else None
+                data["screenshot_url"] = (
+                    f"./{task_id}/{br['screenshot_path']}" if br.get("screenshot_path") else None
+                )
+                data["frame2_url"] = (
+                    f"./{task_id}/{br['frame2_screenshot_path']}"
+                    if br.get("frame2_screenshot_path")
+                    else None
+                )
+                data["mobile_url"] = (
+                    f"./{task_id}/{br['mobile_screenshot_path']}"
+                    if br.get("mobile_screenshot_path")
+                    else None
+                )
                 data["input_image_urls"] = [f"./{task_id}/{img}" for img in data.get("input_images", [])]
                 bundle_items.append(data)
 
@@ -227,10 +234,11 @@ def publish_run_to_hf(
             (dest_run / "bundle.json").write_text(json.dumps(bundle_items), encoding="utf-8")
 
             scores = [r["final_score"] for r in bundle_items if r.get("final_score") is not None]
-            auto = [r for r in bundle_items if (r.get("verification") or {}).get("passed") is not None]
-            auto_pass = sum(1 for r in auto if r["verification"]["passed"])
-            judges = [r["judge"]["overall_score"] for r in bundle_items if r.get("judge") and not r["judge"].get("error")]
-            trunc_count = sum(1 for r in bundle_items if r.get("truncated"))
+            attempts = [t for item in bundle_items for t in TaskRunResult.model_validate(item).attempts()]
+            auto = [t["passed"] for t in attempts if t["passed"] is not None]
+            auto_pass = sum(auto)
+            judges = [t["judge_score"] for t in attempts if t.get("judge_score") is not None]
+            trunc_count = sum(bool(t.get("truncated")) for t in attempts)
 
             model_summaries = {}
             all_ms = manifest_data.get("model_summaries") or {}
@@ -263,8 +271,7 @@ def publish_run_to_hf(
             reverse=True,
         )
 
-        votes_file = RUNS_DIR / "arena_votes.json"
-        votes = json.loads(votes_file.read_text(encoding="utf-8")) if votes_file.exists() else existing_index.get("votes", [])
+        votes = public_votes(task_ids)
 
         overview = _safe_overview_payload((existing_index.get("overview") or {}).get("models"))
         overview["runs"] = ordered_runs

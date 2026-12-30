@@ -8,20 +8,21 @@ from harness.providers.base import BaseProvider
 from harness.providers.custom_loader import load_custom_provider
 from harness.providers.gemini_api import GeminiProvider
 from harness.providers.openai_compat import OpenAICompatProvider
+from harness.providers.responses import ResponsesProvider
+
+_FACTORIES = {
+    "openai_compat": OpenAICompatProvider,
+    "azure_openai": OpenAICompatProvider,
+    "openai_responses": ResponsesProvider,
+    "anthropic": AnthropicProvider,
+    "gemini": GeminiProvider,
+    "custom": load_custom_provider,
+}
 
 
 def build_provider(config: ModelConfig) -> BaseProvider:
-    """Instantiate the right provider for a ModelConfig."""
-    # If the model directory has a custom `adapter.py`, prefer it when provider == "custom"
-    if config.provider == "custom":
-        return load_custom_provider(config)
-    if config.provider == "openai_compat":
-        return OpenAICompatProvider(config)
-    if config.provider == "anthropic":
-        return AnthropicProvider(config)
-    if config.provider == "gemini":
-        return GeminiProvider(config)
-    raise ValueError(f"Unsupported provider type: {config.provider}")
+    """Construct an adapter without making a request."""
+    return _FACTORIES[config.provider](config)
 
 
 __all__ = ["BaseProvider", "build_provider"]

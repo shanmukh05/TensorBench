@@ -103,7 +103,7 @@ def build_prompt(seed: int = 0) -> tuple[str, dict[str, Any]]:
             "The pointwise limit of f_n on (0, 1] is actually +infinity because n^2 diverges.",
             "Step 6 is wrong because the integral of 0 over a compact interval equals its measure 1.",
         ]
-        true_q = f"Exact value of $\\lim_{{n \\to \\infty}} \\int_0^1 f_n(x)\\,dx$."
+        true_q = "Exact value of $\\lim_{n \\to \\infty} \\int_0^1 f_n(x)\\,dx$."
         wit_q = f"Exact reduced fraction value of $\\int_0^1 f_{{{k_wit}}}(x)\\,dx$."
 
     elif variant == 1:

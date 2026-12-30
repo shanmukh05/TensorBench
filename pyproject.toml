@@ -1,12 +1,14 @@
 [project]
 name = "tensorbench"
 version = "0.1.0"
-description = "TensorBench — Frontier LLM Evaluation Harness & Interactive Studio"
+description = "TensorBench — local AI evaluations and comparison Studio for small language models"
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
     "httpx>=0.28.0",
-    "openai>=1.65.0",
+    "openai>=1.75.0",
     "pydantic>=2.10.0",
     "pyyaml>=6.0.2",
     "python-dotenv>=1.0.1",
@@ -24,6 +26,10 @@ anthropic = ["anthropic>=0.45.0"]
 gemini = ["google-genai>=1.0.0"]
 browser = ["playwright>=1.50.0"]
 
+[project.urls]
+Source = "https://github.com/shanmukh05/TensorBench"
+Issues = "https://github.com/shanmukh05/TensorBench/issues"
+
 [project.scripts]
 tensorbench = "harness.cli:app"
 harness = "harness.cli:app"
@@ -32,5 +38,13 @@ harness = "harness.cli:app"
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.build.targets.sdist]
+include = ["/docs/assets", "/harness", "/viewer", "/scripts", "/models", "/suites", "/README.md", "/LICENSE", "/pyproject.toml"]
+exclude = ["**/.env*", "**/node_modules", "**/credentials.json", "**/txt.txt", "**/*.pem", "**/*.key"]
+
 [tool.hatch.build.targets.wheel]
-packages = ["harness", "viewer"]
+only-include = ["docs/assets", "harness", "viewer", "scripts/generate_docs.py", "suites", "models"]
+exclude = ["**/node_modules", "**/.env*", "**/__pycache__", "**/*.pyc", "**/.DS_Store", "**/txt.txt", "**/*.pem", "**/*.key", "**/credentials.json"]
+
+[tool.ruff]
+line-length = 110

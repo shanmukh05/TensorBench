@@ -1,0 +1,4 @@
+interface:
+  display_name: "Triage TensorBench failures"
+  short_description: "Trace a disputed grade or failed run offline"
+  default_prompt: "Use $tensorbench-triage to investigate a disputed score using saved evidence."

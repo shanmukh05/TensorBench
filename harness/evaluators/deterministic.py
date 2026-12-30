@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import importlib.util
-import xml.etree.ElementTree as ET
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
-from harness.evaluators.strudel_check import verify_strudel
 from harness.evaluators.structured import grade_fields, parse_object
+from harness.evaluators.strudel_check import verify_strudel
 from harness.models_schema import TaskDefinition, TurnTrace, VerificationResult
 
 

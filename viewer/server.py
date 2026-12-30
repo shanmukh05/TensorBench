@@ -4,14 +4,19 @@ from __future__ import annotations
 
 import json
 import math
+import os
+import secrets
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
+from harness.api import Evaluation, evaluate, plan
+from harness.export_static import public_files, public_result, public_results, public_runs, public_votes
+from harness.models_schema import Identifier
 from harness.providers import build_provider
 from harness.registry import (
     RUNS_DIR,
@@ -20,7 +25,7 @@ from harness.registry import (
     discover_tasks,
     resolve_model,
 )
-from harness.runner import judge_saved_task, execute_single_task
+from harness.runner import judge_saved_task
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 VOTES_FILE = RUNS_DIR / "arena_votes.json"
@@ -38,9 +43,9 @@ class VoteRequest(BaseModel):
 
 
 class JudgeTriggerRequest(BaseModel):
-    run_id: str
-    model_name: str
-    task_id: str
+    run_id: Identifier
+    model_name: Identifier
+    task_id: Identifier
     judge_model: str  # supports comma-separated panel too
 
 
@@ -51,20 +56,25 @@ class LiveRunRequest(BaseModel):
     enable_browser: bool = True
 
 
-def _list_runs() -> list[dict[str, Any]]:
-    if not RUNS_DIR.exists():
-        return []
+def _task_ids() -> set[str]:
+    return {task.id for task in discover_tasks()}
+
+
+def _list_runs(task_ids: set[str]) -> list[dict[str, Any]]:
     runs = []
-    for child in sorted(RUNS_DIR.iterdir(), key=lambda p: p.stat().st_mtime_ns, reverse=True):
-        mf = child / "manifest.json"
-        if child.is_dir() and mf.exists():
-            try:
-                data = json.loads(mf.read_text(encoding="utf-8"))
-                data["result_count"] = len(list(child.glob("*/*/result.json")))
-                runs.append(data)
-            except Exception:
-                continue
-    return runs
+    for path, data in public_runs("latest_merged", task_ids):
+        data["result_count"] = sum(1 for _ in public_results(path, data))
+        runs.append(data)
+    return list(reversed(runs))
+
+
+def _lookup(run_id: str, model: str, task_id: str) -> tuple[Path, dict]:
+    if run_id != "latest_merged":
+        for path, manifest in public_runs(run_id, _task_ids()):
+            folder = path / model / task_id
+            if data := public_result(folder, manifest):
+                return folder, data
+    raise HTTPException(status_code=404, detail="Task result not found")
 
 
 def _attach_urls(run_id: str, data: dict[str, Any]) -> dict[str, Any]:
@@ -84,49 +94,31 @@ def _attach_urls(run_id: str, data: dict[str, Any]) -> dict[str, Any]:
 
     br = data.get("browser_render") or {}
     data["screenshot_url"] = f"{prefix}/{br['screenshot_path']}" if br.get("screenshot_path") else None
-    data["frame2_url"] = f"{prefix}/{br['frame2_screenshot_path']}" if br.get("frame2_screenshot_path") else None
-    data["mobile_url"] = f"{prefix}/{br['mobile_screenshot_path']}" if br.get("mobile_screenshot_path") else None
+    data["frame2_url"] = (
+        f"{prefix}/{br['frame2_screenshot_path']}" if br.get("frame2_screenshot_path") else None
+    )
+    data["mobile_url"] = (
+        f"{prefix}/{br['mobile_screenshot_path']}" if br.get("mobile_screenshot_path") else None
+    )
     data["input_image_urls"] = [f"{prefix}/{img}" for img in data.get("input_images", [])]
     return data
 
 
 def _load_run_results(run_id: str) -> list[dict[str, Any]]:
-    if not RUNS_DIR.exists():
-        return []
-
-    if run_id == "latest_merged":
-        merged: dict[tuple[str, str], dict[str, Any]] = {}
-        for child in sorted(RUNS_DIR.iterdir(), key=lambda p: p.stat().st_mtime_ns):
-            if not (child.is_dir() and (child / "manifest.json").exists()):
-                continue
-            for rf in sorted(child.glob("*/*/result.json")):
-                try:
-                    data = json.loads(rf.read_text(encoding="utf-8"))
-                    merged[(data["model_name"], data["task_id"])] = _attach_urls(child.name, data)
-                except Exception:
-                    continue
-        return list(merged.values())
-
-    run_dir = RUNS_DIR / run_id
-    if not run_dir.exists():
-        raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found")
-
-    results = []
-    for rf in sorted(run_dir.glob("*/*/result.json")):
-        try:
-            data = json.loads(rf.read_text(encoding="utf-8"))
-            results.append(_attach_urls(run_id, data))
-        except Exception:
-            continue
-    return results
+    runs = list(public_runs(run_id, _task_ids()))
+    if not runs and run_id != "latest_merged":
+        raise HTTPException(status_code=404, detail="Public run not found")
+    merged = {}
+    for path, manifest in runs:
+        for _, data in public_results(path, manifest):
+            merged[(data["model_name"], data["task_id"])] = _attach_urls(path.name, data)
+    return list(merged.values())
 
 
 def _load_votes() -> list[dict[str, Any]]:
-    if not VOTES_FILE.exists():
-        return []
     try:
-        return json.loads(VOTES_FILE.read_text(encoding="utf-8"))
-    except Exception:
+        return public_votes(_task_ids())
+    except (OSError, ValueError):
         return []
 
 
@@ -176,11 +168,18 @@ async def catalog_docs() -> HTMLResponse:
     return HTMLResponse(render_html_catalog())
 
 
+@app.get("/api/leaderboard")
+async def get_leaderboard() -> dict[str, Any]:
+    from harness.holdout import read_board
+
+    return read_board()
+
+
 @app.get("/api/overview")
 async def get_overview() -> dict[str, Any]:
     models = discover_models()
     tasks = discover_tasks()
-    runs = _list_runs()
+    runs = _list_runs({task.id for task in tasks})
 
     safe_models = [
         {
@@ -191,6 +190,7 @@ async def get_overview() -> dict[str, Any]:
             "aliases": cfg.aliases,
             "has_api_key": bool(cfg.api_key),
             "capabilities": cfg.capabilities.model_dump(),
+            "profile": cfg.profile.model_dump(exclude_none=True),
             "notes": cfg.notes,
         }
         for cfg in models.values()
@@ -213,20 +213,30 @@ async def get_overview() -> dict[str, Any]:
         }
         for t in tasks
     ]
-    return {"models": safe_models, "suites": SUITE_METADATA, "tasks": safe_tasks, "runs": runs}
+    return {
+        "models": safe_models,
+        "suites": {t.suite: SUITE_METADATA[t.suite] for t in tasks},
+        "tasks": safe_tasks,
+        "runs": runs,
+    }
 
 
 @app.get("/api/runs/{run_id}")
-async def get_run_results(run_id: str) -> dict[str, Any]:
+async def get_run_results(run_id: Identifier) -> dict[str, Any]:
     return {"run_id": run_id, "results": _load_run_results(run_id)}
 
 
 @app.get("/artifacts/{run_id}/{model}/{task_id}/{filename}")
-async def serve_artifact(run_id: str, model: str, task_id: str, filename: str) -> FileResponse:
-    target = (RUNS_DIR / run_id / model / task_id / filename).resolve()
-    if not target.is_relative_to(RUNS_DIR.resolve()) or not target.is_file():
+def serve_artifact(run_id: Identifier, model: Identifier, task_id: Identifier, filename: str) -> FileResponse:
+    folder, data = _lookup(run_id, model, task_id)
+    target = folder / filename
+    if target not in public_files(folder, data):
         raise HTTPException(status_code=404, detail="Artifact not found")
-    headers = {"Content-Security-Policy": "sandbox allow-scripts allow-modals"} if target.suffix in {".html", ".svg"} else {}
+    headers = (
+        {"Content-Security-Policy": "sandbox allow-scripts allow-modals"}
+        if target.suffix in {".html", ".svg"}
+        else {}
+    )
     return FileResponse(target, headers=headers)
 
 
@@ -238,6 +248,8 @@ async def get_votes() -> dict[str, Any]:
 
 @app.post("/api/votes")
 async def post_vote(req: VoteRequest) -> dict[str, Any]:
+    if RUNS_DIR.is_symlink() or VOTES_FILE.is_symlink() or req.task_id not in _task_ids():
+        raise HTTPException(status_code=422, detail="Public task required")
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
     votes = _load_votes()
     votes.append({**req.model_dump(), "timestamp": datetime.now(timezone.utc).isoformat()})
@@ -247,9 +259,12 @@ async def post_vote(req: VoteRequest) -> dict[str, Any]:
 
 @app.post("/api/judge")
 async def trigger_judge(req: JudgeTriggerRequest) -> dict[str, Any]:
-    rf = RUNS_DIR / req.run_id / req.model_name / req.task_id / "result.json"
-    if not rf.exists():
-        raise HTTPException(status_code=404, detail="Task result not found")
+    folder, data = _lookup(req.run_id, req.model_name, req.task_id)
+    rf = folder / "result.json"
+    if any(p.is_symlink() for p in folder.rglob("*")) or any(
+        type(trial.get("trial")) is not int for trial in data.get("trials", [])
+    ):
+        raise HTTPException(status_code=422, detail="Unsafe trial files")
 
     all_models = discover_models()
     try:
@@ -262,58 +277,93 @@ async def trigger_judge(req: JudgeTriggerRequest) -> dict[str, Any]:
     if not task:
         raise HTTPException(status_code=404, detail="Task definition not found")
 
+    if not j_cfgs or len({j.name for j in j_cfgs}) != len(j_cfgs):
+        raise HTTPException(status_code=400, detail="Select a judge")
     j_providers = [(c.name, build_provider(c)) for c in j_cfgs]
-    res = await judge_saved_task(rf, task, j_providers, only_unjudged=False)
+    try:
+        res = await judge_saved_task(rf, task, j_providers, only_unjudged=False)
+    finally:
+        for _, provider in j_providers:
+            await provider.aclose()
     return _attach_urls(req.run_id, json.loads(res.model_dump_json()))
 
 
 @app.post("/api/run-task")
 async def run_single_live(req: LiveRunRequest) -> dict[str, Any]:
-    all_models = discover_models()
+    if req.model_name.strip() == "all":
+        raise HTTPException(status_code=422, detail="Choose one model")
     try:
-        m_cfg = resolve_model(req.model_name, all_models)
-    except KeyError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-
-    task_map = {t.id: t for t in discover_tasks()}
-    task = task_map.get(req.task_id)
-    if not task:
-        raise HTTPException(status_code=404, detail=f"Unknown task '{req.task_id}'")
-
-    j_providers = None
-    if req.judge_model:
-        j_cfgs = [resolve_model(j.strip(), all_models) for j in req.judge_model.split(",") if j.strip()]
-        j_providers = [(c.name, build_provider(c)) for c in j_cfgs]
-
-    run_id = "studio_live"
-    run_dir = RUNS_DIR / run_id
-    run_dir.mkdir(parents=True, exist_ok=True)
-    mf = run_dir / "manifest.json"
-    if not mf.exists():
-        mf.write_text(
-            json.dumps(
-                {
-                    "run_id": run_id,
-                    "created_at": datetime.now(timezone.utc).isoformat(),
-                    "models": [m_cfg.name],
-                    "suites": [task.suite],
-                    "task_ids": [task.id],
-                    "notes": "Live runs triggered from Interactive Studio",
-                },
-                indent=2,
-            ),
-            encoding="utf-8",
+        request = Evaluation(
+            models=[req.model_name],
+            tasks=[req.task_id],
+            judges=req.judge_model.split(",") if req.judge_model else [],
+            judge_mode="all",
+            browser=req.enable_browser,
         )
+        directory, results = await evaluate(request)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return _attach_urls(directory.name, results[0].model_dump(mode="json"))
 
-    out_dir = run_dir / m_cfg.name / task.id
-    provider = build_provider(m_cfg)
-    res = await execute_single_task(
-        provider=provider,
-        model_cfg=m_cfg,
-        task=task,
-        output_dir=out_dir,
-        enable_browser=req.enable_browser,
-        judge_providers=j_providers,
-        judge_mode="all" if j_providers else "subjective",
-    )
-    return _attach_urls(run_id, json.loads(res.model_dump_json()))
+
+@app.middleware("http")
+async def protect_writes(request: Request, call_next):
+    from fastapi.responses import JSONResponse
+
+    if request.method == "POST":
+        origin = request.headers.get("origin")
+        if request.url.path in {"/api/judge", "/api/run-task"} and not origin:
+            token = os.environ.get("TENSORBENCH_API_TOKEN")
+            header = request.headers.get("authorization", "")
+            if not token or not secrets.compare_digest(header.encode(), f"Bearer {token}".encode()):
+                return JSONResponse({"detail": "Use Studio or supply a bearer token"}, status_code=403)
+        if origin and origin != str(request.base_url).rstrip("/"):
+            return JSONResponse({"detail": "Cross-origin writes disabled"}, status_code=403)
+        if request.headers.get("content-type", "").split(";")[0] != "application/json":
+            return JSONResponse({"detail": "Use application/json"}, status_code=415)
+    return await call_next(request)
+
+
+@app.post("/api/evaluations/plan")
+def preview_evaluation(request: Evaluation) -> dict:
+    try:
+        return plan(request)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/evaluations", status_code=201)
+async def start_evaluation(request: Evaluation, authorization: str = Header(default="")) -> dict:
+    """Run a named selection on this local Studio and return compact results."""
+    token = os.environ.get("TENSORBENCH_API_TOKEN")
+    if not token or not secrets.compare_digest(authorization.encode(), f"Bearer {token}".encode()):
+        raise HTTPException(
+            status_code=403, detail="Configure TENSORBENCH_API_TOKEN and supply a bearer token"
+        )
+    if request.models == ["all"] or not (request.tasks or request.suites or request.tags or request.paired):
+        raise HTTPException(status_code=422, detail="Select explicit models and a task filter")
+    try:
+        directory, results = await evaluate(request)
+    except FileExistsError as exc:
+        raise HTTPException(status_code=409, detail="Run already exists") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {
+        "run_id": directory.name,
+        "results": [
+            r.model_dump(
+                include={
+                    "task_id",
+                    "model_name",
+                    "status",
+                    "final_score",
+                    "truncated",
+                    "pass_at_k",
+                    "pass_all_k",
+                    "trial_pass_rate",
+                    "display_trial",
+                }
+            )
+            for r in results
+        ],
+    }

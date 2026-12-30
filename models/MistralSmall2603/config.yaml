@@ -19,4 +19,6 @@ capabilities:
   reasoning: true
   vision: true
   context_window: 262144
-notes: "Mistral Small 2603 multimodal reasoning model (256K context), run via OpenRouter Batch API."
+notes: "Mistral Small 4 2603 (reference only, 119B) multimodal reasoning model (256K context), run via OpenRouter Batch API."
+profile:
+  parameters_b: 119.401

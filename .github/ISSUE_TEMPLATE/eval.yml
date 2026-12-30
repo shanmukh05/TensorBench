@@ -1,0 +1,29 @@
+name: Request an evaluation
+description: Propose a capability, harder variant or missing failure case
+title: "[Eval] "
+body:
+  - type: input
+    id: capability
+    attributes:
+      label: What capability should this measure?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Give a public example prompt and a correct answer
+      description: Use synthetic or redistributable material. Identify sources, license and any required tools.
+    validations:
+      required: true
+  - type: textarea
+    id: grading
+    attributes:
+      label: How should it be scored?
+      description: Include a plausible wrong answer, acceptable alternatives and a way to check each.
+    validations:
+      required: true
+  - type: textarea
+    id: coverage
+    attributes:
+      label: What does the current catalog miss?
+      description: Link related task IDs and describe the expected difficulty or cost.

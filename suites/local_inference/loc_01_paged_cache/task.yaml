@@ -1,0 +1,19 @@
+id: loc_01_paged_cache
+suite: local_inference
+title: How far can a shared cache decode?
+difficulty: hard
+artifact_type: json
+eval_modes:
+- auto
+tags:
+- seeded
+- local
+- memory
+- kv-cache
+description: Find the shared decode budget for multiple sessions with paged key and value storage.
+inspiration: Original TensorBench scenario with synthetic inputs.
+system_prompt: Return one JSON object with exactly the requested fields. No prose.
+prompt_generator: build_prompt
+prompt: Find the shared decode budget for multiple sessions with paged key and value storage.
+rubric:
+- Count only complete prefix pages as shared. Verify the last feasible step and the first overflow.

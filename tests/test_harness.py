@@ -1,4 +1,4 @@
-"""Unit tests verifying model registry, 63 tasks across 11 suites, extractors, hardened deterministic verifiers, and Studio API."""
+"""Unit tests verifying model registry, public task inventory, extractors, hardened deterministic verifiers, and Studio API."""
 
 from __future__ import annotations
 
@@ -30,11 +30,11 @@ def test_discover_models_and_gemini_judges() -> None:
     assert alias_cfg.model == "noema15-fg"
 
 
-def test_discover_all_68_tasks_across_11_suites() -> None:
+def test_discover_all_public_tasks_across_suites() -> None:
     tasks = discover_tasks()
     suites = {t.suite for t in tasks}
-    assert len(suites) == 11
-    assert len(tasks) == 68
+    assert len(suites) == 14
+    assert len(tasks) == 74
 
     for task in tasks:
         mod = load_task_module(task)
@@ -305,5 +305,5 @@ def test_studio_api_endpoints() -> None:
     r_home = client.get("/")
     assert r_home.status_code == 200 and "TensorBench" in r_home.text
     ov = client.get("/api/overview").json()
-    assert len(ov["tasks"]) == 68
-    assert len(ov["suites"]) == 11
+    assert len(ov["tasks"]) == 74
+    assert len(ov["suites"]) == 14

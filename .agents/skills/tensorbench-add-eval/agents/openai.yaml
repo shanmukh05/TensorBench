@@ -1,0 +1,4 @@
+interface:
+  display_name: "Add a TensorBench eval"
+  short_description: "Design and validate a seeded or fixed evaluation"
+  default_prompt: "Use $tensorbench-add-eval to design a seeded evaluation and verify it offline."

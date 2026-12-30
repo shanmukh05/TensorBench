@@ -17,3 +17,5 @@ capabilities:
   vision: true
   context_window: 262144
 notes: "Google Gemma 4 31B dense multimodal reasoning model (256K context)."
+profile:
+  parameters_b: 31.273

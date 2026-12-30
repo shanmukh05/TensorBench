@@ -173,10 +173,12 @@ class AnthropicProvider(BaseProvider):
                 )
 
         u = data.get("usage", {})
+        inputs = sum(u.get(key, 0) for key in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
         usage = TokenUsage(
-            prompt_tokens=u.get("input_tokens", 0),
+            cached_input_tokens=u.get("cache_read_input_tokens"),
+            prompt_tokens=inputs,
             completion_tokens=u.get("output_tokens", 0),
-            total_tokens=u.get("input_tokens", 0) + u.get("output_tokens", 0),
+            total_tokens=inputs + u.get("output_tokens", 0),
         )
         tps = round(usage.completion_tokens / max(elapsed, 0.001), 2) if usage.completion_tokens else None
         stop_r = data.get("stop_reason", "end_turn")
@@ -189,7 +191,7 @@ class AnthropicProvider(BaseProvider):
             finish_reason=finish,
             usage=usage,
             latency_seconds=round(elapsed, 3),
-            ttft_seconds=round(elapsed, 3),
+            ttft_seconds=None,
             tokens_per_second=tps,
             raw_response=data,
         )

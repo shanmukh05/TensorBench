@@ -1,0 +1,19 @@
+id: prv_01_consent
+suite: data_privacy
+title: Consent and identity across offline syncs
+difficulty: hard
+artifact_type: json
+eval_modes:
+- auto
+tags:
+- seeded
+- local
+- consent
+- records
+description: Reconcile per-purpose grants, revocations and account aliases in a synthetic local export.
+inspiration: Original TensorBench scenario with synthetic inputs.
+system_prompt: Return one JSON object with exactly the requested fields. No prose.
+prompt_generator: build_prompt
+prompt: Reconcile per-purpose grants, revocations and account aliases in a synthetic local export.
+rubric:
+- Apply changes in effective order and include only authorized record IDs at each snapshot.

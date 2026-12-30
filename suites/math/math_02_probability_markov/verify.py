@@ -36,7 +36,6 @@ def build_prompt(seed: int = 0) -> tuple[str, dict[str, Any]]:
     P = sp.Matrix([[sp.Rational(x, sum(row)) for x in row] for row in rows])
     Q = P[:, :4]
     p_w = P[:, 4]
-    p_l = P[:, 5]
     N = (sp.eye(4) - Q).inv()
 
     # 1) Hitting probability h_i = P_i(hit W)

@@ -26,6 +26,9 @@ class BaseProvider(ABC):
     ) -> ModelResponse:
         """Send a chat completion request and return a normalized ModelResponse."""
 
+    async def aclose(self) -> None:
+        """Release reusable connections when the evaluation ends."""
+
     async def healthcheck(self) -> tuple[bool, str]:
         """Run a minimal ping prompt to verify endpoint connectivity and auth."""
         resp = await self.generate(

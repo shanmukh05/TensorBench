@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import math
@@ -83,15 +84,24 @@ async def evaluate_with_llm_judge(
     output_dir: Path | None = None,
 ) -> JudgeResult:
     """Grade a single model output using an LLM or multimodal VLM judge."""
-    rubric_lines = "\n".join(f"- {r}" for r in task.rubric) or "- Overall task completion, accuracy, and craft"
+    rubric_lines = (
+        "\n".join(f"- {r}" for r in task.rubric) or "- Overall task completion, accuracy, and craft"
+    )
 
     if "render" in task.eval_modes and (
-        not judge_provider.config.capabilities.vision or not browser_render or not browser_render.rendered
-        or not output_dir or not browser_render.screenshot_path
+        not judge_provider.config.capabilities.vision
+        or not browser_render
+        or not browser_render.rendered
+        or not output_dir
+        or not browser_render.screenshot_path
         or not (output_dir / browser_render.screenshot_path).is_file()
     ):
-        return JudgeResult(judge_model=judge_model_name, overall_score=0, normalized_score=0,
-                           error="Visual evaluation requires a captured screenshot and a vision judge")
+        return JudgeResult(
+            judge_model=judge_model_name,
+            overall_score=0,
+            normalized_score=0,
+            error="Visual evaluation requires a captured screenshot and a vision judge",
+        )
 
     artifact_preview = extracted_artifact or raw_content
     if len(artifact_preview) > 14000:
@@ -150,13 +160,13 @@ async def evaluate_with_llm_judge(
         user_content: Any = [{"type": "text", "text": user_text}]
         for lbl, img_path in attached_images:
             user_content.append({"type": "text", "text": f"[Image: {lbl}]"})
-            user_content.append(
-                {"type": "image_url", "image_url": {"url": _encode_image_data_uri(img_path)}}
-            )
+            user_content.append({"type": "image_url", "image_url": {"url": _encode_image_data_uri(img_path)}})
     else:
         user_content = user_text
 
-    extra_params = {"responseMimeType": "application/json"} if judge_provider.config.provider == "gemini" else None
+    extra_params = (
+        {"responseMimeType": "application/json"} if judge_provider.config.provider == "gemini" else None
+    )
     last_err = ""
     for _attempt in range(2):
         resp = await judge_provider.generate(
@@ -165,7 +175,7 @@ async def evaluate_with_llm_judge(
                 {"role": "user", "content": user_content},
             ],
             temperature=0.1,
-            max_tokens=max(16384, judge_provider.config.defaults.max_tokens),
+            max_tokens=judge_provider.config.defaults.max_tokens,
             extra_params=extra_params,
         )
 
@@ -218,25 +228,13 @@ async def evaluate_with_judge_panel(
     output_dir: Path | None = None,
 ) -> JudgeResult:
     """Run one or more judges and aggregate into a panel JudgeResult."""
-    if len(judge_providers) == 1:
-        name, prov = judge_providers[0]
-        return await evaluate_with_llm_judge(
-            judge_provider=prov,
-            judge_model_name=name,
-            task=task,
-            prompt_used=prompt_used,
-            raw_content=raw_content,
-            extracted_artifact=extracted_artifact,
-            verification=verification,
-            browser_render=browser_render,
-            output_dir=output_dir,
-        )
+    if not judge_providers:
+        raise ValueError("Select at least one judge")
 
-    individual: list[JudgeResult] = []
-    for name, prov in judge_providers:
-        individual.append(
-            await evaluate_with_llm_judge(
-                judge_provider=prov,
+    async def grade(name: str, provider: BaseProvider) -> JudgeResult:
+        try:
+            return await evaluate_with_llm_judge(
+                judge_provider=provider,
                 judge_model_name=name,
                 task=task,
                 prompt_used=prompt_used,
@@ -246,7 +244,17 @@ async def evaluate_with_judge_panel(
                 browser_render=browser_render,
                 output_dir=output_dir,
             )
-        )
+        except Exception as exc:
+            return JudgeResult(
+                judge_model=name,
+                overall_score=0,
+                normalized_score=0,
+                error=f"Judge failed: {type(exc).__name__}",
+            )
+
+    individual = await asyncio.gather(*(grade(name, p) for name, p in judge_providers))
+    if len(individual) == 1:
+        return individual[0]
 
     valid = [r for r in individual if not r.error]
     if not valid:
@@ -258,10 +266,12 @@ async def evaluate_with_judge_panel(
             panel_results=[r.model_dump() for r in individual],
         )
 
-    avg_score = round(sum(r.overall_score for r in valid) / len(valid), 2)
+    scores = [r.overall_score for r in valid]
+    avg_score = round(sum(scores) / len(scores), 2)
     return JudgeResult(
         judge_model=" + ".join(r.judge_model for r in valid),
         overall_score=avg_score,
+        score_range=round(max(scores) - min(scores), 2) if len(scores) > 1 else None,
         normalized_score=round(avg_score / 10.0, 3),
         visually_judged=any(r.visually_judged for r in valid),
         summary=" | ".join(f"[{r.judge_model}: {r.overall_score}/10] {r.summary}" for r in valid),

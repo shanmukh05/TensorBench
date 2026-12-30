@@ -1,0 +1,19 @@
+id: spa_01_inspection
+suite: spatial_reasoning
+title: Reconstruct a cube inspection
+difficulty: hard
+artifact_type: json
+eval_modes:
+- auto
+tags:
+- seeded
+- local
+- orientation
+- rotation
+description: Track six labeled faces through rotations around fixed axes and recover all matching short continuations.
+inspiration: Original TensorBench scenario with synthetic inputs.
+system_prompt: Return one JSON object with exactly the requested fields. No prose.
+prompt_generator: build_prompt
+prompt: Track six labeled faces through rotations around fixed axes and recover all matching short continuations.
+rubric:
+- Preserve face handedness, reconstruct the end pose, and enumerate all compatible continuations.

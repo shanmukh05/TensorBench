@@ -24,3 +24,5 @@ capabilities:
   vision: true
   context_window: 1048576
 notes: "Thinking Machines Lab looped transformer MoE (26.4B total / 3.4B active, 1M context, multimodal reasoning)."
+profile:
+  parameters_b: 26.389

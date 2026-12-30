@@ -21,3 +21,5 @@ capabilities:
   vision: true
   context_window: 262144
 notes: "Open-weight 27B agentic & coding model (Qwen3.8-27B + LoopRes R=2), optimized for verification, multi-turn tool use, long-context reasoning, and token efficiency."
+profile:
+  parameters_b: 27.357

@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from harness.evaluators.execution import run_node
 from harness.models_schema import VerificationResult
 
 STRUDEL_EVAL_SCRIPT = Path(__file__).resolve().parent / "strudel_runtime" / "eval_strudel.mjs"
@@ -72,13 +73,7 @@ def check_strudel_runtime(code: str) -> tuple[bool, str, int]:
     if not STRUDEL_EVAL_SCRIPT.is_file() or not node_modules.exists():
         return False, "Strudel runtime not installed (run npm install in harness/evaluators/strudel_runtime)", 0
     try:
-        proc = subprocess.run(
-            ["node", str(STRUDEL_EVAL_SCRIPT)],
-            input=code,
-            text=True,
-            capture_output=True,
-            timeout=20,
-        )
+        proc = run_node(STRUDEL_EVAL_SCRIPT, code, timeout=20)
         lines = [ln.strip() for ln in (proc.stdout or "").splitlines() if ln.strip()]
         for ln in reversed(lines):
             if ln.startswith("{") and ln.endswith("}"):

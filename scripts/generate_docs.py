@@ -233,6 +233,11 @@ def _describe_verification(t: TaskDefinition) -> str:
 
 def render_html_catalog() -> str:
 
+    def asset(name: str) -> str:
+        path = Path(__file__).resolve().parent.parent / "docs" / "assets" / name
+        mime = "image/svg+xml" if name.endswith(".svg") else "image/png"
+        return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode()
+
     tasks = discover_tasks()
     models = discover_models()
     by_suite: dict[str, list[TaskDefinition]] = {}
@@ -373,7 +378,7 @@ def render_html_catalog() -> str:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TensorBench — TestSuite Architecture &amp; Visual Task Catalog ({len(tasks)} Tasks)</title>
+  <title>TensorBench — Public Task Catalog ({len(tasks)} Tasks)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none'%3E%3Crect width='28' height='28' rx='5' fill='%23f5f0e6'/%3E%3Crect x='2' y='2' width='24' height='24' rx='4' stroke='%23433126' stroke-width='1.8'/%3E%3Cline x1='7' y1='9' x2='21' y2='9' stroke='%23433126' stroke-width='2.2' stroke-linecap='square'/%3E%3Cline x1='14' y1='9' x2='14' y2='21' stroke='%23433126' stroke-width='2.2' stroke-linecap='square'/%3E%3Crect x='7.2' y='13.2' width='3.2' height='3.2' rx='0.6' fill='%23433126' opacity='0.45'/%3E%3Crect x='7.2' y='18' width='3.2' height='3.2' rx='0.6' fill='%23433126'/%3E%3Crect x='17.6' y='13.2' width='3.2' height='3.2' rx='0.6' fill='%23433126'/%3E%3Crect x='17.6' y='18' width='3.2' height='3.2' rx='0.6' fill='%23433126' opacity='0.45'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -546,14 +551,11 @@ def render_html_catalog() -> str:
 <body>
   <header class="hero">
     <div class="wrap">
-      <div class="hero-tag">TensorBench · Technical Reference &amp; Visual Catalog</div>
-      <h1>TensorBench TestSuite Documentation</h1>
-      <p class="hero-sub">
-        A complete visual specification of all <b>{len(tasks)} curated tasks</b> across <b>{len(by_suite)} capability suites</b> —
-        spanning Code-to-Image (BrushArena, SVG, ShaderBench), Code-to-Music (TuneLM Strudel, Web Audio), Web &amp; Game Dev,
-        Anti-Heuristic Logic, Frontier Math, Software Engineering, Multi-Turn Agentic Tool Use, Long-Context Root-Cause Analysis,
-        Autonomous Abstention, and Multimodal Vision.
-      </p>
+      <img alt="TensorBench" src="{asset('logo.svg')}" width="56" height="56">
+      <h1>TensorBench · Public showcase</h1>
+      <p class="hero-sub">Compare small language and vision models under 50B total parameters.
+      Explore {len(tasks)} tasks across {len(by_suite)} suites, from privacy decisions and local inference
+      budgets to tool recovery and spatial reasoning. The official leaderboard uses a separate private holdout.</p>
       <div class="stat-strip">
         <div class="stat-card"><div class="stat-num" style="color:var(--cyan)">{len(by_suite)}</div><div class="stat-lbl">Capability Suites</div></div>
         <div class="stat-card"><div class="stat-num" style="color:#fff">{len(tasks)}</div><div class="stat-lbl">Curated Tasks</div></div>
@@ -595,83 +597,13 @@ def render_html_catalog() -> str:
   </div>
 
   <main class="main wrap">
-    <!-- SECTION 1: SYSTEM ARCHITECTURE BLOCK DIAGRAM -->
     <div class="section-block">
-      <h2>1. End-to-End Harness Architecture &amp; 3-Tier Evaluation Pipeline</h2>
-      <p class="lead">Every model runs through an identical isolated execution, extraction, rendering, and verification pipeline with full latency, TTFT, tokens/sec, and reasoning-vs-answer token telemetry.</p>
-      <svg viewBox="0 0 1240 310" style="width:100%; height:auto; background:#090d16; border:1px solid var(--border); border-radius:12px;">
-        <defs>
-          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
-          </marker>
-        </defs>
-        <!-- Column 1: Models -->
-        <rect x="20" y="24" width="210" height="262" rx="12" fill="#111827" stroke="#38bdf8" stroke-width="1.6"/>
-        <text x="125" y="48" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">MODELS REGISTRY (models/*)</text>
-        <rect x="34" y="64" width="182" height="38" rx="7" fill="#182235" stroke="#2a3b59"/>
-        <text x="125" y="87" fill="#e2e8f0" font-size="11.5" text-anchor="middle">OpenAI-Compat (Sabi, vLLM, GPT)</text>
-        <rect x="34" y="112" width="182" height="38" rx="7" fill="#182235" stroke="#2a3b59"/>
-        <text x="125" y="135" fill="#e2e8f0" font-size="11.5" text-anchor="middle">Native Gemini REST (Neon, Pro)</text>
-        <rect x="34" y="160" width="182" height="38" rx="7" fill="#182235" stroke="#2a3b59"/>
-        <text x="125" y="183" fill="#e2e8f0" font-size="11.5" text-anchor="middle">Native Anthropic Messages API</text>
-        <rect x="34" y="208" width="182" height="38" rx="7" fill="#182235" stroke="#2a3b59"/>
-        <text x="125" y="231" fill="#e2e8f0" font-size="11.5" text-anchor="middle">Custom Python adapter.py</text>
-        <text x="125" y="272" fill="#8fa1bf" font-size="10" text-anchor="middle">Per-model config.yaml + .env.local</text>
-
-        <!-- Column 2: Async Runner -->
-        <rect x="275" y="24" width="235" height="262" rx="12" fill="#111827" stroke="#6366f1" stroke-width="1.6"/>
-        <text x="392" y="48" fill="#a5b4fc" font-size="12" font-weight="700" text-anchor="middle">ASYNC RUNNER &amp; EXTRACTOR</text>
-        <rect x="291" y="64" width="203" height="44" rx="7" fill="#1a1f38" stroke="#394075"/>
-        <text x="392" y="83" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">Multimodal &amp; Dynamic Prompts</text>
-        <text x="392" y="99" fill="#94a3b8" font-size="10" text-anchor="middle">Text · Vision PNGs · 30K Doc Gen</text>
-        <rect x="291" y="118" width="203" height="44" rx="7" fill="#1a1f38" stroke="#394075"/>
-        <text x="392" y="137" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">Multi-Turn Tool Sandbox + pass@k</text>
-        <text x="392" y="153" fill="#94a3b8" font-size="10" text-anchor="middle">Mock APIs · Pytest · Repo FS · N Trials</text>
-        <rect x="291" y="172" width="203" height="44" rx="7" fill="#1a1f38" stroke="#394075"/>
-        <text x="392" y="191" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">Artifact Extractor &amp; Auto-Wrapper</text>
-        <text x="392" y="207" fill="#94a3b8" font-size="10" text-anchor="middle">HTML · SVG · p5 · GLSL · strudel.cc · Py</text>
-        <rect x="291" y="226" width="203" height="44" rx="7" fill="#1a1f38" stroke="#394075"/>
-        <text x="392" y="245" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle">Streaming Telemetry</text>
-        <text x="392" y="261" fill="#94a3b8" font-size="10" text-anchor="middle">TTFT · tok/s · Think vs Answer · TRUNC</text>
-
-        <!-- Column 3: 3-Tier Verifiers -->
-        <rect x="555" y="24" width="335" height="262" rx="12" fill="#111827" stroke="#34d399" stroke-width="1.6"/>
-        <text x="722" y="48" fill="#34d399" font-size="12" font-weight="700" text-anchor="middle">3-TIER EVALUATION PIPELINE</text>
-        <rect x="571" y="64" width="303" height="62" rx="8" fill="#112420" stroke="#225747"/>
-        <text x="583" y="84" fill="#34d399" font-size="11.5" font-weight="700">Tier 1: Deterministic Auto Verifiers (Free)</text>
-        <text x="583" y="101" fill="#cbd5e1" font-size="10.5">Pytest sandboxes · Exact math · State machines</text>
-        <text x="583" y="116" fill="#cbd5e1" font-size="10.5">Node.js Strudel syntax/contracts · Tool schemas</text>
-
-        <rect x="571" y="136" width="303" height="62" rx="8" fill="#122132" stroke="#254c73"/>
-        <text x="583" y="156" fill="#38bdf8" font-size="11.5" font-weight="700">Tier 1b: Playwright Headless Browser</text>
-        <text x="583" y="173" fill="#cbd5e1" font-size="10.5">Desktop · Frame 2 (+1.4s) · Mobile (390px)</text>
-        <text x="583" y="188" fill="#cbd5e1" font-size="10.5">Captures JS console/page errors &amp; non-blank DOM/canvas</text>
-
-        <rect x="571" y="208" width="303" height="62" rx="8" fill="#24182e" stroke="#5b347a"/>
-        <text x="583" y="228" fill="#f472b6" font-size="11.5" font-weight="700">Tier 2: Multimodal VLM Judge Panel</text>
-        <text x="583" y="245" fill="#cbd5e1" font-size="10.5">Gemini 4 Neon inspects rendered PNGs + rubric (0–10)</text>
-        <text x="583" y="260" fill="#cbd5e1" font-size="10.5">Subjective-only default saves cost on auto-graded tasks</text>
-
-        <!-- Column 4: Outputs & Studio -->
-        <rect x="935" y="24" width="285" height="262" rx="12" fill="#111827" stroke="#fbbf24" stroke-width="1.6"/>
-        <text x="1077" y="48" fill="#fbbf24" font-size="12" font-weight="700" text-anchor="middle">INTERACTIVE STUDIO &amp; EXPORT</text>
-        <rect x="951" y="64" width="253" height="46" rx="7" fill="#201d15" stroke="#59481f"/>
-        <text x="1077" y="84" fill="#fef3c7" font-size="11.5" font-weight="700" text-anchor="middle">Model Showcase Gallery</text>
-        <text x="1077" y="100" fill="#cbd5e1" font-size="10" text-anchor="middle">Live iframes · Strudel REPL · Think Trace</text>
-        <rect x="951" y="120" width="253" height="46" rx="7" fill="#201d15" stroke="#59481f"/>
-        <text x="1077" y="140" fill="#fef3c7" font-size="11.5" font-weight="700" text-anchor="middle">Pareto Efficiency &amp; Matrix</text>
-        <text x="1077" y="156" fill="#cbd5e1" font-size="10" text-anchor="middle">Score vs Output Tokens · Score vs Latency</text>
-        <rect x="951" y="176" width="253" height="46" rx="7" fill="#201d15" stroke="#59481f"/>
-        <text x="1077" y="196" fill="#fef3c7" font-size="11.5" font-weight="700" text-anchor="middle">Side-by-Side Blind Arena</text>
-        <text x="1077" y="212" fill="#cbd5e1" font-size="10" text-anchor="middle">Anonymous A/B voting → Live Elo Ratings</text>
-        <rect x="951" y="232" width="253" height="38" rx="7" fill="rgba(99,102,241,0.22)" stroke="#6366f1"/>
-        <text x="1077" y="255" fill="#e0e7ff" font-size="11" font-weight="700" text-anchor="middle">harness export-static → GitHub / Vercel / X</text>
-
-        <!-- Arrows -->
-        <line x1="230" y1="155" x2="273" y2="155" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)"/>
-        <line x1="510" y1="155" x2="553" y2="155" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)"/>
-        <line x1="890" y1="155" x2="933" y2="155" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)"/>
-      </svg>
+      <h2>1. From local inference to a reviewed evaluation</h2>
+      <p class="lead">Open either diagram in draw.io to edit its blocks and connections.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px">
+        <a download="architecture.drawio.png" href="{asset('architecture.drawio.png')}"><img style="width:100%" alt="Architecture of a TensorBench run" src="{asset('architecture.drawio.png')}"></a>
+        <a download="workflow.drawio.png" href="{asset('workflow.drawio.png')}"><img style="width:100%" alt="Contribution workflow" src="{asset('workflow.drawio.png')}"></a>
+      </div>
     </div>
 
     <!-- SECTION 2: COVERAGE & METRICS -->
@@ -684,7 +616,7 @@ def render_html_catalog() -> str:
 
       <div class="section-block">
         <h2>3. Metrics, Telemetry &amp; Scoring Formula</h2>
-        <p class="lead">Every <code>result.json</code> records objective pass/fail, visual health, VLM rubric scores, and efficiency metrics.</p>
+        <p class="lead">Use <code>tensorbench metrics --run ID</code> for matched tasks, coverage and trial distributions.</p>
         <div class="formula-cards">
           <div class="fcard">
             <h4>Combined Final Score (0–100%)</h4>
@@ -696,11 +628,11 @@ def render_html_catalog() -> str:
           </div>
           <div class="fcard">
             <h4>Speed &amp; Latency</h4>
-            <p>Captures streaming <b>TTFT</b> (Time-to-First-Token), total end-to-end latency, and decode throughput in <b>tokens/sec</b>.</p>
+            <p>Streaming Chat records first token and first visible text when available. Output speed includes startup time. Batch jobs have no interactive timing.</p>
           </div>
           <div class="fcard">
             <h4>Consistency (<code>--trials N</code>) &amp; Elo</h4>
-            <p>Multi-trial runs compute <b>Mean ± StdDev</b> and <b>pass@k</b> rate; Studio Blind Arena computes <b>Bradley-Terry / Elo</b> ratings (K=24).</p>
+            <p>Multi-trial runs report <b>mean ± standard deviation</b>, <b>pass@k</b> (any trial) and <b>pass^k</b> (every trial). Studio Blind Arena computes <b>Bradley-Terry / Elo</b> ratings (K=24).</p>
           </div>
         </div>
       </div>
@@ -728,18 +660,20 @@ def render_html_catalog() -> str:
       <h2>5. Quick CLI &amp; Showcase Workflow</h2>
       <p class="lead">Re-generate this documentation page anytime after adding new tasks via <code>uv run harness docs</code>.</p>
       <pre class="cmd-pre"># Inspect all registered models and all {len(tasks)} tasks
-uv run harness list
+uv run tensorbench list
+uv run tensorbench validate --seed 17
+uv run tensorbench run --models LocalQwen35_4B --tags local --dry-run
 
 # Run visual/creative/web/game/vision suites with Playwright + Gemini 4 Neon VLM Judge
-uv run harness run --models SabiNoema1.5 --suites creative_image,creative_music,webdev,gamedev,vision --browser --judge Gemini4NeonJudge --concurrency 3
+uv run --extra browser harness run --models SabiNoema1.5 --suites creative_image,creative_music,webdev,gamedev,vision --browser --judge Gemini4NeonJudge --concurrency 3
 
-# Run deterministic suites with 3-trial pass@k consistency (0 judge cost)
+# Repeat objective tasks to measure reliability
 uv run harness run --models SabiNoema1.5 --suites logic,math,coding,agentic_tools,long_context_factuality,writing_robustness --trials 3 --concurrency 3
 
 # Launch the Interactive Studio (Showcase, Pareto Frontier, Strudel Player, Blind Arena &amp; Elo)
 uv run harness serve --port 8000
 
-# Export static X/Twitter-shareable demo site &amp; regenerate this HTML catalog
+# Review private traces before exporting a static site
 uv run harness export-static --run latest_merged --out dist_showcase
 uv run harness docs</pre>
     </div>
@@ -787,7 +721,7 @@ uv run harness docs</pre>
 </body>
 </html>
 '''
-    return doc_html
+    return "\n".join(line.rstrip() for line in doc_html.split("\n"))
 
 
 def generate_html_catalog(out_path: Path | None = None) -> Path:

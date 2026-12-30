@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review TensorBench grades"
+  short_description: "Calibrate teachers and compare judge panel scores"
+  default_prompt: "Use $tensorbench-grade to review a judge panel for disagreement and missing evidence."

@@ -2,18 +2,18 @@
 
 import json
 import os
-from pathlib import Path
 import shutil
 import signal
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 from harness.evaluators.structured import parse_object
 
 
-def _isolate(root: Path) -> list[str]:
-    runtime = {Path(sys.base_prefix).resolve(), Path(sys.prefix).resolve()}
+def _isolate(root: Path, runtime: set[Path] | None = None) -> list[str]:
+    runtime = runtime or {Path(sys.base_prefix).resolve(), Path(sys.prefix).resolve()}
     if sys.platform == "darwin":
         paths = " ".join(f"(subpath {json.dumps(str(p))})" for p in runtime)
         profile = f"""(version 1)
@@ -31,7 +31,7 @@ def _isolate(root: Path) -> list[str]:
             if p.exists():
                 args.extend(["--ro-bind", str(p), str(p)])
         return [*args, "--bind", str(root), str(root), "--chdir", str(root)]
-    raise RuntimeError("Python evaluation requires macOS sandbox-exec or Linux bubblewrap")
+    raise RuntimeError("Code execution requires macOS sandbox-exec or Linux bubblewrap")
 
 
 def run_python(args: list[str], cwd: Path, timeout: int) -> subprocess.CompletedProcess:
@@ -82,3 +82,18 @@ def read_report(stdout: str, total: int) -> dict:
     except (ValueError, RecursionError, IndexError):
         pass
     return {"passed": 0, "total": total, "failures": ["Invalid or incomplete verifier report"]}
+
+
+def run_node(script: Path, source: str, timeout: int) -> subprocess.CompletedProcess:
+    """Run generated JS with read access to Node and the locked runtime only."""
+    binary = shutil.which("node")
+    if not binary:
+        raise RuntimeError("Node.js is required")
+    node = Path(binary).resolve()
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp).resolve()
+        runtime = {script.parent.resolve(), node}
+        command = [*_isolate(root, runtime), str(node), "--max-old-space-size=256", str(script)]
+        return subprocess.run(command, cwd=root, env={"HOME": str(root), "TMPDIR": str(root),
+                              "PATH": os.defpath, "LC_ALL": "C"}, input=source, text=True,
+                              capture_output=True, timeout=timeout)

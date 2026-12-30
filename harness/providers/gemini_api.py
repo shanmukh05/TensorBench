@@ -175,7 +175,8 @@ class GeminiProvider(BaseProvider):
         um = data.get("usageMetadata", {})
         usage = TokenUsage(
             prompt_tokens=um.get("promptTokenCount", 0),
-            completion_tokens=um.get("candidatesTokenCount", 0),
+            completion_tokens=um.get("candidatesTokenCount", 0) + um.get("thoughtsTokenCount", 0),
+            cached_input_tokens=um.get("cachedContentTokenCount"),
             reasoning_tokens=um.get("thoughtsTokenCount", 0),
             total_tokens=um.get("totalTokenCount", 0),
         )
@@ -190,7 +191,7 @@ class GeminiProvider(BaseProvider):
             finish_reason=finish,
             usage=usage,
             latency_seconds=round(elapsed, 3),
-            ttft_seconds=round(elapsed, 3),
+            ttft_seconds=None,
             tokens_per_second=tps,
             raw_response=data,
         )

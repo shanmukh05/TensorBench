@@ -26,3 +26,5 @@ capabilities:
   vision: true
   context_window: 262144
 notes: "Alibaba Qwen 3.8 27B dense multimodal reasoning model (256K context)."
+profile:
+  parameters_b: 27.781

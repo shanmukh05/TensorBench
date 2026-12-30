@@ -17,3 +17,5 @@ capabilities:
   vision: true
   context_window: 256000
 notes: "NVIDIA Nemotron 3 Nano Omni 30B A3B multimodal reasoning model (256K context)."
+profile:
+  parameters_b: 33.016

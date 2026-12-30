@@ -22,3 +22,5 @@ capabilities:
   vision: true
   context_window: 131072
 notes: "Meta Muse Glimmer 30B multimodal reasoning model (128K context, 110K max output via Together)."
+profile:
+  parameters_b: 29.777

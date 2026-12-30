@@ -3,15 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TensorBench — Frontier LLM Evaluation Studio</title>
-  <meta name="description" content="TensorBench: Interactive frontier LLM evaluation showcase across Creative Code-to-Image, Strudel Music, WebDev, 3D GameDev, Logic, Frontier Math, SWE, Agentic Tool Use, Long-Context, AA-Omniscience, and Vision." />
-  <meta property="og:title" content="TensorBench — Frontier LLM Evaluation Studio" />
-  <meta property="og:description" content="Inspect live model-generated apps, 3D games, p5.js/SVG/GLSL art, Strudel music, and quantitative evaluations across 11 suites and 68 tasks." />
+  <title>TensorBench — Local AI Evaluation Studio</title>
+  <meta name="description" content="Compare small language models for local AI across quality, reliability, inference speed and hardware usage." />
+  <meta property="og:title" content="TensorBench — Local AI Evaluation Studio" />
+  <meta property="og:description" content="Explore shared tasks, model profiles and inference trade-offs for small language models." />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none'%3E%3Crect width='28' height='28' rx='5' fill='%23f5f0e6'/%3E%3Crect x='2' y='2' width='24' height='24' rx='4' stroke='%23433126' stroke-width='1.8'/%3E%3Cline x1='7' y1='9' x2='21' y2='9' stroke='%23433126' stroke-width='2.2' stroke-linecap='square'/%3E%3Cline x1='14' y1='9' x2='14' y2='21' stroke='%23433126' stroke-width='2.2' stroke-linecap='square'/%3E%3Crect x='7.2' y='13.2' width='3.2' height='3.2' rx='0.6' fill='%23433126' opacity='0.45'/%3E%3Crect x='7.2' y='18' width='3.2' height='3.2' rx='0.6' fill='%23433126'/%3E%3Crect x='17.6' y='13.2' width='3.2' height='3.2' rx='0.6' fill='%23433126'/%3E%3Crect x='17.6' y='18' width='3.2' height='3.2' rx='0.6' fill='%23433126' opacity='0.45'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22TensorBench%22%3E%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%2310233d%22/%3E%0A%20%20%3Cpath%20d%3D%22M10%2015h44v9H10z%22%20fill%3D%22%2351e4cc%22/%3E%0A%20%20%3Cpath%20d%3D%22M27%2024h10v26H27z%22%20fill%3D%22%2351e4cc%22/%3E%0A%20%20%3Cpath%20d%3D%22M12%2039h9v11h-9zm31-9h9v20h-9z%22%20fill%3D%22%2377a9ff%22/%3E%0A%3C/svg%3E" />
   <style>
     :root {
       --bg: #f5f0e6;
@@ -647,6 +644,155 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
     .hidden { display: none !important; }
+    /* Shared workspace and comparison views */
+    :root {
+      --bg:#f5f8fc; --surface:white; --surface-2:#edf2f8; --surface-hover:#edf6fa;
+      --border:#dbe3ee; --border-hi:#97adbf; --code-bg:#f1f5f9;
+      --ink:#10253d; --muted:#52657b; --subtle:#5c7088;
+      --accent:#00776c; --accent-fg:white; --accent-soft:#dcf5ef;
+      --blue:#345ed5; --teal:#008a7a; --quiet-bar:#bdcde0;
+      --radar-fill:#00a58f20; --radar-stroke:var(--teal); --radar-grid:var(--border);
+      --think-bar:var(--blue); --ans-bar:var(--teal);
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --serif:var(--sans); --radius:9px; --radius-lg:13px;
+      --shadow-sm:0 2px 4px #0c304405; --shadow-md:0 8px 30px #0c304410;
+    }
+    html.dark {
+      --bg:#091423; --surface:#102034; --surface-2:#192e43; --surface-hover:#203b51;
+      --ink:#eef5ff; --muted:#adc1d9; --subtle:#96acc4; --border:#263b54; --border-hi:#566d88;
+      --accent:#5de3c6; --accent-fg:#09202b; --accent-soft:#114339; --code-bg:#091423;
+      --blue:#89abff; --teal:#45d3b9; --quiet-bar:#405978;
+      --radar-fill:#45d3b91f; --radar-stroke:var(--teal); --radar-grid:var(--border);
+      --think-bar:var(--blue); --ans-bar:var(--teal); color-scheme:dark;
+    }
+    *:focus-visible { outline:3px solid var(--blue); outline-offset:2px }
+    .paper-backdrop { display:none }
+    .topbar { background:var(--surface) }
+    .brand-name { font-size:20px; letter-spacing:-.05em }
+    .brand-mark svg { height:32px; width:32px }
+    .nav-tab { font-size:14px; padding:21px 13px }
+    .nav-tab.active { color:var(--accent) }
+    .nav-tab.active:after { height:3px }
+    select { max-width:230px; height:35px; padding:4px 8px; font-weight:500; text-overflow:ellipsis; cursor:pointer }
+    input[type=checkbox] { accent-color:var(--accent); vertical-align:-2px; margin:0 5px 0 0 }
+    .topbar-inner, .container { max-width:1400px; padding-inline:clamp(15px,4vw,58px) }
+    .panel { border-radius:var(--radius-lg); box-shadow:var(--shadow-sm) }
+    .comparison-intro, .compare-tools, .compare-toolbar, .duel-header, .model-pickers { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+    .comparison-intro, .duel-header { justify-content:space-between }
+    .comparison-intro { align-items:flex-end; padding:5px 0 20px }
+    .comparison-intro .eyebrow { color:var(--accent); font-size:11px }
+    .comparison-intro h1 { font-size:clamp(30px,3vw,40px); letter-spacing:-.048em; margin:6px 0; line-height:1.15 }
+    #compareCoverage, .plot-caption, .compare-notes p { color:var(--muted); font-size:13px; line-height:1.5 }
+    .compare-tools { align-items:flex-end; gap:9px }
+    .compare-tools label { display:grid; gap:5px; color:var(--muted); font-size:12px; font-weight:500; min-width:0 }
+    .compare-tools select { min-width:126px; width:100% }
+    .download { display:inline-flex; gap:7px; align-items:center; height:35px; padding-inline:13px; background:var(--accent); color:var(--accent-fg); border-color:var(--accent); font-weight:600 }
+    .download:hover { filter:brightness(1.1); background:var(--accent) }
+    .compare-toolbar { gap:18px; margin-bottom:16px; border-top:1px solid var(--border); padding-top:16px; font-size:13px; color:var(--muted) }
+    summary { cursor:pointer; font-weight:600 }
+    #compareModels { position:relative }
+    #compareModels summary { background:var(--surface); border:1px solid var(--border); color:var(--ink); padding:6px 10px; border-radius:7px }
+    #modelChecks { position:absolute; width:min(305px,86vw); top:calc(100% + 6px); padding:10px; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-lg); z-index:5; border-radius:10px; max-height:48vh; overflow:auto }
+    #modelChecks label { display:block; padding:6px; cursor:pointer; overflow-wrap:anywhere }
+    #modelChecks label:hover { background:var(--surface-hover) }
+    #clearFilters { margin-left:auto; color:var(--accent); font-weight:600 }
+    #compareWarning { border-left:3px solid var(--warn); padding:10px 14px; margin:0 0 16px; color:var(--warn); background:var(--warn-bg) }
+    .compare-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+    #tab-compare .panel { padding:clamp(14px,1.75vw,25px); min-width:0; margin-bottom:16px }
+    #tab-compare h2 { margin:0; font-weight:650; font-size:19px; line-height:1.25; letter-spacing:-.025em }
+    #tab-compare .panel-title { margin-bottom:5px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap }
+    .plot-caption { font-size:12.5px; min-height:21px }
+    .plot-axis,.bar-row { display:grid; grid-template-columns:minmax(110px,31%) minmax(55px,1fr) 74px; align-items:center; gap:9px; width:100%; font-size:12.5px; font-variant-numeric:tabular-nums }
+    .plot-axis { font-size:10.5px; color:var(--subtle); margin:22px 0 7px; font-family:var(--mono) }
+    .plot-axis span:nth-child(2) { display:flex; justify-content:space-between }
+    .plot-axis span:last-child,.bar-row strong { text-align:right }
+    .bar-row { background:none; border:none; color:var(--ink); padding:0; text-align:left; font-weight:500; min-height:39px; border-radius:4px }
+    .bar-row:hover { background:var(--surface-hover) }
+    .bar-row .name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+    .bar-row .track { display:block;position:relative; height:100%; border-right:1px solid var(--border); background:linear-gradient(to right,var(--border) 1px,transparent 1px) 0 0 / 25% 100% }
+    .track b, .track i { position:absolute; top:50%; transform:translateY(-50%); display:block }
+    .track b { height:17px; background:var(--teal); border-radius:0 4px 4px 0 }
+    .bar-row:first-of-type .track b { background:var(--blue) }
+    .track b.interval { height:6px; border-radius:4px; background:var(--quiet-bar) !important }
+    .track i { height:10px;width:10px; border-radius:50%; background:var(--blue); transform:translate(-50%,-50%) }
+    .plot-key { display:flex; gap:12px; flex-wrap:wrap; align-items:center; color:var(--muted); font-size:12px; margin-top:16px; border-top:1px solid var(--border); padding-top:14px }
+    .plot-key span:before { content:""; display:inline-block; width:9px; height:9px; margin-right:6px; border-radius:50%; background:var(--blue) }
+    .plot-key span+span:before { background:var(--teal) }
+    #ranges .plot-key span+span:before { background:var(--quiet-bar); width:20px; height:6px; border-radius:4px }
+    .plot-empty { padding:44px 8px; color:var(--muted); font-size:14px }
+    .model-pickers { flex-wrap:nowrap; gap:8px; max-width:100% }
+    .model-pickers select { min-width:0; font-size:13px; font-weight:600 }
+    #firstModel {color:var(--blue)}
+    #secondModel {color:var(--accent)}
+    .duel .plot-caption { margin-top:6px }
+    .win-strip { margin:16px 0; display:flex; gap:3px; height:10px; border-radius:6px; overflow:hidden }
+    .win-legend { display:flex; justify-content:space-between; gap:6px; font-size:13px; font-weight:600; margin-top:19px }
+    .pair-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:32px; margin-top:24px }
+    .pair-grid h3 { margin:0 0 10px; font-size:14px }
+    .pair-grid .track i:last-child { background:var(--teal); border-radius:1px }
+    .pair-grid .bar-row { grid-template-columns:35% 1fr 92px; min-height:33px }
+    .task-delta { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:8px; padding:6px 0; border-top:1px solid var(--border); font-size:13px }
+    .task-delta button { color:var(--blue); width:65px; font-variant-numeric:tabular-nums; font-weight:600 }
+    .task-delta button:last-child { color:var(--accent) }
+    .compare-notes { font-size:13px }
+    @media (max-width:1130px) {
+      .topbar-inner { gap:4px 12px; padding-block:8px }
+      .nav-tabs { order:3; width:100%; justify-content:space-between; overflow-x:auto }
+      .nav-tab { padding:10px 8px }
+      .compare-grid { grid-template-columns:minmax(0,1fr); gap:0 }
+    }
+    @media (max-width:760px) {
+      .pair-grid { grid-template-columns:minmax(0,1fr); gap:20px }
+      .topbar { position:relative }
+      .topbar-inner { padding-bottom:0 }
+      .topbar .controls { width:100%; flex-wrap:nowrap }
+      .topbar .controls select { flex:1; max-width:none; min-width:0 }
+      .topbar .controls:has(#modelSelect.hidden) { width:48%; margin-left:auto }
+      #clearFilters { margin-left:0 }
+      .compare-toolbar { gap:10px }
+      .compare-tools { width:100% }
+      .compare-tools label { flex:1 }
+      .compare-tools select { min-width:0; max-width:100% }
+      .nav-tab { font-size:12.5px; padding-inline:4px }
+      .cards-grid { grid-template-columns:1fr }
+      .plot-axis,.bar-row { grid-template-columns:33% 1fr 58px; font-size:11.5px; gap:6px }
+      .plot-axis { font-size:9px }
+      .bar-row .name { white-space:normal; line-height:1.25; overflow-wrap:anywhere; padding-block:4px }
+      .model-pickers { width:100% }
+      .model-pickers select { flex:1 }
+      #clearFilters { padding:5px 0 }
+      #tab-compare .panel-title select { max-width:100% }
+      .duel .bar-row strong { font-size:11px }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition:none!important; animation:none!important } }
+    /* Keep official aggregates independent of all public run controls. */
+    #tab-official { max-width:1000px; margin:clamp(10px,5vw,68px) auto }
+    #tab-official h1 { font-size:clamp(32px,4.6vw,58px); margin:12px 0 }
+    #tab-official p { margin:0; color:var(--muted); max-width:67ch; font-size:16px }
+    #officialResults { overflow-wrap:anywhere; margin:12px 0 22px }
+    #officialResults .empty-state { border-style:solid; padding:clamp(26px,5vw,55px) 20px }
+    #officialResults .empty-state h2 { margin:10px 0 6px; color:var(--ink); letter-spacing:-.03em; font-size:21px }
+    #officialResults svg { color:var(--teal) }
+    #officialResults table { font-size:15px; font-variant-numeric:tabular-nums }
+    #officialResults td { padding-block:17px }
+    #officialResults tr > :last-child { text-align:right }
+    #officialResults progress { width:100%; accent-color:var(--teal); vertical-align:middle }
+    .release-line, .split-note { display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:space-between }
+    .release-line { margin-bottom:14px; font-weight:600 }
+    .split-note { background:var(--accent-soft); padding:14px 18px; border-radius:var(--radius-lg); margin-bottom:18px; font-size:13px }
+    .split-note strong { color:var(--accent); margin-right:8px }
+    #publicNav { width:100%; order:0; justify-content:start; gap:clamp(8px,2vw,26px); margin-bottom:20px; border-bottom:1px solid var(--border); overflow-x:auto }
+    #publicNav .nav-tab { padding-block:10px }
+    nav[aria-label="Benchmarks"] .nav-tab { flex:1; white-space:nowrap }
+    #publicLoading { color:var(--muted); text-align:center; padding:32px }
+    @media (max-width:760px) {
+      .topbar .controls:has(#runSelect.hidden) { width:auto }
+      #officialResults .panel { padding:12px }
+      #officialResults th, #officialResults td { padding-inline:6px }
+      #officialResults .score-bar { display:none }
+      #publicNav { justify-content:space-between }
+    }
   </style>
 </head>
 <body>
@@ -655,18 +801,13 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
-        <a class="brand" href="#overview" onclick="switchTab('overview'); return false;">
-          <span class="brand-mark">
-            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <rect x="2" y="2" width="24" height="24" rx="4" stroke="currentColor" stroke-width="1.75"/>
-              <line x1="7" y1="9" x2="21" y2="9" stroke="currentColor" stroke-width="2.1" stroke-linecap="square"/>
-              <line x1="14" y1="9" x2="14" y2="21" stroke="currentColor" stroke-width="2.1" stroke-linecap="square"/>
-              <rect x="7.2" y="13.2" width="3.2" height="3.2" rx="0.6" fill="currentColor" opacity="0.42"/>
-              <rect x="7.2" y="18.0" width="3.2" height="3.2" rx="0.6" fill="currentColor"/>
-              <rect x="17.6" y="13.2" width="3.2" height="3.2" rx="0.6" fill="currentColor"/>
-              <rect x="17.6" y="18.0" width="3.2" height="3.2" rx="0.6" fill="currentColor" opacity="0.42"/>
-            </svg>
-          </span>
+        <a class="brand" href="#official" onclick="switchTab('official'); return false;">
+          <span class="brand-mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TensorBench">
+  <rect width="64" height="64" rx="15" fill="#10233d"/>
+  <path d="M10 15h44v9H10z" fill="#51e4cc"/>
+  <path d="M27 24h10v26H27z" fill="#51e4cc"/>
+  <path d="M12 39h9v11h-9zm31-9h9v20h-9z" fill="#77a9ff"/>
+</svg></span>
           <span class="brand-name">TensorBench</span>
         </a>
         <span id="devBadge" class="pill warn hidden">Dev</span>
@@ -676,16 +817,14 @@
         </span>
       </div>
 
-      <nav class="nav-tabs" aria-label="Primary sections">
-        <button class="nav-tab active" data-tab="overview">Overview</button>
-        <button class="nav-tab" data-tab="matrix">Leaderboard</button>
-        <button class="nav-tab" data-tab="arena">Arena</button>
-        <button class="nav-tab" data-tab="tasks">Tasks</button>
+      <nav class="nav-tabs" aria-label="Benchmarks">
+        <button class="nav-tab active" data-tab="official">Leaderboard</button>
+        <button class="nav-tab" id="showcaseTab" data-tab="compare">Public showcase</button>
       </nav>
 
       <div class="controls">
-        <select id="runSelect" aria-label="Select evaluation run"></select>
-        <select id="modelSelect" aria-label="Select model to inspect"></select>
+        <select id="runSelect" class="hidden" aria-label="Select evaluation run"></select>
+        <select id="modelSelect" class="hidden" aria-label="Select model to inspect"></select>
         <button id="themeToggleBtn" class="ghost icon-btn" title="Toggle light / dark theme" type="button" aria-label="Toggle theme">
           <svg id="themeIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
@@ -694,8 +833,83 @@
   </header>
 
   <main class="container">
+    <section id="tab-official">
+      <div class="comparison-intro">
+        <div>
+          <span class="eyebrow">Local AI &nbsp;/&nbsp; Small language models</span>
+          <h1>Official leaderboard</h1>
+          <p>Only private holdout evaluations count toward the official score. We publish one overall score per model and keep individual answers and task results private.</p>
+        </div>
+      </div>
+      <div id="officialResults" role="status">Loading official scores…</div>
+      <aside class="split-note">
+        <span><strong>Public showcase</strong> Compare models, explore tasks and inspect answers on the open benchmark.</span>
+        <button class="download" onclick="switchTab('compare')">Explore public results →</button>
+      </aside>
+    </section>
+    <aside class="split-note hidden" id="showcaseNotice">
+      <span><strong>Public showcase</strong> These results and arena votes do not affect official rankings.</span>
+      <button class="ghost" onclick="switchTab('official')">Official leaderboard →</button>
+    </aside>
+    <div id="publicLoading" class="hidden" role="status">Loading public results…</div>
+      <nav class="nav-tabs hidden" id="publicNav" aria-label="Public showcase">
+        <button class="nav-tab" data-tab="compare">Compare</button>
+        <button class="nav-tab" data-tab="overview">Profile</button>
+        <button class="nav-tab" data-tab="matrix">Matrix</button>
+        <button class="nav-tab" data-tab="arena">Arena</button>
+        <button class="nav-tab" data-tab="tasks">Tasks</button>
+      </nav>
+    <section id="tab-compare" class="hidden">
+      <div class="comparison-intro">
+        <div>
+          <span class="eyebrow">Local AI &nbsp;/&nbsp; Small language models</span>
+          <h1>Model comparison</h1>
+          <div id="compareCoverage" role="status"></div>
+        </div>
+        <div class="compare-tools">
+          <label>Suite<select id="compareSuite"></select></label>
+          <label>Difficulty<select id="compareDifficulty"><option value="">All levels</option><option value="standard">Standard</option><option value="hard">Hard</option><option value="frontier">Frontier</option></select></label>
+          <button id="downloadMetrics" class="download" title="Download numeric summaries for the current filters">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v14m-6-6 6 6 6-6M4 16v5h16v-5"/></svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+      <div class="compare-toolbar">
+        <details id="compareModels"><summary>Models</summary><div id="modelChecks"></div></details>
+        <label><input type="checkbox" id="sharedOnly" checked> Shared scored tasks only</label>
+        <label title="Exclude unknown sizes and models with at least 50 billion total parameters"><input type="checkbox" id="smallOnly"> Under 50B parameters</label>
+        <button id="clearFilters" class="ghost">Reset filters</button>
+      </div>
+      <div id="compareWarning" role="status" hidden></div>
+      <div class="compare-grid">
+        <article class="panel">
+          <div class="panel-title"><h2>Public scores</h2><select id="rankMetric" aria-label="Ranking metric"></select></div>
+          <div class="plot-caption" id="rankCaption"></div>
+          <div id="ranking"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-title"><h2>Performance spread</h2><select id="rangeMetric" aria-label="Distribution metric"></select></div>
+          <div class="plot-caption" id="rangeCaption"></div>
+          <div id="ranges"></div>
+        </article>
+      </div>
+      <article class="panel duel">
+        <div class="duel-header">
+          <div><h2>Head to head</h2><div class="plot-caption" id="matchCaption"></div></div>
+          <div class="model-pickers"><select aria-label="First comparison model" id="firstModel"></select><button id="swapModels" aria-label="Swap models" title="Swap models">⇄</button><select aria-label="Second comparison model" id="secondModel"></select></div>
+        </div>
+        <div id="match"></div>
+      </article>
+      <details class="panel compare-notes">
+        <summary>How these numbers are calculated</summary>
+        <p>Each scored task has equal weight. A repeated task uses the mean of its scored trials when all grades are available. Shared mode keeps task IDs with a grade for every selected model. Head to head always uses the two models’ common graded tasks. Win counts compare stored scores before display rounding. Check inputs, seeds, judges, hardware and budgets before drawing conclusions.</p>
+        <p>For timing and resource metrics, each measured attempt has equal weight. Missing observations are omitted. The spread chart uses linearly interpolated percentiles. Hover over a row for sample counts and percentile values. The size filter uses total parameter counts from run profiles or, for older runs, current model configurations. Unknown sizes are excluded when enabled. Small samples make tail estimates unstable.</p>
+        <p>Provider latency and generation rate depend on the serving stack, hardware and batch settings. Older runs can include provider-reported speed and first-token measurements with different definitions. A hosted endpoint does not establish local performance.</p>
+      </details>
+    </section>
     <!-- TAB 1: OVERVIEW -->
-    <section id="tab-overview">
+    <section id="tab-overview" class="hidden">
       <div class="masthead">
         <div class="masthead-main">
           <div class="masthead-kicker">
@@ -940,8 +1154,7 @@
       } catch (_) {}
     })();
 
-    const HF_QUERY = new URLSearchParams(window.location.search).get("hf");
-    const HF_CONFIG = HF_QUERY ? { repo_id: HF_QUERY, revision: "main" } : (window.__HF_CONFIG__ || null);
+    const HF_CONFIG = window.__HF_CONFIG__ || null;
     const IS_HF = Boolean(HF_CONFIG && HF_CONFIG.repo_id);
     const HF_BASE = IS_HF
       ? `https://huggingface.co/datasets/${HF_CONFIG.repo_id}/resolve/${HF_CONFIG.revision || "main"}`
@@ -1047,6 +1260,226 @@
       return info?.display_name || name;
     };
 
+    // Keep charts self-contained so exported Studio works offline.
+    const compareMetrics = {
+      score: ["Task score", "%", true],
+      pass: ["Verified pass rate", "%", true],
+      tokens: ["Output tokens", "tok", false],
+      input_tokens: ["Input tokens", "tok", false],
+      reasoning_tokens: ["Reasoning tokens", "tok", false],
+      cached_input_fraction: ["Cached input", "%", true],
+      tool_calls: ["Tool calls", "calls", false],
+      output_tps: ["Output rate", "tok/s", true],
+      ttft_ms: ["Time to first token", "ms", false],
+      first_answer_ms: ["First answer token", "ms", false],
+      end_to_end_seconds: ["End-to-end time", "s", false],
+      cost_usd: ["Inference cost", "USD", false],
+      peak_memory_gib: ["Peak memory", "GiB", false],
+      energy_wh: ["Energy", "Wh", false],
+    };
+    const metricOptions = Object.entries(compareMetrics).map(([k, [name]]) => `<option value="${k}">${name}</option>`).join("");
+    $("rankMetric").innerHTML = $("rangeMetric").innerHTML = metricOptions;
+    $("rangeMetric").value = "tokens";
+    const excludedModels = new Set();
+    const suiteLabel = key => state.overview.suites?.[key]?.title || key;
+    const mean = values => values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+    function percentile(sorted, q) {
+      if (!sorted.length) return null;
+      const i = (sorted.length - 1) * q, j = Math.floor(i);
+      return sorted[j] + (sorted[Math.ceil(i)] - sorted[j]) * (i - j);
+    }
+    function deployment(name) {
+      return state.results.find(r=>r.model_name===name)?.profile || state.overview.models.find(m=>m.name===name)?.profile;
+    }
+    const formatValue = (v,key) => v == null ? "—" : v.toLocaleString("en-US", {
+      maximumFractionDigits: key === "cost_usd" || key === "energy_wh" ? 6 : key === "tokens" ? 0 : 1,
+      minimumFractionDigits: ["score","pass"].includes(key) ? 1 : 0
+    }) + (compareMetrics[key][1] === "%" ? "%" : "");
+
+    function observations(results, key) {
+      if (key === "score") return results.filter(r => Number.isFinite(r.final_score)).map(r => 100 * r.final_score);
+      return results.flatMap(r => r.trials?.length ? r.trials : [{
+        passed: r.verification?.passed, completion_tokens: r.usage?.completion_tokens,
+        status: r.status, metrics: r.metrics
+      }]).filter(t => t.status !== "error").map(t => {
+        if (key === "pass") return t.passed == null ? null : +t.passed * 100;
+        if (key === "tokens") return t.metrics?.output_tokens !== undefined ? t.metrics.output_tokens : t.completion_tokens > 0 ? t.completion_tokens : null;
+        if (key === "cached_input_fraction") return t.metrics?.[key] != null ? t.metrics[key]*100 : null;
+        return t.metrics?.[key];
+      }).filter(Number.isFinite).sort((a,b) => a-b);
+    }
+    function comparePlot(groups, spread) {
+      const key = $(spread ? "rangeMetric" : "rankMetric").value;
+      const [title, unit, higher] = compareMetrics[key];
+      const rows = groups.map(({name, items}) => {
+        const values = observations(items,key).sort((a,b) => a-b);
+        return {name, n:values.length, value:spread ? percentile(values,.5) : mean(values),
+                low:percentile(values,.05), high:percentile(values,.95)};
+      }).sort((a,b) => (a.value == null) - (b.value == null) || (higher ? b.value - a.value : a.value - b.value));
+      const column = spread ? "ranges" : "ranking";
+      const measured = rows.filter(r => r.n);
+      const sample = key === "score" ? "task" : "trial";
+      $(spread ? "rangeCaption" : "rankCaption").textContent = `${spread ? "Median and 5th–95th percentiles" : "Mean per " + sample} · ${unit} · ${higher ? "Higher" : "Lower"} is better`;
+      if (!measured.length) {
+        $(column).innerHTML = `<div class="plot-empty">No ${title.toLowerCase()} measurements for this selection. Try a different metric or expand the filters.</div>`;
+        return;
+      }
+      const max = unit === "%" ? 100 : Math.max(...measured.map(r => spread ? r.high : r.value)) || 1;
+      const label = v => v >= 1000 ? (v/1000).toFixed(1)+"k" : +v.toPrecision(2);
+      const counts = [...new Set(rows.map(r=>r.n))].sort((a,b)=>a-b);
+      const axis = [0,1,2,3,4].map(n => `<span>${label(n*max/4)}</span>`).join("");
+      $(column).innerHTML = `<div class="plot-axis"><span>Model</span><span>${axis}</span><span>${spread ? "Median" : "Mean"}</span></div>` +
+        rows.map(r => {
+          const f = v => formatValue(v,key);
+          const tooltip = `${modelLabel(r.name)} · ${r.n} ${sample}s · ${spread ? "P5 " + f(r.low) + " / P50 " + f(r.value) + " / P95 " + f(r.high) : f(r.value)} ${unit}`;
+          const bar = spread ? `<b class="interval" style="left:${100*r.low/max}%;width:${100*(r.high-r.low)/max}%"></b><i style="left:${100*r.value/max}%"></i>`
+            : `<b style="width:${100*r.value/max}%"></b>`;
+          return `<button class="bar-row" data-profile="${esc(r.name)}" title="${esc(tooltip)}" aria-label="Open model profile. ${esc(tooltip)}"><span class="name">${esc(modelLabel(r.name))}</span><span class="track">${r.n ? bar : ""}</span><strong>${f(r.value)}</strong></button>`;
+        }).join("") + `<div class="plot-key">${spread ? "<span>Median</span><span>P5 – P95</span>" : "Select a model to inspect its results."} · ${counts.length===1 ? counts[0] : counts[0]+"–"+counts.at(-1)} ${sample}s per model</div>`;
+    }
+
+    function comparePair(groups) {
+      const pickers = [$("firstModel"),$("secondModel")];
+      const names = groups.map(g => g.name);
+      const before = pickers.map(s => s.value);
+      pickers.forEach((sel,i) => {
+        sel.innerHTML = names.map(n => `<option value="${esc(n)}">${esc(modelLabel(n))}</option>`).join("");
+        sel.value = names.includes(before[i]) ? before[i] : names[i] || "";
+      });
+      if (pickers[0].value === pickers[1].value && names.length > 1) pickers[1].value = names.find(n=>n!==pickers[0].value);
+      const [a,b] = pickers.map(sel => groups.find(g=>g.name===sel.value));
+      $("matchCaption").textContent = "Scores on common tasks within the current filters";
+      $("match").innerHTML = "";
+      $("swapModels").disabled = !b;
+      if (!a || !b) {
+        $("matchCaption").textContent = "Choose two models with results in this run.";
+        return;
+      }
+      const right = new Map(b.full.map(r => [r.task_id,r]));
+      const pairs = a.full.filter(r=>r.final_score != null && right.get(r.task_id)?.final_score != null)
+        .map(r=>({left:r,right:right.get(r.task_id),delta:r.final_score-right.get(r.task_id).final_score}));
+      if (!pairs.length) {
+        $("matchCaption").textContent = "These models have no shared scored tasks.";
+        return;
+      }
+      const wins = pairs.filter(p=>p.delta>0).length, losses = pairs.filter(p=>p.delta<0).length;
+      const split = [wins,pairs.length-wins-losses,losses];
+      const colors = ["var(--blue)","var(--quiet-bar)","var(--teal)"];
+      const suites = [...new Set(pairs.map(p=>p.left.suite))];
+      const chart = suites.map(s => {
+        const rows = pairs.filter(p=>p.left.suite===s);
+        const [x,y] = ["left","right"].map(k => 100*mean(rows.map(p=>p[k].final_score)));
+        return `<button class="bar-row" data-domain="${esc(s)}" title="${esc(suiteLabel(s))} · ${rows.length} tasks"><span class="name">${esc(suiteLabel(s))}</span>
+          <span class="track"><b class="interval" style="left:${Math.min(x,y)}%;width:${Math.abs(x-y)}%"></b><i style="left:${x}%"></i><i style="left:${y}%"></i></span>
+          <strong><span style="color:var(--blue)">${x.toFixed(1)}</span> / <span style="color:var(--accent)">${y.toFixed(1)}</span></strong></button>`;
+      }).join("");
+      const tasks = pairs.sort((l,r)=>Math.abs(r.delta)-Math.abs(l.delta)).slice(0,8);
+      const taskRows = tasks.map(({left,right},i) => `<div class="task-delta"><span>${esc(left.task_title || left.task_id)}</span>${[left,right].map((r,j)=>`<button data-pair="${i}" data-side="${j ? 'right':'left'}" title="Inspect ${esc(modelLabel(r.model_name))}">${(r.final_score*100).toFixed(1)}%</button>`).join("")}</div>`).join("");
+      $("matchCaption").textContent = `${pairs.length} common scored tasks · ${suites.length} suites · Select a suite or score to inspect`;
+      $("match").innerHTML = `<div class="win-legend"><span style="color:var(--blue)">${wins} wins · ${esc(modelLabel(a.name))}</span><span>${split[1]} ties</span><span style="color:var(--accent)">${esc(modelLabel(b.name))} · ${losses} wins</span></div>
+        <div class="win-strip">${split.map((n,i)=>n ? `<span style="flex:${n};background:${colors[i]}"></span>` : "").join("")}</div>
+        <div class="pair-grid"><div><h3>Mean score by suite (%)</h3>${chart}</div><div><h3>Largest differences</h3>${taskRows}</div></div>`;
+      $("match").querySelectorAll("[data-pair]").forEach(btn=>btn.onclick=()=>openStageModal(tasks[btn.dataset.pair][btn.dataset.side]));
+      $("match").querySelectorAll("[data-domain]").forEach(btn=>btn.onclick=()=>{
+        $("compareSuite").value = $("compareSuite").value === btn.dataset.domain ? "" : btn.dataset.domain;
+        renderComparison();
+      });
+    }
+    function renderComparison() {
+      const names = [...new Set(state.results.map(r=>r.model_name))];
+      const smallOnly = $("smallOnly").checked;
+      const selected = names.filter(n=>!excludedModels.has(n) && (!smallOnly || (deployment(n)?.parameters_b ?? Infinity) < 50));
+      for (const box of $("modelChecks").querySelectorAll("input")) box.disabled = smallOnly && !selected.includes(box.value) && (deployment(box.value)?.parameters_b ?? Infinity)>=50;
+      const suite = $("compareSuite").value, difficulty = $("compareDifficulty").value;
+      const filtered = state.results.filter(r=> (!suite || suite===r.suite) && (!difficulty || difficulty===r.difficulty));
+      const groups = selected.map(name=>({name, full:filtered.filter(r=>r.model_name===name)}));
+      const scored = groups.map(g=>new Set(g.full.filter(r=>r.final_score!=null).map(r=>r.task_id)));
+      const shared = new Set([...(scored[0] || [])].filter(k=>scored.every(set=>set.has(k))));
+      const matched = $("sharedOnly").checked;
+      for (const group of groups) group.items = matched ? group.full.filter(r=>shared.has(r.task_id)) : group.full;
+      const union = new Set(groups.flatMap(g=>g.full.map(r=>r.task_id)));
+      $("compareCoverage").textContent = `${groups.length} models · ${shared.size} shared scores across ${union.size} tasks · ${new Set(filtered.map(r=>r.suite)).size} suites`;
+      $("compareModels").querySelector("summary").textContent = `Models (${selected.length}/${names.length})`;
+      const notices = [];
+      if (!names.length) notices.push("No results loaded. Open Tasks to explore the catalog or select another run.");
+      else if (!groups.length) notices.push("Choose at least one model in the Models menu.");
+      else if (matched && !shared.size) notices.push("No shared scored tasks. Remove an incomplete model or turn off the shared filter.");
+      if (state.runId==="latest_merged" && names.length) notices.push("Mixed runs may use different budgets, inputs or judges.");
+      if (!matched && shared.size!==union.size) notices.push("Coverage differs by model. These scores may not be directly comparable.");
+      $("compareWarning").hidden = !notices.length;
+      $("compareWarning").textContent = notices.join(" ");
+      comparePlot(groups,false);
+      comparePlot(groups,true);
+      comparePair(groups);
+      $("downloadMetrics").disabled = !groups.some(g=>g.items.length);
+      $("downloadMetrics").onclick = () => {
+        const keys = Object.keys(compareMetrics);
+        const rows = groups.map(g => [g.name, g.items.length, ...keys.flatMap(k=>{
+          const values = observations(g.items,k);
+          return [mean(values), values.length];
+        })]);
+        const headers = ["model","tasks", ...keys.flatMap(k=>[k+"_mean",k+"_n"])];
+        const csv = [headers,...rows].map(row=>row.map(v=>'"'+String(v??"").replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(",")).join("\r\n");
+        const url = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "tensorbench-comparison.csv";
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+      };
+    }
+    function setupComparison() {
+      const names = [...new Set(state.results.map(r=>r.model_name))];
+      $("smallOnly").checked = false;
+      $("smallOnly").disabled = !names.some(n=> (deployment(n)?.parameters_b ?? Infinity)<50);
+      for (const id of ["rankMetric","rangeMetric"]) {
+        for (const option of $(id).options) {
+          option.disabled = !observations(state.results,option.value).length;
+          option.textContent = compareMetrics[option.value][0] + (option.disabled ? " · no data" : "");
+        }
+        if ($(id).selectedOptions[0]?.disabled) $(id).value = [...$(id).options].find(o=>!o.disabled)?.value || "score";
+      }
+      excludedModels.clear();
+      const suites = [...new Set(state.results.map(r=>r.suite))];
+      $("compareSuite").innerHTML = '<option value="">All suites</option>' + suites.map(k=>`<option value="${esc(k)}">${esc(suiteLabel(k))}</option>`).join("");
+      $("modelChecks").innerHTML = names.map(name=>{
+        const p = deployment(name);
+        const metadata = [p?.parameters_b && p.parameters_b+"B",p?.quantization,p?.runtime,p?.hardware].filter(Boolean).join(" · ");
+        return `<label><input type="checkbox" value="${esc(name)}" checked>${esc(modelLabel(name))}<small style="display:block;margin-left:21px">${esc(metadata)}</small></label>`;
+      }).join("");
+      $("modelChecks").onchange = e=>{
+        if (e.target.checked) excludedModels.delete(e.target.value); else excludedModels.add(e.target.value);
+        renderComparison();
+      };
+      renderComparison();
+    }
+    for (const id of ["compareSuite","compareDifficulty","sharedOnly","smallOnly","rankMetric","rangeMetric"]) $(id).onchange=renderComparison;
+    for (const [id,other] of [["firstModel","secondModel"],["secondModel","firstModel"]]) {
+      $(id).onchange=()=>{
+        if ($(id).value===$(other).value) $(other).value = [...$(other).options].find(o=>o.value!==$(id).value)?.value || "";
+        renderComparison();
+      };
+    }
+    $("swapModels").onclick=()=>{
+      const a=$("firstModel"), b=$("secondModel");
+      [a.value,b.value]=[b.value,a.value]; renderComparison();
+    };
+    $("clearFilters").onclick=()=>{
+      $("compareDifficulty").value="";
+      $("sharedOnly").checked=true;
+      setupComparison();
+    };
+    document.addEventListener("click", e=>{
+      if (!e.target.closest("#compareModels")) $("compareModels").open=false;
+      const profile = e.target.closest("[data-profile]");
+      if (profile) {
+        state.selectedModel = profile.dataset.profile;
+        $("modelSelect").value = state.selectedModel;
+        renderShowcase(); renderTasksCatalog(); switchTab("overview");
+        window.scrollTo(0,0);
+      }
+    });
+
     function updateThemeIcon() {
       const dark = document.documentElement.classList.contains("dark");
       $("themeIcon").innerHTML = dark
@@ -1123,6 +1556,32 @@
       return null;
     }
 
+    function attemptStats(results) {
+      const rows = results.flatMap(r => r.trials?.length ? r.trials : [{
+        passed: r.verification?.passed,
+        judge_score: r.judge && !r.judge.error ? r.judge.overall_score : null,
+        visually_judged: r.judge?.visually_judged && !r.judge?.error,
+        latency_seconds: r.latency_seconds, tokens_per_second: r.tokens_per_second,
+        completion_tokens: r.usage?.completion_tokens, reasoning_tokens: r.usage?.reasoning_tokens,
+        truncated: r.truncated, status: r.status,
+      }]);
+      const mean = key => rows.length ? rows.reduce((sum, r) => sum + (r[key] || 0), 0) / rows.length : null;
+      const autoRes = rows.filter(t => t.passed != null);
+      const judgeScores = rows.map(t => t.judge_score).filter(score => score != null);
+      const avgTok = mean("completion_tokens");
+      const avgReason = rows.every(t => t.reasoning_tokens != null) ? mean("reasoning_tokens") : null;
+      return {
+        autoRes, autoPass: autoRes.filter(t => t.passed).length, judgeScores,
+        avgJudge: judgeScores.length ? judgeScores.reduce((a,b) => a + b, 0) / judgeScores.length : null,
+        visJudged: rows.filter(t => t.visually_judged).length,
+        avgLat: mean("latency_seconds"), avgTok, avgReason,
+        thinkPct: avgTok && avgReason != null ? Math.round(100 * avgReason / avgTok) : null,
+        truncCount: rows.filter(t => t.truncated).length,
+        errors: rows.filter(t => t.status === "error").length,
+        tps: rows.map(t => t.tokens_per_second).filter(t => t > 0),
+      };
+    }
+
     function buildAutoModelSummary(mInfo, mResults, suiteEntries) {
       const scored = suiteEntries.filter((s) => s.avg != null).sort((a, b) => b.avg - a.avg);
       const topSuites = scored.slice(0, 3);
@@ -1130,27 +1589,23 @@
       const total = mResults.length;
       const scores = mResults.map((r) => r.final_score).filter((x) => x != null);
       const overall = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length) * 100 : 0;
-      const truncs = mResults.filter((r) => r.truncated);
+      const {truncCount, avgTok, thinkPct} = attemptStats(mResults);
       const perfect = mResults.filter((r) => r.final_score === 1.0);
       const zeros = mResults.filter((r) => r.final_score === 0.0 && !r.truncated);
-      const avgTok = total ? mResults.reduce((a, r) => a + (r.usage?.completion_tokens || 0), 0) / total : 0;
-      const avgThink = total ? mResults.reduce((a, r) => a + (r.usage?.reasoning_tokens || 0), 0) / total : 0;
-      const thinkShare = avgTok ? Math.round((avgThink / avgTok) * 100) : 0;
-
       return {
         headline: `${mInfo ? mInfo.display_name : state.selectedModel} — Capability & Reliability Profile`,
-        overview: `Across ${total} evaluated tasks, the model averages ${overall.toFixed(1)}% with ${perfect.length} perfect completions${truncs.length ? ` and ${truncs.length} output-budget truncation(s)` : ""}. Performance leads in ${topSuites.map((s) => `${s.title} (${Math.round(s.avg * 100)}%)`).join(", ")} and trails in ${lowSuites.map((s) => `${s.title} (${Math.round(s.avg * 100)}%)`).join(", ")}.`,
+        overview: `Across ${total} evaluated tasks, the model averages ${overall.toFixed(1)}% with ${perfect.length} perfect completions${truncCount ? ` and ${truncCount} output-budget truncation(s)` : ""}. Performance leads in ${topSuites.map((s) => `${s.title} (${Math.round(s.avg * 100)}%)`).join(", ")} and trails in ${lowSuites.map((s) => `${s.title} (${Math.round(s.avg * 100)}%)`).join(", ")}.`,
         excels: topSuites.map((s) => `${s.title} (${Math.round(s.avg * 100)}%): ${s.passed}/${s.count} strong passes across the suite.`),
         advantages: [
           `Exact Accuracy: ${perfect.length} of ${total} tasks earned a perfect 100% score.`,
-          `Reasoning Budget: Thinking traces account for ${thinkShare}% of output tokens (${Math.round(avgTok).toLocaleString()} avg tok/task).`,
+          `Output averaged ${Math.round(avgTok).toLocaleString()} tokens per trial${thinkPct != null ? " (" + thinkPct + "% reasoning)" : ""}.`,
         ],
         fails: [
           ...lowSuites.map((s) => `${s.title} (${Math.round(s.avg * 100)}%): Weakest category across ${s.count} evaluated tasks.`),
           ...zeros.slice(0, 2).map((r) => `${r.task_title}: Scored 0% (${(r.verification?.summary || "failed verification").slice(0, 90)}).`),
         ],
         pitfalls: [
-          truncs.length ? `Budget Truncation: ${truncs.length} task(s) exhausted max_tokens before finishing.` : "No Output Truncations: Completed all tasks within max_tokens.",
+          truncCount ? `Budget Truncation: ${truncCount} trial(s) exhausted max_tokens before finishing.` : "No Output Truncations: Completed all tasks within max_tokens.",
           zeros.length ? `Zero-Score Failures: ${zeros.length} non-truncated task(s) failed verification or exhausted turns.` : "No non-truncated zero-score failures.",
         ],
         best_for: topSuites.map((s) => s.title).join(", "),
@@ -1310,28 +1765,21 @@
     }
 
     async function loadAll() {
-      if (IS_SUBPATH) $("twBackWrap").classList.remove("hidden");
       if (IS_DEV) {
-        $("devBadge").classList.remove("hidden");
         $("liveRunnerControls").classList.remove("hidden");
         $("modalJudgeControls").classList.remove("hidden");
       }
       if (IS_HF) {
-        $("cardsGrid").innerHTML = `<div class="empty-state" style="grid-column:1/-1"><h3>Loading evaluation runs from Hugging Face…</h3><p style="margin:0; font-family:var(--mono); font-size:12px;">${esc(HF_CONFIG.repo_id)}</p></div>`;
-        try {
-          const idx = await fetch(`${HF_BASE}/index.json`, { cache: "no-cache" }).then((r) => {
-            if (!r.ok) throw new Error(`HTTP ${r.status}`);
-            return r.json();
-          });
-          state.overview = idx.overview;
-          state.hfRuns = idx.runs || (idx.overview && idx.overview.runs) || [];
-          state.votes = idx.votes || { votes: [], elo: [] };
-          populateSelectors();
-          await loadRun(state.runId);
-          applyDeepLink();
-        } catch (err) {
-          $("cardsGrid").innerHTML = `<div class="empty-state" style="grid-column:1/-1"><h3>Failed to load Hugging Face dataset</h3><p style="margin:0;">${esc(err.message)}</p></div>`;
-        }
+        const idx = await fetch(`${HF_BASE}/index.json`, { cache: "no-cache" }).then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        });
+        state.overview = idx.overview;
+        state.hfRuns = idx.runs || (idx.overview && idx.overview.runs) || [];
+        state.votes = idx.votes || { votes: [], elo: [] };
+        populateSelectors();
+        await loadRun(state.runId);
+        applyDeepLink();
         return;
       }
       if (STATIC_DATA) {
@@ -1370,6 +1818,7 @@
         state.selectedModel = m;
         $("modelSelect").value = m;
       }
+      if (m || s || t) switchTab("overview", false);
       if (s) state.selectedSuite = s;
       renderShowcase();
       if (t) {
@@ -1394,7 +1843,7 @@
 
     function populateSelectors() {
       const runSel = $("runSelect");
-      const prevRun = runSel.value || state.runId;
+      const prevRun = runSel.value || (state.runId === "latest_merged" ? "" : state.runId);
       if (IS_HF) {
         const groups = groupHfRunsById();
         if (groups.length <= 1) {
@@ -1431,12 +1880,9 @@
       }
 
       const judgeModels = state.overview.models;
-      const defaultJudge =
-        judgeModels.find((m) => m.name.toLowerCase().includes("gemini4neon")) ||
-        judgeModels.find((m) => m.name.toLowerCase().includes("geminiflash")) ||
-        judgeModels[0];
+      const defaultJudge = judgeModels.find(m => m.has_api_key && m.capabilities?.vision);
       $("liveJudgeSelect").innerHTML = `<option value="">No Judge</option>` +
-        judgeModels.map((m) => `<option value="${esc(m.name)}" ${defaultJudge && m.name === defaultJudge.name ? "selected" : ""}>${esc(m.display_name)}</option>`).join("");
+        judgeModels.map((m) => `<option value="${esc(m.name)}">${esc(m.display_name)}</option>`).join("");
       $("modalJudgeSelect").innerHTML = judgeModels.map((m) =>
         `<option value="${esc(m.name)}" ${defaultJudge && m.name === defaultJudge.name ? "selected" : ""}>${esc(m.display_name)}</option>`
       ).join("");
@@ -1492,6 +1938,7 @@
       }).join("");
       state.selectedModel = modelNames.includes(prevM) ? prevM : (modelNames[0] || "");
       mSel.value = state.selectedModel;
+      setupComparison();
 
       renderShowcase();
       renderMatrix();
@@ -1505,35 +1952,29 @@
       $("heroModelTitle").textContent = mInfo ? mInfo.display_name : (state.selectedModel || "Model Overview");
       const caps = mInfo?.capabilities ? [
         mInfo.capabilities.context_window ? `${Math.round(mInfo.capabilities.context_window / 1024)}K ctx` : null,
+        deployment(state.selectedModel)?.parameters_b ? deployment(state.selectedModel).parameters_b + "B total" : null,
         mInfo.capabilities.tools ? "Tools" : null,
         mInfo.capabilities.vision ? "Vision" : null,
         mInfo.capabilities.reasoning ? "Reasoning" : null,
       ].filter(Boolean).join(" · ") : "";
       $("modelMetaBadge").textContent = mInfo ? `${mInfo.model}${caps ? " · " + caps : ""}` : state.selectedModel;
-      if (mInfo && mInfo.notes) $("heroModelNotes").textContent = mInfo.notes;
+      $("heroModelNotes").textContent = mInfo?.notes || "";
 
       const scores = mResults.map((r) => r.final_score).filter((x) => x != null);
       const avgScore = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length) * 100 : null;
-      const autoRes = mResults.filter((r) => r.verification && r.verification.passed != null);
-      const autoPass = autoRes.filter((r) => r.verification.passed).length;
-      const judgeScores = mResults.filter((r) => r.judge && !r.judge.error).map((r) => r.judge.overall_score);
-      const visJudged = mResults.filter((r) => r.judge && !r.judge.error && r.judge.visually_judged).length;
-      const avgJudge = judgeScores.length ? judgeScores.reduce((a, b) => a + b, 0) / judgeScores.length : null;
-      const avgLat = mResults.length ? mResults.reduce((a, r) => a + (r.latency_seconds || 0), 0) / mResults.length : null;
-      const avgTok = mResults.length ? mResults.reduce((a, r) => a + ((r.usage && r.usage.completion_tokens) || 0), 0) / mResults.length : null;
-      const avgReason = mResults.length ? mResults.reduce((a, r) => a + ((r.usage && r.usage.reasoning_tokens) || 0), 0) / mResults.length : null;
-      const truncCount = mResults.filter((r) => r.truncated).length;
+      const {autoRes, autoPass, judgeScores, visJudged, avgJudge, avgLat, avgTok, avgReason,
+             truncCount, errors} = attemptStats(mResults);
 
       $("kpiGrid").innerHTML = `
         <div class="kpi">
           <div class="kpi-label">Overall Score</div>
           <div class="kpi-val" style="color:${scoreColor(avgScore != null ? avgScore / 100 : null)}">${avgScore != null ? avgScore.toFixed(1) + "%" : "—"}</div>
-          <div class="kpi-sub">${mResults.length} / ${state.overview.tasks.length} tasks evaluated</div>
+          <div class="kpi-sub">${scores.length} / ${mResults.length} tasks scored · ${errors} trial errors</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">Auto-Verified</div>
           <div class="kpi-val">${autoRes.length ? autoPass + "/" + autoRes.length : "—"}</div>
-          <div class="kpi-sub">${autoRes.length ? Math.round((autoPass / autoRes.length) * 100) + "% deterministic pass rate" : "no automated checks"}</div>
+          <div class="kpi-sub">${autoRes.length ? Math.round((autoPass / autoRes.length) * 100) + "% of graded trials passed" : "no automated checks"}</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">VLM Visual Judge</div>
@@ -1543,7 +1984,7 @@
         <div class="kpi">
           <div class="kpi-label">Avg Output Tokens</div>
           <div class="kpi-val">${avgTok != null ? Math.round(avgTok).toLocaleString() : "—"}</div>
-          <div class="kpi-sub">${avgReason ? Math.round(avgReason).toLocaleString() + " think · " + Math.max(0, Math.round(avgTok - avgReason)).toLocaleString() + " answer" : "output tokens per task"}${avgTok ? tokenBreakdownBar({ completion_tokens: Math.round(avgTok), reasoning_tokens: Math.round(avgReason || 0) }) : ""}</div>
+          <div class="kpi-sub">${avgReason ? Math.round(avgReason).toLocaleString() + " think · " + Math.max(0, Math.round(avgTok - avgReason)).toLocaleString() + " answer" : "output tokens per trial"}${avgTok ? tokenBreakdownBar({ completion_tokens: Math.round(avgTok), reasoning_tokens: Math.round(avgReason || 0) }) : ""}</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">Avg Latency</div>
@@ -1557,7 +1998,7 @@
         const items = mResults.filter((r) => r.suite === sid);
         const sScores = items.map((r) => r.final_score).filter((x) => x != null);
         const avg = sScores.length ? sScores.reduce((a, b) => a + b, 0) / sScores.length : null;
-        const passed = items.filter((r) => (r.verification?.passed === true) || (r.final_score != null && r.final_score >= 0.8)).length;
+        const passed = items.filter(r => r.final_score != null && r.final_score >= 0.8).length;
         return { id: sid, title: meta.title, count: items.length, passed, avg };
       });
       $("suiteSummaryPill").textContent = `${suiteEntries.filter((s) => s.count > 0).length} / ${suiteEntries.length} suites active`;
@@ -1718,7 +2159,7 @@
             </div>
           </div>
           <div class="stage-frame-wrap">
-            <iframe id="liveFrame" class="stage-frame" sandbox="allow-scripts allow-same-origin allow-modals" ${frameAttr}></iframe>
+            <iframe id="liveFrame" class="stage-frame" sandbox="allow-scripts allow-modals" ${frameAttr}></iframe>
           </div>`;
       }
 
@@ -1775,6 +2216,7 @@
             <span class="pill info">${res.judge.overall_score} / 10</span>
           </div>
           <div style="font-size:13px; margin-bottom:10px;">${esc(res.judge.summary)}</div>
+          ${res.judge.panel_results?.length ? `<div class="kpi-sub">${res.judge.panel_results.map(j => esc(j.judge_model) + " " + (j.error ? "unavailable" : esc(j.overall_score) + "/10")).join(" · ")}${res.judge.score_range != null ? " · Range " + esc(res.judge.score_range) : ""}</div>` : ""}
           ${(res.judge.criteria || []).map((c) => `
             <div style="font-size:12.5px; margin-bottom:7px; padding:8px 10px; background:var(--bg); border:1px solid var(--border); border-radius:6px;">
               <b style="font-family:var(--mono);">${c.score}/10</b> — ${esc(c.criterion)}<div style="color:var(--muted); margin-top:3px;">${esc(c.comment)}</div>
@@ -1784,7 +2226,7 @@
       html += `<div class="two-col">${verifHtml}${judgeHtml}</div>`;
 
       if (res.trials && res.trials.length > 1) {
-        html += `<div class="panel" style="margin:0"><div class="panel-title"><span>Multi-Trial Consistency (${res.trials.length} trials)</span><span class="pill accent">Mean ${(res.trial_mean_score * 100).toFixed(1)}% ± ${(res.trial_std_score * 100).toFixed(1)}%</span></div>
+        html += `<div class="panel" style="margin:0"><div class="panel-title"><span>Consistency · ${res.trials.length} trials · showing #${res.display_trial || 1}</span><span class="pill accent">${res.trial_mean_score == null ? "Incomplete grades" : `Mean ${(res.trial_mean_score * 100).toFixed(1)}% ± ${(res.trial_std_score * 100).toFixed(1)}%`}</span></div>
           <table class="std-table"><thead><tr><th>Trial</th><th>Score</th><th>Auto Pass</th><th>Judge</th><th>Latency</th><th>Tokens</th></tr></thead><tbody>
           ${res.trials.map((t) => `<tr><td>#${t.trial}</td><td>${t.final_score != null ? Math.round(t.final_score * 100) + "%" : "—"}</td><td>${t.passed == null ? "—" : (t.passed ? "PASS" : "FAIL")}</td><td>${t.judge_score ?? "—"}</td><td>${t.latency_seconds}s</td><td>${t.completion_tokens}</td></tr>`).join("")}
           </tbody></table></div>`;
@@ -1835,6 +2277,12 @@
       $("paretoScaleGroup").classList.toggle("hidden", axis === "think");
 
       const getX = (m) => axis === "tokens" ? m.avgTok : (axis === "latency" ? m.avgLat : m.thinkPct);
+      modelStats = modelStats.filter(m=>m.avgScore!=null && getX(m)!=null && (!useLog || getX(m)>0));
+      if (!modelStats.length) {
+        chartEl.textContent="No scored models with this metric.";
+        legendEl.innerHTML="";
+        return;
+      }
       const xLabel = axis === "tokens"
         ? `Average Output Tokens per Task (${useLog ? "Log Scale · " : ""}Lower = Leaner)`
         : (axis === "latency"
@@ -1852,11 +2300,11 @@
 
       // Editorial 8-color categorical palette (high contrast on warm paper & dark mode)
       const palette = [
-        "#b45309", // warm ochre / amber
+        "#008a7a", // teal
         "#1d6f5c", // deep teal-green
         "#5b3f8c", // muted plum
         "#255c8a", // steel slate blue
-        "#433126", // espresso ink
+        "#4267d8", // blue
         "#9f3a2e", // terracotta crimson
         "#2e7d32", // forest sage
         "#7c5a2b", // bronze umber
@@ -2067,7 +2515,7 @@
             <span class="tt-k">Overall Score</span><span class="tt-v" style="color:${scoreColor(m.avgScore != null ? m.avgScore / 100 : null)}">${m.avgScore != null ? m.avgScore.toFixed(1) + "%" : "—"}</span>
             <span class="tt-k">Auto-Verified</span><span class="tt-v">${m.autoTotal ? `${m.autoPass}/${m.autoTotal}` : "—"}</span>
             <span class="tt-k">VLM Judge</span><span class="tt-v">${esc(m.avgJ)}</span>
-            <span class="tt-k">Avg Tokens</span><span class="tt-v">${Math.round(m.avgTok).toLocaleString()} (${m.thinkPct}% think)</span>
+            <span class="tt-k">Avg Tokens</span><span class="tt-v">${Math.round(m.avgTok).toLocaleString()} ${m.thinkPct != null ? "(" + m.thinkPct + "% think)" : ""}</span>
             <span class="tt-k">Avg Latency</span><span class="tt-v">${m.avgLat.toFixed(1)}s${m.avgTps ? ` · ${m.avgTps} t/s` : ""}</span>
             <span class="tt-k">Truncated</span><span class="tt-v">${m.truncCount}</span>
           </div>`;
@@ -2145,17 +2593,9 @@
         const items = state.results.filter((r) => r.model_name === m);
         const scores = items.map((r) => r.final_score).filter((x) => x != null);
         const avgScore = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length) * 100 : null;
-        const auto = items.filter((r) => r.verification && r.verification.passed != null);
-        const ap = auto.filter((r) => r.verification.passed).length;
-        const j = items.filter((r) => r.judge && !r.judge.error).map((r) => r.judge.overall_score);
-        const avgJ = j.length ? (j.reduce((a, b) => a + b, 0) / j.length).toFixed(2) + "/10" : "—";
-        const avgTok = items.length ? items.reduce((a, r) => a + (r.usage?.completion_tokens || 0), 0) / items.length : 0;
-        const avgThink = items.length ? items.reduce((a, r) => a + (r.usage?.reasoning_tokens || 0), 0) / items.length : 0;
-        const thinkPct = avgTok ? Math.round((avgThink / avgTok) * 100) : 0;
-        const avgLat = items.length ? items.reduce((a, r) => a + (r.latency_seconds || 0), 0) / items.length : 0;
-        const tps = items.map((r) => r.tokens_per_second).filter((x) => x != null && x > 0);
+        const {autoRes: auto, autoPass: ap, avgJudge, avgTok, thinkPct, avgLat, tps, truncCount} = attemptStats(items);
+        const avgJ = avgJudge != null ? avgJudge.toFixed(2) + "/10" : "—";
         const avgTps = tps.length ? Math.round(tps.reduce((a, b) => a + b, 0) / tps.length) : null;
-        const truncCount = items.filter((r) => r.truncated).length;
         return { model: m, count: items.length, avgScore, autoPass: ap, autoTotal: auto.length, avgJ, avgTok, thinkPct, avgLat, avgTps, truncCount, elo: eloMap[m] };
       }).sort((a, b) => (b.avgScore ?? -1) - (a.avgScore ?? -1));
       const allModels = modelStats.map((s) => s.model);
@@ -2308,7 +2748,7 @@
           const attr = IS_HF
             ? `data-remote-src="${esc(r.preview_url)}" srcdoc="<body style='margin:0;height:100vh;display:grid;place-items:center;background:#161513;color:#b8ac9c;font-family:monospace;font-size:12px;'>Loading preview…</body>"`
             : `src="${esc(r.preview_url)}"`;
-          body = `<div class="stage-frame-wrap"><iframe class="stage-frame" style="height:460px" sandbox="allow-scripts allow-same-origin" ${attr}></iframe></div>`;
+          body = `<div class="stage-frame-wrap"><iframe class="stage-frame" style="height:460px" sandbox="allow-scripts" ${attr}></iframe></div>`;
         } else if (r.artifact_type === "strudel" && r.strudel_embed_url) {
           body = `<div class="stage-frame-wrap"><iframe class="stage-frame" style="height:420px" src="${esc(r.strudel_embed_url)}" allow="autoplay"></iframe></div>`;
         } else if (r.screenshot_url) {
@@ -2480,11 +2920,83 @@
       }
     };
 
-    function switchTab(target) {
-      document.querySelectorAll(".nav-tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === target));
-      ["overview", "matrix", "arena", "tasks"].forEach((k) => {
-        $(`tab-${k}`).classList.toggle("hidden", k !== target);
+    // Neither public dataset indexes nor run summaries can provide official scores.
+    async function loadOfficial() {
+      const panel = $("officialResults");
+      try {
+        let board = window.__TB_OFFICIAL__;
+        if (!IS_STATIC) {
+          const response = await fetch("/api/leaderboard", { cache:"no-store" });
+          if (!response.ok) throw new Error("Unavailable release");
+          board = await response.json();
+        }
+        if (!Array.isArray(board?.rows)) throw new Error("Invalid release");
+        if (!board.rows.length) {
+          panel.innerHTML = `<div class="empty-state">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 20V10h6v10m0 0V4h6v16m0 0v-7h6v7M1 20h22"/>
+            </svg>
+            <h2>Awaiting the first release</h2>
+            No official scores have been published yet.
+          </div>`;
+          return;
+        }
+        const validRow = r => typeof r?.model === "string" && r.model.trim() &&
+          Number.isFinite(r.score) && r.score >= 0 && r.score <= 100;
+        if (typeof board.release !== "string" || !board.release.trim() ||
+            !board.rows.every(validRow) || new Set(board.rows.map(r => r.model)).size !== board.rows.length) {
+          throw new Error("Invalid standings");
+        }
+        const rows = [...board.rows].sort((a,b) => b.score - a.score);
+        let rank = 0;
+        panel.innerHTML = `<article class="panel">
+          <div class="release-line"><span>Release · ${esc(board.release)}</span><span class="pill">${rows.length} model${rows.length === 1 ? "" : "s"}</span></div>
+          <table class="std-table" aria-label="Official private holdout scores">
+            <thead><tr><th>Rank</th><th>Model</th><th class="score-bar"></th><th>Score / 100</th></tr></thead>
+            <tbody>${rows.map(({model, score}, i) => {
+              if (!i || score !== rows[i-1].score) rank = i + 1;
+              return `<tr><td>${rank}</td><td><strong>${esc(model)}</strong></td>
+                <td class="score-bar" style="width:40%"><progress aria-hidden="true" max="100" value="${score}"></progress></td>
+                <td><strong>${score}</strong></td></tr>`;
+            }).join("")}</tbody>
+          </table></article>`;
+      } catch {
+        panel.textContent = "Official scores are unavailable. Please try again later.";
+      }
+    }
+
+    const publicTabs = ["compare", "overview", "matrix", "arena", "tasks"];
+    let currentTab = "official";
+    let publicLoad;
+    let publicReady = false;
+
+    function switchTab(target, syncHash = true) {
+      const official = target === "official";
+      currentTab = target;
+      if (syncHash) window.history.replaceState(null, "", "#" + target);
+      document.querySelectorAll(".nav-tab").forEach(t => {
+        const active = t.id === "showcaseTab" ? !official : t.dataset.tab === target;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-pressed", String(active));
       });
+      $("tab-official").classList.toggle("hidden", !official);
+      $("showcaseNotice").classList.toggle("hidden", official);
+      $("publicLoading").classList.toggle("hidden", official || publicReady);
+      const hidePublic = official || !publicReady;
+      $("publicNav").classList.toggle("hidden", hidePublic);
+      $("runSelect").classList.toggle("hidden", hidePublic);
+      $("modelSelect").classList.toggle("hidden", hidePublic || !["overview","tasks"].includes(target));
+      $("devBadge").classList.toggle("hidden", hidePublic || !IS_DEV);
+      publicTabs.forEach(k => $("tab-" + k).classList.toggle("hidden", hidePublic || k !== target));
+
+      if (!official && !publicLoad) {
+        publicLoad = Promise.resolve().then(loadAll).then(() => {
+          publicReady = true;
+          switchTab(currentTab, false);
+        }).catch(() => {
+          $("publicLoading").textContent = "Public results are unavailable. Refresh to try again.";
+        });
+      }
     }
 
     document.querySelectorAll(".nav-tab").forEach((tab) => { tab.onclick = () => switchTab(tab.dataset.tab); });
@@ -2492,6 +3004,7 @@
       const dark = document.documentElement.classList.toggle("dark");
       try { localStorage.setItem("tb_theme", dark ? "dark" : "light"); } catch (_) {}
       updateThemeIcon();
+      if (!publicReady) return;
       renderShowcase();
       renderMatrix();
     };
@@ -2579,7 +3092,12 @@
       }
     };
 
-    loadAll();
+    if (IS_SUBPATH) $("twBackWrap").classList.remove("hidden");
+    loadOfficial();
+    const fragment = window.location.hash.slice(1);
+    const links = new URLSearchParams(fragment);
+    const detail = ["model", "suite", "task"].some(key => links.has(key));
+    switchTab(detail ? "overview" : publicTabs.includes(fragment) ? fragment : "official", false);
   </script>
 </body>
 </html>

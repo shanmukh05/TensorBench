@@ -1,7 +1,7 @@
 # Copy this folder to models/<YourModelName>/ to register a new model.
 name: ExampleModel
 display_name: "Example Model"
-provider: openai_compat          # openai_compat | anthropic | gemini | custom
+provider: openai_compat          # openai_compat | openai_responses | azure_openai | anthropic | gemini | custom
 base_url: https://api.example.com/v1
 model: example-model-id
 aliases: []
@@ -9,6 +9,7 @@ api_key_env: EXAMPLE_API_KEY     # Loaded from models/<YourModelName>/.env or sh
 # extra_headers:
 #   X-Custom-Header: value
 defaults:
+  stream: true
   temperature: 0.7
   top_p: 0.95
   max_tokens: 8192

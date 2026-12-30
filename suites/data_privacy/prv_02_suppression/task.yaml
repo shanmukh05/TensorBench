@@ -1,0 +1,19 @@
+id: prv_02_suppression
+suite: data_privacy
+title: Protecting small cells in a cross-tabulation
+difficulty: frontier
+artifact_type: json
+eval_modes:
+- auto
+tags:
+- seeded
+- local
+- suppression
+- tabular
+description: Minimize the cost of withholding additional cells while preserving a specified ambiguity rule.
+inspiration: Original TensorBench scenario with synthetic inputs.
+system_prompt: Return one JSON object with exactly the requested fields. No prose.
+prompt_generator: build_prompt
+prompt: Minimize the cost of withholding additional cells while preserving a specified ambiguity rule.
+rubric:
+- Cover all small cells with fully hidden rectangles, retaining all equally cheap plans in the count.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Connect a TensorBench model"
+  short_description: "Configure a model endpoint without sharing secrets"
+  default_prompt: "Use $tensorbench-add-model to configure a local model and preview a single task."

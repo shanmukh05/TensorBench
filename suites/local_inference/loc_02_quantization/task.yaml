@@ -1,0 +1,19 @@
+id: loc_02_quantization
+suite: local_inference
+title: Quantization under two deployment budgets
+difficulty: frontier
+artifact_type: json
+eval_modes:
+- auto
+tags:
+- seeded
+- local
+- optimization
+- quantization
+description: Select precisions across four connected model stages under memory and latency limits.
+inspiration: Original TensorBench scenario with synthetic inputs.
+system_prompt: Return one JSON object with exactly the requested fields. No prose.
+prompt_generator: build_prompt
+prompt: Select precisions across four connected model stages under memory and latency limits.
+rubric:
+- Account for every transition cost, count feasible plans and choose each optimum with deterministic tie breaks.

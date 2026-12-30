@@ -1,0 +1,21 @@
+name: Suggest an improvement
+description: Propose a provider, workflow, API, documentation or performance change
+title: "[Improvement] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do? Where do you get stuck?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a successful change look like?
+      description: Include a CLI or API example, acceptance criteria and any compatibility concerns.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What have you tried?

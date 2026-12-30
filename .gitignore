@@ -23,3 +23,16 @@ dist_showcase/
 
 # Node
 node_modules/
+
+# Local environments and build outputs
+dist/
+build/
+*.whl
+*.pem
+*.key
+models/*/credentials.json
+drafts/
+design_docs/
+/leaderboard.json
+/.board-*
+/TensorBench-Private/

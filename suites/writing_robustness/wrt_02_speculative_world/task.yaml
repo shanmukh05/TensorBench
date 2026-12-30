@@ -3,6 +3,7 @@ title: "Speculative Biomechanics: Planet Where Life Evolved Wheels"
 suite: writing_robustness
 difficulty: hard
 artifact_type: text
+score_policy: multiply
 eval_modes: [auto, judge, studio]
 inspiration: "r/LocalLLaMA classic creative & scientifically grounded prose vibe check hardened with strict biophysical & anti-cliché checks"
 description: "Solve 4 explicit biophysical/thermodynamic constraints for a wheeled alien biosphere and follow with a grounded first-person field biologist journal entry obeying strict structural markers and zero AI clichés."

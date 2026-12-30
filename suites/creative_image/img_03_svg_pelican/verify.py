@@ -94,8 +94,8 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
             id_elements[el_id] = el
 
     layers_present = all(lid in id_positions for lid in REQUIRED_LAYERS)
-    layers_ordered = layers_present and [id_positions[l] for l in REQUIRED_LAYERS] == sorted(
-        id_positions[l] for l in REQUIRED_LAYERS
+    layers_ordered = layers_present and [id_positions[layer] for layer in REQUIRED_LAYERS] == sorted(
+        id_positions[layer] for layer in REQUIRED_LAYERS
     )
 
     gradients = sum(1 for el in all_els if _local(el.tag) in {"linearGradient", "radialGradient"})

@@ -1,0 +1,20 @@
+name: LocalQwen35_4B
+provider: openai_compat
+base_url: http://localhost:11434/v1
+model: qwen3.5:4b
+defaults:
+  temperature: null
+  stream: true
+  max_tokens: 8192
+  timeout_seconds: 900
+capabilities:
+  tools: true
+  vision: true
+  context_window: 32768
+  reasoning: true
+display_name: Qwen 3.5 4B · Ollama
+profile:
+  parameters_b: 4.66
+  runtime: ollama
+notes: Local preset. Verify the installed tag digest, quantization and 32K runtime
+  context before comparing runs.

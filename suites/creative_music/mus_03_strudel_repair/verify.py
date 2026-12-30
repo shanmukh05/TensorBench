@@ -181,9 +181,6 @@ def verify(artifact: str = "", **_: Any) -> VerificationResult:
     )
 
     # Added Euclidean + stereo counter-melody/arpeggio
-    has_euclid = "euclid" in call_names or bool(
-        re.search(r"""["'`][^"'`]*\(\s*\d+\s*,\s*\d+(?:\s*,\s*\d+)?\s*\)[^"'`]*["'`]""", source)
-    )
     # Require >= 2 Euclidean uses (fixed hi-hat + new counter-melody) OR explicit .euclid(...) + stereo
     euclid_count = len(re.findall(r"\beuclid\s*\(", calls_only)) + len(
         re.findall(r"""\(\s*\d+\s*,\s*\d+(?:\s*,\s*-?\d+)?\s*\)""", "".join(m.group(0) for m in re.finditer(r"""(["'`])(?:\\.|(?!\1).)*?\1""", source, re.S)))
