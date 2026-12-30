@@ -2,6 +2,8 @@ name: Gemini4NeonJudge
 display_name: "Gemini 4 Neon (VLM Judge)"
 provider: gemini
 model: gemini-4-neon
+batch_api: gemini
+batch_model: gemini-4-neon
 aliases:
   - gemini-4-neon
   - neon
@@ -9,8 +11,8 @@ aliases:
 api_key_env: GEMINI_API_KEY
 defaults:
   temperature: 0.2
-  max_tokens: 8192
-  timeout_seconds: 180
+  max_tokens: 16384
+  timeout_seconds: 240
 capabilities:
   tools: true
   reasoning: true

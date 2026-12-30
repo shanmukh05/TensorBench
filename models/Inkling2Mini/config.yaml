@@ -1,0 +1,19 @@
+name: Inkling2Mini
+display_name: "Inkling 2 Mini"
+provider: openai_compat
+base_url: https://openrouter.ai/api/v1
+model: thinkingmachines/inkling-2-mini
+aliases:
+  - inkling-2-mini
+  - inkling2mini
+api_key_env: OPENROUTER_API_KEY
+defaults:
+  temperature: 0.7
+  max_tokens: 65536
+  timeout_seconds: 480
+capabilities:
+  tools: true
+  reasoning: true
+  vision: true
+  context_window: 1048576
+notes: "Thinking Machines Lab looped transformer MoE (26.4B total / 3.4B active, 1M context, multimodal reasoning)."

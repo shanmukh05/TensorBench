@@ -70,10 +70,13 @@ class OpenAICompatProvider(BaseProvider):
         kwargs: dict[str, Any] = {
             "model": self.config.model,
             "messages": messages,
-            "max_tokens": eff_max_tokens,
             "stream": True,
             "stream_options": {"include_usage": True},
         }
+        if self.config.defaults.use_max_completion_tokens:
+            kwargs["max_completion_tokens"] = eff_max_tokens
+        else:
+            kwargs["max_tokens"] = eff_max_tokens
         if eff_temp is not None:
             kwargs["temperature"] = eff_temp
         if self.config.defaults.top_p is not None:

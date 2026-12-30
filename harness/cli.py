@@ -295,6 +295,81 @@ def judge_existing_run(
     _print_run_summary(run_dir)
 
 
+@app.command("run-batch")
+def run_batch_cmd(
+    models: str = typer.Option(..., "--models", "-m", help="Comma-separated model names/aliases"),
+    suites: Optional[str] = typer.Option(None, "--suites", "-s", help="Comma-separated suite names"),
+    tasks: Optional[str] = typer.Option(None, "--tasks", "-t", help="Comma-separated task IDs"),
+    judge: Optional[str] = typer.Option("Gemini4NeonJudge", "--judge", "-j", help="Gemini Batch judge model name (or empty for none)"),
+    judge_mode: str = typer.Option("subjective", "--judge-mode", help="'subjective' or 'all'"),
+    browser: bool = typer.Option(True, "--browser/--no-browser", help="Capture Playwright screenshots & interactions"),
+    concurrency: int = typer.Option(4, "--concurrency", "-c", help="Concurrency for sync/multi-turn tasks"),
+    run_id: str = typer.Option(..., "--run-id", help="Run folder ID (resumable if it already exists)"),
+    seed: int = typer.Option(0, "--seed", help="Prompt generator seed"),
+) -> None:
+    """Run models using Batch APIs (OpenAI / OpenRouter) for single-turn tasks + sync for multi-turn + Gemini Batch Judge."""
+    from harness.batch_runner import run_hybrid_batch_suite
+
+    all_models = discover_models()
+    selected_models = [resolve_model(m.strip(), all_models) for m in models.split(",") if m.strip()]
+    selected_tasks = filter_tasks(
+        discover_tasks(),
+        suites=[x.strip() for x in suites.split(",")] if suites else None,
+        task_ids=[x.strip() for x in tasks.split(",")] if tasks else None,
+    )
+    judge_cfg = resolve_model(judge.strip(), all_models) if judge and judge.strip() else None
+    console.print(
+        f"[bold]Starting Hybrid Batch Run[/bold] `{run_id}`: "
+        f"[cyan]{len(selected_models)}[/cyan] model(s) × [green]{len(selected_tasks)}[/green] task(s) | "
+        f"judge=[bold]{judge_cfg.name if judge_cfg else 'off'}[/bold] (Gemini Batch)"
+    )
+    run_dir = asyncio.run(
+        run_hybrid_batch_suite(
+            selected_models,
+            selected_tasks,
+            run_id=run_id,
+            judge_cfg=judge_cfg,
+            judge_mode=judge_mode,
+            enable_browser=browser,
+            sync_concurrency=concurrency,
+            seed=seed,
+            log=lambda msg: console.print(msg),
+        )
+    )
+    console.print(f"\n[bold green]Batch run saved to:[/bold green] {run_dir}")
+    _print_run_summary(run_dir)
+
+
+@app.command("judge-batch")
+def judge_batch_cmd(
+    run_id: str = typer.Option("latest", "--run", "-r", help="Run ID or 'latest'"),
+    judge: str = typer.Option("Gemini4NeonJudge", "--judge", "-j", help="Gemini judge model name"),
+    judge_mode: str = typer.Option("subjective", "--judge-mode", help="'subjective' or 'all'"),
+    models: Optional[str] = typer.Option(None, "--models", "-m", help="Optional comma-separated model names to judge"),
+    only_unjudged: bool = typer.Option(True, "--only-unjudged/--rejudge-all"),
+) -> None:
+    """Batch-judge an existing run using the Gemini Batch API (50% off)."""
+    from harness.batch_runner import run_gemini_batch_judge
+
+    run_dir = _resolve_run_dir(run_id)
+    all_models = discover_models()
+    judge_cfg = resolve_model(judge.strip(), all_models)
+    task_map = {t.id: t for t in discover_tasks()}
+    m_filter = {x.strip() for x in models.split(",") if x.strip()} if models else None
+    asyncio.run(
+        run_gemini_batch_judge(
+            run_dir,
+            judge_cfg,
+            task_map,
+            judge_mode=judge_mode,
+            only_unjudged=only_unjudged,
+            models_filter=m_filter,
+            log=lambda msg: console.print(msg),
+        )
+    )
+    _print_run_summary(run_dir)
+
+
 @app.command("export-static")
 def export_static_cmd(
     run_id: str = typer.Option("latest_merged", "--run", "-r", help="Run ID or 'latest_merged' (all models merged)"),

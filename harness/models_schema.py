@@ -13,6 +13,7 @@ class ModelDefaults(BaseModel):
     temperature: float | None = 0.7
     top_p: float | None = None
     max_tokens: int = 8192
+    use_max_completion_tokens: bool = False
     timeout_seconds: int = 240
     extra_body: dict[str, Any] = Field(default_factory=dict)
 
@@ -33,6 +34,9 @@ class ModelConfig(BaseModel):
     aliases: list[str] = Field(default_factory=list)
     api_key_env: str | None = None
     api_key: str | None = None  # Populated at runtime from .env / .env.local / shell env
+    batch_api: Literal["openai", "openrouter", "gemini"] | None = None
+    batch_model: str | None = None
+    batch_max_tokens: int | None = None
     extra_headers: dict[str, str] = Field(default_factory=dict)
     defaults: ModelDefaults = Field(default_factory=ModelDefaults)
     capabilities: ModelCapabilities = Field(default_factory=ModelCapabilities)

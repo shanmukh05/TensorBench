@@ -1,0 +1,19 @@
+name: Qwen38_27B
+display_name: "Qwen 3.8 27B"
+provider: openai_compat
+base_url: https://openrouter.ai/api/v1
+model: qwen/qwen3.8-27b:tee
+aliases:
+  - qwen3.8-27b
+  - qwen38-27b
+api_key_env: OPENROUTER_API_KEY
+defaults:
+  temperature: 0.7
+  max_tokens: 65536
+  timeout_seconds: 480
+capabilities:
+  tools: true
+  reasoning: true
+  vision: true
+  context_window: 262144
+notes: "Alibaba Qwen 3.8 27B dense multimodal reasoning model (256K context)."
