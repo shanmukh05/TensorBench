@@ -84,6 +84,9 @@ class OpenAICompatProvider(BaseProvider):
         if tools:
             kwargs["tools"] = tools
             kwargs["tool_choice"] = "auto"
+            # OpenAI GPT-6 Chat Completions requires reasoning_effort="none" when passing function tools.
+            if self.config.defaults.use_max_completion_tokens and "reasoning_effort" not in kwargs:
+                kwargs["reasoning_effort"] = "none"
 
         extra_body = dict(self.config.defaults.extra_body)
         if extra_params:

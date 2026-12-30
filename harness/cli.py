@@ -346,6 +346,7 @@ def judge_batch_cmd(
     judge: str = typer.Option("Gemini4NeonJudge", "--judge", "-j", help="Batch judge model name (Gemini4NeonJudge or Gemini4NeonJudgeOR)"),
     judge_mode: str = typer.Option("subjective", "--judge-mode", help="'subjective' or 'all'"),
     models: Optional[str] = typer.Option(None, "--models", "-m", help="Optional comma-separated model names to judge"),
+    hf_repo: Optional[str] = typer.Option("tensorfiend/tensorbench", "--hf-repo", help="HF Dataset repo to stage public screenshot URLs for OpenRouter Batch Judge"),
     only_unjudged: bool = typer.Option(True, "--only-unjudged/--rejudge-all"),
 ) -> None:
     """Batch-judge an existing run via Gemini Direct Batch API or OpenRouter Batch API (50% off)."""
@@ -364,6 +365,7 @@ def judge_batch_cmd(
             judge_mode=judge_mode,
             only_unjudged=only_unjudged,
             models_filter=m_filter,
+            hf_image_repo=hf_repo if judge_cfg.batch_api == "openrouter" else None,
             log=lambda msg: console.print(msg),
         )
     )

@@ -462,9 +462,10 @@ async def _finalize_single_turn_result(
         browser_render = await render_artifact_in_browser(
             target_html,
             output_dir,
+            capture_frame2=(task.suite in ("gamedev", "creative_image") and task.artifact_type != "svg"),
             capture_mobile=(task.suite == "webdev"),
-            capture_motion=(task.suite in ("gamedev", "creative_image") and task.artifact_type != "svg"),
-            interactions=task.expected.get("browser", []),
+            probes=task.expected.get("browser"),
+            viewport=(960, 600) if task.input_images else (1440, 900) if task.suite == "webdev" else (1280, 800),
         )
 
     res = TaskRunResult(
@@ -806,8 +807,15 @@ def _build_openai_judge_messages(
     task: TaskDefinition,
     res: TaskRunResult,
     output_dir: Path,
+    *,
+    public_image_base_url: str | None = None,
 ) -> tuple[list[dict[str, Any]], bool]:
-    """Build OpenAI/OpenRouter multimodal judge messages identical to `evaluate_with_llm_judge`."""
+    """Build OpenAI/OpenRouter multimodal judge messages identical to `evaluate_with_llm_judge`.
+
+    When `public_image_base_url` is provided (e.g. a Hugging Face Dataset resolve URL pointing
+    to `<repo>/resolve/main/<ModelName>/<run_id>/<task_id>`), screenshots and copied input images
+    are referenced by public HTTPS URL instead of base64 data URIs (required by OpenRouter Batch).
+    """
     rubric_lines = "\n".join(f"- {r}" for r in task.rubric) or "- Overall task completion, accuracy, and craft"
     artifact_preview = res.extracted_artifact or res.raw_content
     if len(artifact_preview) > 14000:
@@ -824,8 +832,9 @@ def _build_openai_judge_messages(
             f"score={res.verification.score}, summary={res.verification.summary}"
         )
     render_block = "Not rendered"
-    attached_images: list[tuple[str, Path]] = []
+    attached_images: list[tuple[str, str]] = []  # (label, url_or_data_uri)
     br = res.browser_render
+    base = public_image_base_url.rstrip("/") if public_image_base_url else None
     if br:
         render_block = (
             f"rendered={br.rendered}, non_blank={br.non_blank}, "
@@ -838,12 +847,17 @@ def _build_openai_judge_messages(
             ("Mobile viewport (390px) screenshot", br.mobile_screenshot_path),
         ):
             if fname and (output_dir / fname).is_file():
-                attached_images.append((label, output_dir / fname))
+                url = f"{base}/{fname}" if base else _encode_image_data_uri(output_dir / fname)
+                attached_images.append((label, url))
     if task.input_images and task.task_dir:
-        for rel in task.input_images:
-            ref_p = task.task_dir / rel
-            if ref_p.is_file():
-                attached_images.insert(0, (f"Reference input image ({rel})", ref_p))
+        for idx, rel in enumerate(task.input_images):
+            copied_name = res.input_images[idx] if idx < len(res.input_images) else None
+            if base and copied_name and (output_dir / copied_name).is_file():
+                attached_images.insert(0, (f"Reference input image ({rel})", f"{base}/{copied_name}"))
+            else:
+                ref_p = task.task_dir / rel
+                if ref_p.is_file():
+                    attached_images.insert(0, (f"Reference input image ({rel})", _encode_image_data_uri(ref_p)))
 
     user_text = (
         f"## Task: {task.title} (`{task.id}` | Suite: `{task.suite}` | Type: `{task.artifact_type}`)\n\n"
@@ -857,9 +871,9 @@ def _build_openai_judge_messages(
     )
     if attached_images:
         user_content: Any = [{"type": "text", "text": user_text}]
-        for lbl, img_path in attached_images:
+        for lbl, img_url in attached_images:
             user_content.append({"type": "text", "text": f"[Image: {lbl}]"})
-            user_content.append({"type": "image_url", "image_url": {"url": _encode_image_data_uri(img_path)}})
+            user_content.append({"type": "image_url", "image_url": {"url": img_url}})
     else:
         user_content = user_text
 
@@ -867,6 +881,59 @@ def _build_openai_judge_messages(
         {"role": "system", "content": JUDGE_SYSTEM_PROMPT},
         {"role": "user", "content": user_content},
     ], bool(attached_images)
+
+
+def _upload_judge_images_to_hf(
+    run_dir: Path,
+    hf_repo: str,
+    selected_items: list[tuple[Path, TaskRunResult]],
+    log: Callable[[str], None] = print,
+) -> str:
+    """Upload screenshots/input images for pending OpenRouter Batch Judge items to HF without touching index.json."""
+    import os
+    import shutil
+    import tempfile
+    from dotenv import load_dotenv
+    from huggingface_hub import HfApi
+    from harness.registry import ROOT_DIR
+
+    load_dotenv(ROOT_DIR / ".env.local", override=False)
+    token = os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_HUB_TOKEN")
+    if not token:
+        raise RuntimeError("HF_TOKEN required to stage public screenshot URLs for OpenRouter Batch Judge.")
+    api = HfApi(token=token.strip())
+    repo_id = hf_repo if "/" in hf_repo else f"{api.whoami()['name']}/{hf_repo}"
+
+    count = 0
+    with tempfile.TemporaryDirectory(prefix="tb_or_judge_imgs_") as tmp:
+        stage = Path(tmp)
+        for rf, res in selected_items:
+            task_dir = rf.parent
+            fnames: list[str] = []
+            br = res.browser_render
+            if br:
+                for fn in (br.screenshot_path, br.frame2_screenshot_path, br.mobile_screenshot_path):
+                    if fn and (task_dir / fn).is_file():
+                        fnames.append(fn)
+            for fn in res.input_images:
+                if fn and (task_dir / fn).is_file():
+                    fnames.append(fn)
+            if not fnames:
+                continue
+            dest = stage / res.model_name / run_dir.name / res.task_id
+            dest.mkdir(parents=True, exist_ok=True)
+            for fn in fnames:
+                shutil.copy2(task_dir / fn, dest / fn)
+                count += 1
+        if count:
+            log(f"[OpenRouter Batch Judge] Staging {count} screenshot(s) to https://huggingface.co/datasets/{repo_id} (index.json untouched)...")
+            api.upload_folder(
+                folder_path=str(stage),
+                repo_id=repo_id,
+                repo_type="dataset",
+                commit_message=f"Stage screenshots for OpenRouter Batch Judge ({run_dir.name})",
+            )
+    return repo_id
 
 
 async def run_openrouter_batch_judge(
@@ -877,11 +944,12 @@ async def run_openrouter_batch_judge(
     judge_mode: str = "subjective",
     only_unjudged: bool = True,
     models_filter: set[str] | None = None,
+    hf_image_repo: str | None = None,
     log: Callable[[str], None] = print,
     poll_interval: int = 15,
 ) -> tuple[int, int]:
     """Batch-judge eligible saved results in `run_dir` via OpenRouter Batch API (`google/gemini-4-neon:batch`)."""
-    items: list[tuple[str, Path, TaskDefinition, TaskRunResult, bool, list[dict[str, Any]]]] = []
+    raw_candidates: list[tuple[str, Path, TaskDefinition, TaskRunResult]] = []
     for rf in sorted(run_dir.glob("*/*/result.json")):
         res = TaskRunResult.model_validate_json(rf.read_text(encoding="utf-8"))
         if models_filter and res.model_name not in models_filter:
@@ -898,12 +966,31 @@ async def run_openrouter_batch_judge(
             if not br or not br.rendered or not br.screenshot_path or not (rf.parent / br.screenshot_path).is_file():
                 continue
         key = f"{res.model_name}__{res.task_id}"
-        msgs, vis_flag = _build_openai_judge_messages(task, res, rf.parent)
-        items.append((key, rf, task, res, vis_flag, msgs))
+        raw_candidates.append((key, rf, task, res))
 
-    if not items:
+    if not raw_candidates:
         log("[OpenRouter Batch Judge] No unjudged tasks found.")
         return 0, 0
+
+    resolved_hf_repo: str | None = None
+    if hf_image_repo:
+        resolved_hf_repo = await asyncio.to_thread(
+            _upload_judge_images_to_hf,
+            run_dir,
+            hf_image_repo,
+            [(rf, res) for _k, rf, _t, res in raw_candidates],
+            log,
+        )
+
+    items: list[tuple[str, Path, TaskDefinition, TaskRunResult, bool, list[dict[str, Any]]]] = []
+    for key, rf, task, res in raw_candidates:
+        pub_base = (
+            f"https://huggingface.co/datasets/{resolved_hf_repo}/resolve/main/{res.model_name}/{run_dir.name}/{res.task_id}"
+            if resolved_hf_repo
+            else None
+        )
+        msgs, vis_flag = _build_openai_judge_messages(task, res, rf.parent, public_image_base_url=pub_base)
+        items.append((key, rf, task, res, vis_flag, msgs))
 
     # Group by candidate model so each batch stays small (~25 tasks) & avoids large credit pre-holds
     by_model: dict[str, list[Any]] = {}
@@ -1085,6 +1172,7 @@ async def run_batch_judge(
     judge_mode: str = "subjective",
     only_unjudged: bool = True,
     models_filter: set[str] | None = None,
+    hf_image_repo: str | None = None,
     log: Callable[[str], None] = print,
     poll_interval: int = 15,
 ) -> tuple[int, int]:
@@ -1093,7 +1181,8 @@ async def run_batch_judge(
         return await run_openrouter_batch_judge(
             run_dir, judge_cfg, tasks_by_id,
             judge_mode=judge_mode, only_unjudged=only_unjudged,
-            models_filter=models_filter, log=log, poll_interval=poll_interval,
+            models_filter=models_filter, hf_image_repo=hf_image_repo,
+            log=log, poll_interval=poll_interval,
         )
     return await run_gemini_batch_judge(
         run_dir, judge_cfg, tasks_by_id,
@@ -1176,11 +1265,21 @@ async def run_hybrid_batch_suite(
             log(f"[{cfg.name}] All eligible tasks already completed.")
             return
 
-        single_tasks = [t for t in elig_tasks if not t.multi_turn]
-        multi_tasks = [t for t in elig_tasks if t.multi_turn]
-        sync_queue: list[TaskDefinition] = list(multi_tasks)
+        # OpenRouter Batch API rejects base64 data-URI images, so route vision tasks to sync on OpenRouter.
+        # OpenAI Chat Completions Batch rejects default reasoning + tools on gpt-6-*, so route tool tasks to sync when use_max_completion_tokens.
+        def _batch_eligible(t: TaskDefinition) -> bool:
+            if t.multi_turn:
+                return False
+            if cfg.batch_api == "openrouter" and t.input_images:
+                return False
+            if cfg.batch_api == "openai" and cfg.defaults.use_max_completion_tokens and t.tools_schema:
+                return False
+            return True
 
-        # 1. Batch path for single-turn tasks when model has batch_api configured
+        single_tasks = [t for t in elig_tasks if _batch_eligible(t)]
+        sync_queue: list[TaskDefinition] = [t for t in elig_tasks if not _batch_eligible(t)]
+
+        # 1. Batch path for eligible single-turn tasks when model has batch_api configured
         if cfg.batch_api in {"openai", "openrouter"} and single_tasks:
             prepared: dict[str, tuple[TaskDefinition, Path, str, dict[str, Any], list[dict[str, Any]], list[str]]] = {}
             for t in single_tasks:
@@ -1193,7 +1292,12 @@ async def run_hybrid_batch_suite(
                     batch_resps = await _run_openai_batch(cfg, prepared, job_file, log)
                 else:
                     batch_resps = await _run_openrouter_batch(cfg, prepared, job_file, log)
+            except Exception as exc:
+                log(f"  [{cfg.name}] Batch API error ({exc}); falling back to async sync for {len(single_tasks)} single-turn tasks")
+                batch_resps = None
+                sync_queue = single_tasks + sync_queue
 
+            if batch_resps is not None:
                 for tid, (t, od, pt, pctx, _msgs, cimgs) in prepared.items():
                     resp = batch_resps.get(tid)
                     if resp is None or resp.error:
@@ -1205,9 +1309,6 @@ async def run_hybrid_batch_suite(
                     )
                     sc = f"{res.final_score * 100:.0f}%" if res.final_score is not None else "pending-judge"
                     log(f"  [BATCH DONE] {cfg.name:18s} | {tid:28s} | score={sc} | tok={res.usage.completion_tokens}{' TRUNC' if res.truncated else ''}")
-            except Exception as exc:
-                log(f"  [{cfg.name}] Batch API error ({exc}); falling back to async sync for {len(single_tasks)} single-turn tasks")
-                sync_queue = single_tasks + multi_tasks
         else:
             sync_queue = elig_tasks
 
