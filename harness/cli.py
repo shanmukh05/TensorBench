@@ -343,13 +343,13 @@ def run_batch_cmd(
 @app.command("judge-batch")
 def judge_batch_cmd(
     run_id: str = typer.Option("latest", "--run", "-r", help="Run ID or 'latest'"),
-    judge: str = typer.Option("Gemini4NeonJudge", "--judge", "-j", help="Gemini judge model name"),
+    judge: str = typer.Option("Gemini4NeonJudge", "--judge", "-j", help="Batch judge model name (Gemini4NeonJudge or Gemini4NeonJudgeOR)"),
     judge_mode: str = typer.Option("subjective", "--judge-mode", help="'subjective' or 'all'"),
     models: Optional[str] = typer.Option(None, "--models", "-m", help="Optional comma-separated model names to judge"),
     only_unjudged: bool = typer.Option(True, "--only-unjudged/--rejudge-all"),
 ) -> None:
-    """Batch-judge an existing run using the Gemini Batch API (50% off)."""
-    from harness.batch_runner import run_gemini_batch_judge
+    """Batch-judge an existing run via Gemini Direct Batch API or OpenRouter Batch API (50% off)."""
+    from harness.batch_runner import run_batch_judge
 
     run_dir = _resolve_run_dir(run_id)
     all_models = discover_models()
@@ -357,7 +357,7 @@ def judge_batch_cmd(
     task_map = {t.id: t for t in discover_tasks()}
     m_filter = {x.strip() for x in models.split(",") if x.strip()} if models else None
     asyncio.run(
-        run_gemini_batch_judge(
+        run_batch_judge(
             run_dir,
             judge_cfg,
             task_map,

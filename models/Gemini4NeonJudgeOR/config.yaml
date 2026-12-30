@@ -1,0 +1,22 @@
+name: Gemini4NeonJudgeOR
+display_name: "Gemini 4 Neon (OpenRouter Batch Judge)"
+provider: openai_compat
+base_url: https://openrouter.ai/api/v1
+model: google/gemini-4-neon
+batch_api: openrouter
+batch_model: google/gemini-4-neon:batch
+batch_max_tokens: 8192
+aliases:
+  - gemini-4-neon-or
+  - neon-or
+api_key_env: OPENROUTER_API_KEY
+defaults:
+  temperature: 0.1
+  max_tokens: 8192
+  timeout_seconds: 240
+capabilities:
+  tools: true
+  reasoning: true
+  vision: true
+  context_window: 943718
+notes: "Gemini 4 Neon multimodal VLM Judge routed via OpenRouter Batch API ($1.50/$7.50 per 1M)."

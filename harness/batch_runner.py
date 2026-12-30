@@ -787,6 +787,301 @@ async def run_gemini_batch_judge(
     return succeeded, failed
 
 
+def _build_openai_judge_messages(
+    task: TaskDefinition,
+    res: TaskRunResult,
+    output_dir: Path,
+) -> tuple[list[dict[str, Any]], bool]:
+    """Build OpenAI/OpenRouter multimodal judge messages identical to `evaluate_with_llm_judge`."""
+    rubric_lines = "\n".join(f"- {r}" for r in task.rubric) or "- Overall task completion, accuracy, and craft"
+    artifact_preview = res.extracted_artifact or res.raw_content
+    if len(artifact_preview) > 14000:
+        artifact_preview = (
+            artifact_preview[:9000]
+            + f"\n\n... [TRUNCATED {len(artifact_preview) - 13000} CHARS] ...\n\n"
+            + artifact_preview[-4000:]
+        )
+    prompt_preview = res.prompt_used if len(res.prompt_used) <= 4000 else (res.prompt_used[:3000] + "\n...[truncated]...")
+    verif_block = "None"
+    if res.verification:
+        verif_block = (
+            f"verifier={res.verification.verifier}, passed={res.verification.passed}, "
+            f"score={res.verification.score}, summary={res.verification.summary}"
+        )
+    render_block = "Not rendered"
+    attached_images: list[tuple[str, Path]] = []
+    br = res.browser_render
+    if br:
+        render_block = (
+            f"rendered={br.rendered}, non_blank={br.non_blank}, "
+            f"frame_changed={br.frame_changed}, interactions={br.interactions}, "
+            f"console_errors={br.console_errors[:5]}, page_errors={br.page_errors[:5]}"
+        )
+        for label, fname in (
+            ("Desktop render screenshot", br.screenshot_path),
+            ("Animation frame 2 (+1.4s)", br.frame2_screenshot_path),
+            ("Mobile viewport (390px) screenshot", br.mobile_screenshot_path),
+        ):
+            if fname and (output_dir / fname).is_file():
+                attached_images.append((label, output_dir / fname))
+    if task.input_images and task.task_dir:
+        for rel in task.input_images:
+            ref_p = task.task_dir / rel
+            if ref_p.is_file():
+                attached_images.insert(0, (f"Reference input image ({rel})", ref_p))
+
+    user_text = (
+        f"## Task: {task.title} (`{task.id}` | Suite: `{task.suite}` | Type: `{task.artifact_type}`)\n\n"
+        f"### Task Prompt\n{task.system_prompt}\n{prompt_preview}\n\n"
+        f"### Rubric Criteria\n{rubric_lines}\n\n"
+        f"### Automated Verifier Telemetry\n{verif_block}\n"
+        f"### Browser Render Telemetry\n{render_block}\n"
+        f"### Attached Screenshots\n{', '.join(lbl for lbl, _ in attached_images) if attached_images else 'None (code/text only)'}\n\n"
+        f"### Candidate Model Output\n```\n{artifact_preview}\n```\n\n"
+        "Grade this output strictly according to the rubric and return JSON only."
+    )
+    if attached_images:
+        user_content: Any = [{"type": "text", "text": user_text}]
+        for lbl, img_path in attached_images:
+            user_content.append({"type": "text", "text": f"[Image: {lbl}]"})
+            user_content.append({"type": "image_url", "image_url": {"url": _encode_image_data_uri(img_path)}})
+    else:
+        user_content = user_text
+
+    return [
+        {"role": "system", "content": JUDGE_SYSTEM_PROMPT},
+        {"role": "user", "content": user_content},
+    ], bool(attached_images)
+
+
+async def run_openrouter_batch_judge(
+    run_dir: Path,
+    judge_cfg: ModelConfig,
+    tasks_by_id: dict[str, TaskDefinition],
+    *,
+    judge_mode: str = "subjective",
+    only_unjudged: bool = True,
+    models_filter: set[str] | None = None,
+    log: Callable[[str], None] = print,
+    poll_interval: int = 15,
+) -> tuple[int, int]:
+    """Batch-judge eligible saved results in `run_dir` via OpenRouter Batch API (`google/gemini-4-neon:batch`)."""
+    items: list[tuple[str, Path, TaskDefinition, TaskRunResult, bool, list[dict[str, Any]]]] = []
+    for rf in sorted(run_dir.glob("*/*/result.json")):
+        res = TaskRunResult.model_validate_json(rf.read_text(encoding="utf-8"))
+        if models_filter and res.model_name not in models_filter:
+            continue
+        if res.status == "error" or res.truncated:
+            continue
+        if only_unjudged and res.judge and not res.judge.error:
+            continue
+        task = tasks_by_id.get(res.task_id)
+        if not task or not should_judge_task(task, judge_mode):
+            continue
+        if "render" in task.eval_modes:
+            br = res.browser_render
+            if not br or not br.rendered or not br.screenshot_path or not (rf.parent / br.screenshot_path).is_file():
+                continue
+        key = f"{res.model_name}__{res.task_id}"
+        msgs, vis_flag = _build_openai_judge_messages(task, res, rf.parent)
+        items.append((key, rf, task, res, vis_flag, msgs))
+
+    if not items:
+        log("[OpenRouter Batch Judge] No unjudged tasks found.")
+        return 0, 0
+
+    # Group by candidate model so each batch stays small (~25 tasks) & avoids large credit pre-holds
+    by_model: dict[str, list[Any]] = {}
+    for it in items:
+        by_model.setdefault(it[3].model_name, []).append(it)
+
+    judge_prov = build_provider(judge_cfg)
+    jobs_dir = run_dir / "_batch_jobs"
+    jobs_dir.mkdir(parents=True, exist_ok=True)
+    headers = {"Authorization": f"Bearer {judge_cfg.api_key}", "Content-Type": "application/json"}
+    base_url = (judge_cfg.base_url or "https://openrouter.ai/api/v1").rstrip("/")
+    max_tok = judge_cfg.batch_max_tokens or judge_cfg.defaults.max_tokens
+    succeeded = 0
+    failed = 0
+
+    async with httpx.AsyncClient(timeout=180.0) as client:
+        for m_name, group in by_model.items():
+            state_file = jobs_dir / f"or_judge_{m_name}.json"
+            batch_id: str | None = None
+            if state_file.is_file():
+                saved = json.loads(state_file.read_text(encoding="utf-8"))
+                bid = saved.get("id") or (saved.get("data") or {}).get("id")
+                st_val = saved.get("status") or (saved.get("data") or {}).get("status")
+                if bid and st_val not in {"failed", "expired", "cancelled", "canceled"}:
+                    batch_id = bid
+                    log(f"  [OpenRouter Batch Judge] Resuming {batch_id} for {m_name}")
+
+            if not batch_id:
+                reqs = [
+                    {
+                        "custom_id": f"tbj__{it[0]}",
+                        "body": {
+                            "messages": it[5],
+                            "temperature": 0.1,
+                            "max_tokens": max_tok,
+                            "response_format": {"type": "json_object"},
+                        },
+                    }
+                    for it in group
+                ]
+                payload_str = json.dumps(
+                    {
+                        "endpoint": "/v1/chat/completions",
+                        "model": judge_cfg.batch_model or judge_cfg.model,
+                        "requests": reqs,
+                    }
+                )
+                cr = await client.post(f"{base_url}/batches", headers=headers, content=payload_str.encode("utf-8"))
+                if cr.status_code >= 400:
+                    log(f"  [OpenRouter Batch Judge] Create failed for {m_name} (HTTP {cr.status_code}: {cr.text[:220]}); falling back to sync judge")
+                    for _key, rf, task, res, _vf, _msgs in group:
+                        jr = await evaluate_with_llm_judge(
+                            judge_prov, judge_cfg.name, task, res.prompt_used, res.raw_content,
+                            res.extracted_artifact, res.verification, res.browser_render, rf.parent,
+                        )
+                        res.judge = jr
+                        res.final_score = _compute_final_score(res)
+                        rf.write_text(res.model_dump_json(indent=2), encoding="utf-8")
+                        if jr.error:
+                            failed += 1
+                        else:
+                            succeeded += 1
+                    continue
+                batch = cr.json()
+                state_file.write_text(json.dumps(batch, indent=2), encoding="utf-8")
+                batch_id = batch.get("id") or (batch.get("data") or {}).get("id")
+                log(f"  [OpenRouter Batch Judge] Submitted {batch_id} ({len(group)} tasks) for {m_name}")
+
+            while True:
+                st = await client.get(f"{base_url}/batches/{batch_id}", headers=headers)
+                st.raise_for_status()
+                batch = st.json()
+                state_file.write_text(json.dumps(batch, indent=2), encoding="utf-8")
+                info = batch.get("data") if isinstance(batch.get("data"), dict) else batch
+                status = str(info.get("status") or "").lower()
+                log(f"  [OpenRouter Batch Judge] {m_name} {batch_id}: {status}")
+                if status in {"completed", "succeeded"}:
+                    break
+                if status in {"failed", "expired", "cancelled", "canceled"}:
+                    raise RuntimeError(f"OpenRouter judge batch {batch_id} failed: {str(info)[:300]}")
+                await asyncio.sleep(poll_interval)
+
+            raw_items: list[dict[str, Any]] = []
+            cursor: str | None = None
+            while True:
+                params = {"cursor": cursor} if cursor else {}
+                rr = await client.get(f"{base_url}/batches/{batch_id}/results", headers=headers, params=params)
+                rr.raise_for_status()
+                ct = rr.headers.get("content-type", "")
+                if "jsonl" in ct or (rr.text.lstrip().startswith("{") and "\n{" in rr.text):
+                    for ln in rr.text.splitlines():
+                        if ln.strip():
+                            raw_items.append(json.loads(ln))
+                    break
+                j = rr.json()
+                page = j.get("results") or j.get("data") or []
+                if isinstance(page, list):
+                    raw_items.extend(page)
+                cursor = j.get("next_cursor")
+                if not cursor or not j.get("has_more"):
+                    break
+
+            by_key: dict[str, ModelResponse] = {}
+            for obj in raw_items:
+                cid = str(obj.get("custom_id") or "")
+                k = cid[5:] if cid.startswith("tbj__") else cid
+                if obj.get("error"):
+                    by_key[k] = ModelResponse(error=str(obj["error"])[:300])
+                else:
+                    wrap = obj.get("response") or obj
+                    body = wrap.get("body") if isinstance(wrap, dict) and "body" in wrap else wrap
+                    by_key[k] = _parse_chat_completion_body(body or {})
+
+            for key, rf, task, res, vis_flag, _msgs in group:
+                mr = by_key.get(key)
+                if mr and not mr.error:
+                    try:
+                        parsed = _extract_json_obj(mr.content)
+                        overall = _score(parsed["overall_score"])
+                        criteria = [
+                            JudgeCriterionScore(
+                                criterion=str(c.get("criterion", "")),
+                                score=_score(c["score"]),
+                                comment=str(c.get("comment", "")),
+                            )
+                            for c in parsed.get("criteria", [])
+                            if isinstance(c, dict)
+                        ]
+                        jr = JudgeResult(
+                            judge_model="Gemini4NeonJudge",
+                            overall_score=round(overall, 2),
+                            normalized_score=round(overall / 10.0, 3),
+                            visually_judged=vis_flag,
+                            summary=str(parsed.get("summary", "")),
+                            strengths=[str(s) for s in parsed.get("strengths", [])],
+                            weaknesses=[str(w) for w in parsed.get("weaknesses", [])],
+                            criteria=criteria,
+                        )
+                    except Exception as exc:
+                        jr = JudgeResult(
+                            judge_model="Gemini4NeonJudge", overall_score=0.0, normalized_score=0.0,
+                            visually_judged=vis_flag, error=f"Judge JSON parse error: {exc} | raw={mr.content[:200]}",
+                        )
+                else:
+                    jr = JudgeResult(
+                        judge_model="Gemini4NeonJudge", overall_score=0.0, normalized_score=0.0,
+                        visually_judged=vis_flag, error=(mr.error if mr else "Missing batch result"),
+                    )
+
+                if jr.error:
+                    log(f"  [OpenRouter Judge Retry] {key}: {jr.error[:120]}")
+                    jr = await evaluate_with_llm_judge(
+                        judge_prov, "Gemini4NeonJudge", task, res.prompt_used, res.raw_content,
+                        res.extracted_artifact, res.verification, res.browser_render, rf.parent,
+                    )
+
+                res.judge = jr
+                res.final_score = _compute_final_score(res)
+                rf.write_text(res.model_dump_json(indent=2), encoding="utf-8")
+                if jr.error:
+                    failed += 1
+                else:
+                    succeeded += 1
+
+    log(f"[OpenRouter Batch Judge] Complete: {succeeded} succeeded, {failed} failed.")
+    return succeeded, failed
+
+
+async def run_batch_judge(
+    run_dir: Path,
+    judge_cfg: ModelConfig,
+    tasks_by_id: dict[str, TaskDefinition],
+    *,
+    judge_mode: str = "subjective",
+    only_unjudged: bool = True,
+    models_filter: set[str] | None = None,
+    log: Callable[[str], None] = print,
+    poll_interval: int = 15,
+) -> tuple[int, int]:
+    """Dispatch batch judging to Gemini Batch API or OpenRouter Batch API based on `judge_cfg.batch_api`."""
+    if judge_cfg.batch_api == "openrouter":
+        return await run_openrouter_batch_judge(
+            run_dir, judge_cfg, tasks_by_id,
+            judge_mode=judge_mode, only_unjudged=only_unjudged,
+            models_filter=models_filter, log=log, poll_interval=poll_interval,
+        )
+    return await run_gemini_batch_judge(
+        run_dir, judge_cfg, tasks_by_id,
+        judge_mode=judge_mode, only_unjudged=only_unjudged,
+        models_filter=models_filter, log=log, poll_interval=poll_interval,
+    )
+
+
 async def run_hybrid_batch_suite(
     models: list[ModelConfig],
     tasks: list[TaskDefinition],
@@ -928,9 +1223,9 @@ async def run_hybrid_batch_suite(
     for m in models:
         await _run_model(m)
 
-    # 3. Batch-judge ALL subjective/visual tasks across all models via Gemini Batch API!
+    # 3. Batch-judge ALL subjective/visual tasks across all models (Gemini Direct or OpenRouter Batch)!
     if judge_cfg:
-        await run_gemini_batch_judge(
+        await run_batch_judge(
             run_dir,
             judge_cfg,
             task_map,
