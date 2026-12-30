@@ -693,9 +693,11 @@ async def run_gemini_batch_judge(
     failed = 0
 
     async with httpx.AsyncClient(timeout=180.0) as client:
-        op_chunks: list[tuple[str, list[Any]]] = []
+        op_chunks: list[tuple[str, list[Any], Path]] = []
         for idx, ch in enumerate(chunks, start=1):
-            state_path = jobs_dir / f"gemini_judge_{run_dir.name}_c{idx}.json"
+            import hashlib
+            ch_sig = hashlib.sha256("|".join(it[0] for it in ch).encode("utf-8")).hexdigest()[:10]
+            state_path = jobs_dir / f"gemini_judge_{run_dir.name}_{ch_sig}_c{idx}.json"
             op_name: str | None = None
             if state_path.is_file():
                 saved = json.loads(state_path.read_text(encoding="utf-8"))
@@ -705,7 +707,7 @@ async def run_gemini_batch_judge(
             if not op_name:
                 payload = {
                     "batch": {
-                        "display_name": f"tensorbench-judge-{run_dir.name}-c{idx}",
+                        "display_name": f"tensorbench-judge-{run_dir.name}-{ch_sig}-c{idx}",
                         "inputConfig": {
                             "requests": {
                                 "requests": [
@@ -727,11 +729,10 @@ async def run_gemini_batch_judge(
                 op_name = op["name"]
                 state_path.write_text(json.dumps(op, indent=2), encoding="utf-8")
                 log(f"  [Gemini Batch Judge] Submitted chunk {idx}/{len(chunks)} ({len(ch)} tasks): {op_name}")
-            op_chunks.append((op_name, ch))
+            op_chunks.append((op_name, ch, state_path))
 
         # Poll all judge chunks until done
-        for idx, (op_name, ch) in enumerate(op_chunks, start=1):
-            state_path = jobs_dir / f"gemini_judge_{run_dir.name}_c{idx}.json"
+        for idx, (op_name, ch, state_path) in enumerate(op_chunks, start=1):
             await asyncio.sleep(poll_interval)
             while True:
                 r = await client.get(f"{base_url}/{op_name}", headers=headers)
