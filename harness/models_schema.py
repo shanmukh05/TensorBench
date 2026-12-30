@@ -217,3 +217,4 @@ class RunManifest(BaseModel):
     trials: int = 1
     judge_models: list[str] = Field(default_factory=list)
     notes: str = ""
+    model_summaries: dict[str, Any] = Field(default_factory=dict)

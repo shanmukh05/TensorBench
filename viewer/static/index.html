@@ -416,25 +416,73 @@
     .card-footer-row { display: flex; justify-content: space-between; gap: 8px; }
 
     /* Interactive Pareto Plot */
-    .pareto-wrap { position: relative; width: 100%; }
-    .pareto-legend { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
-    .legend-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
-      border-radius: 5px; font-size: 12px; font-weight: 500;
-      background: var(--bg); border: 1px solid var(--border); color: var(--ink); cursor: pointer;
+    .pareto-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap;
+      margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
     }
-    .legend-pill:hover, .legend-pill.hi { border-color: var(--accent); background: var(--surface-2); }
+    .pareto-head-title {
+      display: flex; flex-direction: column; gap: 2px; min-width: 0;
+    }
+    .pareto-head-title h3 {
+      font-family: var(--serif); font-size: 16.5px; font-weight: 700; margin: 0; letter-spacing: -0.015em;
+    }
+    .pareto-head-sub {
+      font-size: 12px; color: var(--muted); font-family: var(--sans); font-weight: 400;
+    }
+    .pareto-controls {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center; max-width: 100%;
+    }
+    .seg-group {
+      display: inline-flex; align-items: center; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 6px; padding: 2px; gap: 2px;
+    }
+    .seg-btn {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: 0.14s; white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 60%, transparent); }
+    .seg-btn.active {
+      background: var(--accent); color: var(--accent-fg); font-weight: 600;
+      box-shadow: 0 1px 2px rgba(26, 24, 22, 0.14);
+    }
+    .pareto-wrap { position: relative; width: 100%; overflow: visible; }
+    .pareto-svg {
+      width: 100%; height: auto; display: block;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      user-select: none;
+    }
+    .pareto-svg .pareto-pt { transition: opacity 0.16s ease; cursor: pointer; }
+    .pareto-svg.has-hover .pareto-pt:not(.is-active) { opacity: 0.24; }
+    .pareto-svg .pt-crosshair, .pareto-svg .pt-halo { opacity: 0; transition: opacity 0.16s ease; pointer-events: none; }
+    .pareto-svg .pareto-pt.is-active .pt-crosshair { opacity: 0.72; }
+    .pareto-svg .pareto-pt.is-active .pt-halo { opacity: 1; }
+    .pareto-legend { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+    .legend-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: 6px; font-size: 12px; font-weight: 500;
+      background: var(--bg); border: 1px solid var(--border); color: var(--ink); cursor: pointer;
+      transition: 0.14s;
+    }
+    .legend-pill:hover, .legend-pill.hi {
+      border-color: var(--accent); background: var(--surface-2); transform: translateY(-1px);
+    }
+    .legend-pill.is-pareto::after {
+      content: "★"; font-size: 10px; color: var(--warn); margin-left: 1px;
+    }
     .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
     .pareto-tooltip {
-      position: absolute; pointer-events: none; z-index: 20;
+      position: absolute; pointer-events: none; z-index: 25;
       background: var(--surface); border: 1px solid var(--border-hi);
-      border-radius: 7px; padding: 10px 12px; min-width: 210px;
-      box-shadow: var(--shadow-md); font-size: 12px; line-height: 1.45;
+      border-radius: 8px; padding: 11px 13px; min-width: 228px; max-width: 270px;
+      box-shadow: var(--shadow-lg); font-size: 12px; line-height: 1.45;
       opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s;
     }
     .pareto-tooltip.show { opacity: 1; transform: translateY(0); }
-    .pareto-tooltip .tt-title { font-family: var(--serif); font-size: 14px; font-weight: 700; margin-bottom: 5px; }
-    .pareto-tooltip .tt-grid { display: grid; grid-template-columns: auto auto; gap: 2px 14px; font-family: var(--mono); font-size: 11px; }
+    .pareto-tooltip .tt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .pareto-tooltip .tt-title { font-family: var(--serif); font-size: 14px; font-weight: 700; }
+    .pareto-tooltip .tt-grid { display: grid; grid-template-columns: auto auto; gap: 3px 16px; font-family: var(--mono); font-size: 11px; }
     .pareto-tooltip .tt-k { color: var(--muted); }
     .pareto-tooltip .tt-v { text-align: right; font-weight: 600; color: var(--ink); }
 
@@ -711,19 +759,28 @@
     <!-- TAB 2: LEADERBOARD, INTERACTIVE PARETO & SCALABLE MATRIX -->
     <section id="tab-matrix" class="hidden">
       <div class="panel">
-        <div class="panel-title">
-          <span>Interactive Efficiency Frontier</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <button id="paretoTokBtn" class="primary small" type="button">Output Tokens</button>
-            <button id="paretoLatBtn" class="small" type="button">Latency (s)</button>
-            <button id="paretoThinkBtn" class="small" type="button">Thinking Share (%)</button>
-            <label style="font-size:12px; display:inline-flex; align-items:center; gap:5px; cursor:pointer; color:var(--muted); margin-left:6px; font-family:var(--sans); font-weight:500;">
-              <input type="checkbox" id="paretoFrontierToggle" checked /> Frontier Line
+        <div class="pareto-head">
+          <div class="pareto-head-title">
+            <h3>Interactive Efficiency Frontier</h3>
+            <span class="pareto-head-sub">Higher &amp; further left is better · Hover any point or pill to inspect · Click to open model</span>
+          </div>
+          <div class="pareto-controls">
+            <div class="seg-group" role="group" aria-label="X-axis metric">
+              <button id="paretoTokBtn" class="seg-btn active" type="button">Tokens</button>
+              <button id="paretoLatBtn" class="seg-btn" type="button">Latency</button>
+              <button id="paretoThinkBtn" class="seg-btn" type="button">Thinking %</button>
+            </div>
+            <div id="paretoScaleGroup" class="seg-group" role="group" aria-label="Axis scale">
+              <button id="paretoLogBtn" class="seg-btn active" type="button">Log</button>
+              <button id="paretoLinBtn" class="seg-btn" type="button">Linear</button>
+            </div>
+            <label style="font-size:12px; display:inline-flex; align-items:center; gap:5px; cursor:pointer; color:var(--muted); font-family:var(--sans); font-weight:500; white-space:nowrap;">
+              <input type="checkbox" id="paretoFrontierToggle" checked /> Frontier
             </label>
           </div>
         </div>
         <div class="pareto-wrap">
-          <div id="paretoChart" style="width:100%; overflow-x:auto;"></div>
+          <div id="paretoChart" style="width:100%;"></div>
           <div id="paretoTooltip" class="pareto-tooltip"></div>
         </div>
         <div id="paretoLegend" class="pareto-legend"></div>
@@ -966,6 +1023,7 @@
       sortBy: "default",
       searchQuery: "",
       paretoAxis: "tokens",
+      paretoScale: "log",
       showFrontier: true,
       hoveredModel: null,
       matrixHiddenModels: new Set(),
@@ -984,6 +1042,10 @@
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const modelLabel = (name) => {
+      const info = (state.overview?.models || []).find((m) => m.name === name);
+      return info?.display_name || name;
+    };
 
     function updateThemeIcon() {
       const dark = document.documentElement.classList.contains("dark");
@@ -1052,10 +1114,10 @@
     }
 
     function getRunModelSummary(modelName) {
-      const runs = state.overview?.runs || [];
-      const activeRun = runs.find((r) => (r.base_path || r.run_id) === state.runId || r.run_id === state.runId) || runs[0];
-      if (activeRun?.model_summaries?.[modelName]) return activeRun.model_summaries[modelName];
-      for (const r of runs) {
+      const runs = IS_HF ? (state.hfRuns || []) : (state.overview?.runs || []);
+      const exact = runs.find((r) => (r.run_id === state.runId || r.base_path === state.runId) && r.model_summaries?.[modelName]);
+      if (exact) return exact.model_summaries[modelName];
+      for (const r of [...(state.hfRuns || []), ...(state.overview?.runs || [])]) {
         if (r.model_summaries?.[modelName]) return r.model_summaries[modelName];
       }
       return null;
@@ -1320,32 +1382,52 @@
       }
     }
 
+    function groupHfRunsById() {
+      const grouped = new Map();
+      for (const entry of state.hfRuns || []) {
+        const rid = entry.run_id || entry.base_path;
+        if (!grouped.has(rid)) grouped.set(rid, []);
+        grouped.get(rid).push(entry);
+      }
+      return [...grouped.entries()].map(([run_id, entries]) => ({ run_id, entries }));
+    }
+
     function populateSelectors() {
       const runSel = $("runSelect");
       const prevRun = runSel.value || state.runId;
-      const runs = IS_HF ? state.hfRuns : (state.overview.runs || []);
       if (IS_HF) {
-        if (runs.length <= 1 && runs[0]) {
-          const r0 = runs[0];
-          runSel.innerHTML = `<option value="${esc(r0.base_path)}">${esc(r0.run_id)} (${r0.result_count})</option>`;
-          runSel.value = r0.base_path;
-          state.runId = r0.base_path;
+        const groups = groupHfRunsById();
+        if (groups.length <= 1) {
+          const g0 = groups[0] || { run_id: "frontier_v2", entries: [] };
+          runSel.innerHTML = `<option value="${esc(g0.run_id)}">${esc(g0.run_id)} (${g0.entries.length} model${g0.entries.length === 1 ? "" : "s"})</option>`;
+          runSel.value = g0.run_id;
+          state.runId = g0.run_id;
         } else {
-          runSel.innerHTML = `<option value="latest_merged">All Models (Latest)</option>` +
-            runs.map((r) => `<option value="${esc(r.base_path)}">${esc(r.model_name)} / ${esc(r.run_id)} (${r.result_count})</option>`).join("");
-          runSel.value = [...runSel.options].some((o) => o.value === prevRun) ? prevRun : "latest_merged";
+          runSel.innerHTML =
+            `<option value="latest_merged">All Runs (Latest)</option>` +
+            groups.map((g) => `<option value="${esc(g.run_id)}">${esc(g.run_id)} (${g.entries.length} model${g.entries.length === 1 ? "" : "s"})</option>`).join("");
+          runSel.value = [...runSel.options].some((o) => o.value === prevRun) ? prevRun : groups[0].run_id;
           state.runId = runSel.value;
         }
-      } else if (STATIC_DATA || runs.length <= 1) {
+      } else if (STATIC_DATA) {
+        const runs = state.overview.runs || [];
         const r0 = runs[0] || { run_id: state.runId, result_count: state.results.length };
-        runSel.innerHTML = `<option value="${esc(r0.run_id)}">${esc(r0.run_id)} (${r0.result_count})</option>`;
+        runSel.innerHTML = `<option value="${esc(r0.run_id)}">${esc(r0.run_id)}</option>`;
         runSel.value = r0.run_id;
         state.runId = r0.run_id;
       } else {
-        runSel.innerHTML = `<option value="latest_merged">All Runs (Merged)</option>` +
-          runs.map((r) => `<option value="${esc(r.run_id)}">${esc(r.run_id)} (${r.result_count})</option>`).join("");
-        runSel.value = [...runSel.options].some((o) => o.value === prevRun) ? prevRun : runSel.options[0]?.value;
-        state.runId = runSel.value;
+        const runs = state.overview.runs || [];
+        if (runs.length <= 1) {
+          const r0 = runs[0] || { run_id: state.runId, result_count: state.results.length };
+          runSel.innerHTML = `<option value="${esc(r0.run_id)}">${esc(r0.run_id)} (${r0.result_count})</option>`;
+          runSel.value = r0.run_id;
+          state.runId = r0.run_id;
+        } else {
+          runSel.innerHTML = `<option value="latest_merged">All Runs (Latest)</option>` +
+            runs.map((r) => `<option value="${esc(r.run_id)}">${esc(r.run_id)} (${(r.models || []).length || 1} model${((r.models || []).length || 1) === 1 ? "" : "s"})</option>`).join("");
+          runSel.value = [...runSel.options].some((o) => o.value === prevRun) ? prevRun : runs[0].run_id;
+          state.runId = runSel.value;
+        }
       }
 
       const judgeModels = state.overview.models;
@@ -1368,7 +1450,6 @@
       if (IS_HF) {
         state.runId = runId;
         if (runId === "latest_merged") {
-          // Pick newest run per model (state.hfRuns is sorted newest-first)
           const seen = new Set();
           const latestPerModel = [];
           for (const entry of state.hfRuns) {
@@ -1377,8 +1458,9 @@
           const bundles = await Promise.all(latestPerModel.map(loadHfBundle));
           state.results = bundles.flat();
         } else {
-          const entry = state.hfRuns.find((r) => r.base_path === runId || r.run_id === runId);
-          state.results = entry ? await loadHfBundle(entry) : [];
+          const matching = state.hfRuns.filter((r) => r.run_id === runId || r.base_path === runId);
+          const bundles = await Promise.all(matching.map(loadHfBundle));
+          state.results = bundles.flat();
         }
         finishRunLoad();
         return;
@@ -1391,13 +1473,23 @@
     }
 
     function finishRunLoad() {
-      const modelNames = [...new Set([
-        ...state.results.map((r) => r.model_name),
-        ...state.overview.models.filter((m) => !m.name.toLowerCase().endsWith("judge")).map((m) => m.name),
-      ])];
+      const presentModels = [...new Set(state.results.map((r) => r.model_name))];
+      const scoreByModel = {};
+      for (const m of presentModels) {
+        const scs = state.results.filter((r) => r.model_name === m && r.final_score != null).map((r) => r.final_score);
+        scoreByModel[m] = scs.length ? (scs.reduce((a, b) => a + b, 0) / scs.length) * 100 : -1;
+      }
+      const modelNames = presentModels.length
+        ? presentModels.sort((a, b) => (scoreByModel[b] ?? -1) - (scoreByModel[a] ?? -1))
+        : state.overview.models.filter((m) => !m.name.toLowerCase().endsWith("judge")).map((m) => m.name);
+
       const mSel = $("modelSelect");
       const prevM = state.selectedModel || mSel.value;
-      mSel.innerHTML = modelNames.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+      mSel.innerHTML = modelNames.map((m) => {
+        const sc = scoreByModel[m];
+        const scTxt = sc != null && sc >= 0 ? ` · ${sc.toFixed(1)}%` : "";
+        return `<option value="${esc(m)}">${esc(modelLabel(m))}${scTxt}</option>`;
+      }).join("");
       state.selectedModel = modelNames.includes(prevM) ? prevM : (modelNames[0] || "");
       mSel.value = state.selectedModel;
 
@@ -1596,7 +1688,7 @@
       window.history.replaceState(null, "", `#model=${encodeURIComponent(res.model_name)}&task=${encodeURIComponent(res.task_id)}`);
       $("modalPrevBtn").disabled = idx <= 0;
       $("modalNextBtn").disabled = idx < 0 || idx >= state.filteredList.length - 1;
-      $("modalTitle").textContent = `${res.task_title} — ${res.model_name}`;
+      $("modalTitle").textContent = `${res.task_title} — ${modelLabel(res.model_name)}`;
       const rTok = (res.usage && res.usage.reasoning_tokens) || 0;
       const cTok = (res.usage && res.usage.completion_tokens) || 0;
       $("modalSub").textContent = `${res.suite} · ${res.task_id} · ${res.artifact_type} · ${res.latency_seconds}s · ${cTok.toLocaleString()} out tok (${rTok.toLocaleString()} think / ${Math.max(0, cTok - rTok).toLocaleString()} ans)${res.truncated ? " · TRUNCATED" : ""}`;
@@ -1739,90 +1831,229 @@
       }
 
       const axis = state.paretoAxis;
+      const useLog = axis !== "think" && state.paretoScale === "log";
+      $("paretoScaleGroup").classList.toggle("hidden", axis === "think");
+
       const getX = (m) => axis === "tokens" ? m.avgTok : (axis === "latency" ? m.avgLat : m.thinkPct);
       const xLabel = axis === "tokens"
-        ? "Average Output Tokens per Task (Lower = More Efficient)"
-        : (axis === "latency" ? "Average Latency Seconds per Task (Lower = Faster)" : "Reasoning Token Share of Output (%)");
-      const fmtX = (v) => axis === "tokens" ? `${Math.round(v).toLocaleString()} tok` : (axis === "latency" ? `${v.toFixed(1)}s` : `${Math.round(v)}%`);
+        ? `Average Output Tokens per Task (${useLog ? "Log Scale · " : ""}Lower = Leaner)`
+        : (axis === "latency"
+          ? `Average Latency per Task (${useLog ? "Log Scale · " : ""}Lower = Faster)`
+          : "Reasoning / Thinking Share of Output Tokens (%)");
+      const fmtX = (v) => axis === "tokens"
+        ? (v >= 1000 ? `${(v / 1000).toFixed(1)}K` : `${Math.round(v)}`)
+        : (axis === "latency" ? `${v.toFixed(1)}s` : `${Math.round(v)}%`);
 
-      const W = 860, H = 330, padL = 62, padR = 46, padT = 28, padB = 50;
-      const xs = modelStats.map(getX);
-      const maxX = axis === "think" ? 100 : Math.max(...xs, 1) * 1.28;
+      const W = 980, H = 415, padL = 64, padR = 40, padT = 34, padB = 54;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const xs = modelStats.map(getX).filter((v) => v > 0);
+      const scores = modelStats.map((m) => m.avgScore ?? 0);
+
+      // Editorial 8-color categorical palette (high contrast on warm paper & dark mode)
       const palette = [
-        cssVar("--accent") || "#433126",
-        cssVar("--pass") || "#1f6f4a",
-        cssVar("--info") || "#28557a",
-        cssVar("--warn") || "#985a12",
-        cssVar("--fail") || "#a63228",
-        "#6f4e7c", "#2c7a7b",
+        "#b45309", // warm ochre / amber
+        "#1d6f5c", // deep teal-green
+        "#5b3f8c", // muted plum
+        "#255c8a", // steel slate blue
+        "#433126", // espresso ink
+        "#9f3a2e", // terracotta crimson
+        "#2e7d32", // forest sage
+        "#7c5a2b", // bronze umber
       ];
       const gridCol = cssVar("--border") || "#d6ccba";
       const axisCol = cssVar("--border-hi") || "#b2a38a";
       const labelCol = cssVar("--muted") || "#5e564c";
       const inkCol = cssVar("--ink") || "#1a1816";
       const bgCol = cssVar("--bg") || "#f5f0e6";
+      const surfaceCol = cssVar("--surface") || "#fbf8f1";
+      const accentCol = cssVar("--accent") || "#433126";
 
-      const xScale = (v) => padL + (Math.max(0, v) / maxX) * (W - padL - padR);
-      const yScale = (pct) => H - padB - (Math.max(0, Math.min(100, pct)) / 100) * (H - padT - padB);
+      // X scale (Log or Linear) with clean human-readable ticks
+      let xScale, xTickVals;
+      if (useLog) {
+        const minRaw = Math.max(1, Math.min(...xs));
+        const maxRaw = Math.max(...xs, minRaw * 2);
+        const logMin = Math.log10(minRaw * 0.72);
+        const logMax = Math.log10(maxRaw * 1.38);
+        xScale = (v) => padL + ((Math.log10(Math.max(minRaw * 0.72, v)) - logMin) / (logMax - logMin)) * plotW;
+        const candidates = axis === "tokens"
+          ? [1000, 2000, 5000, 10000, 20000, 35000, 60000, 100000]
+          : [10, 20, 40, 80, 150, 300, 500, 1000];
+        xTickVals = candidates.filter((v) => Math.log10(v) >= logMin + 0.02 && Math.log10(v) <= logMax - 0.02);
+        if (xTickVals.length < 3) {
+          xTickVals = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.pow(10, logMin + f * (logMax - logMin)));
+        }
+      } else {
+        const maxX = axis === "think" ? 100 : Math.max(...xs, 1) * 1.18;
+        xScale = (v) => padL + (Math.max(0, v) / maxX) * plotW;
+        xTickVals = axis === "think"
+          ? [0, 20, 40, 60, 80, 100]
+          : [0, 0.25, 0.5, 0.75, 1].map((f) => maxX * f);
+      }
 
-      const gridY = [0, 25, 50, 75, 100].map((v) => `
-        <line x1="${padL}" y1="${yScale(v)}" x2="${W - padR}" y2="${yScale(v)}" stroke="${gridCol}" stroke-dasharray="3 4"/>
-        <text x="${padL - 9}" y="${yScale(v) + 4}" fill="${labelCol}" font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="end">${v}%</text>
+      // Y scale: tight readable window rounded to multiples of 10% (e.g. 15–90% -> 10–90% or 0–100%)
+      const minScore = Math.min(...scores, 20);
+      const maxScore = Math.max(...scores, 80);
+      const yMin = Math.max(0, Math.floor((minScore - 12) / 10) * 10);
+      const yMax = Math.min(100, Math.ceil((maxScore + 12) / 10) * 10);
+      const yScale = (pct) => padT + ((yMax - Math.max(yMin, Math.min(yMax, pct))) / Math.max(10, yMax - yMin)) * plotH;
+
+      const yStep = (yMax - yMin) > 60 ? 20 : 10;
+      const yTickVals = [];
+      for (let v = yMin; v <= yMax; v += yStep) yTickVals.push(v);
+
+      const gridY = yTickVals.map((v) => `
+        <line x1="${padL}" y1="${yScale(v).toFixed(1)}" x2="${W - padR}" y2="${yScale(v).toFixed(1)}" stroke="${gridCol}" stroke-opacity="0.7" stroke-dasharray="3 4"/>
+        <text x="${padL - 10}" y="${(yScale(v) + 4).toFixed(1)}" fill="${labelCol}" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="end">${v}%</text>
       `).join("");
 
-      const xTicks = [0, 0.25, 0.5, 0.75, 1].map((frac) => {
-        const val = maxX * frac;
+      const gridX = xTickVals.map((val) => {
         const x = xScale(val);
-        const lbl = axis === "tokens" ? (val >= 1000 ? `${(val / 1000).toFixed(1)}k` : Math.round(val)) : (axis === "latency" ? `${Math.round(val)}s` : `${Math.round(val)}%`);
+        const lbl = axis === "tokens"
+          ? (val >= 1000 ? `${val >= 10000 ? Math.round(val / 1000) : (val / 1000).toFixed(1).replace(/\.0$/, "")}K` : Math.round(val))
+          : (axis === "latency" ? `${Math.round(val)}s` : `${Math.round(val)}%`);
         return `
-          <line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="${gridCol}" stroke-opacity="0.55" stroke-dasharray="3 4"/>
-          <text x="${x}" y="${H - padB + 17}" fill="${labelCol}" font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="middle">${lbl}</text>`;
+          <line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${H - padB}" stroke="${gridCol}" stroke-opacity="0.55" stroke-dasharray="3 4"/>
+          <text x="${x.toFixed(1)}" y="${H - padB + 20}" fill="${labelCol}" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">${lbl}</text>`;
       }).join("");
 
-      // Compute Pareto non-dominated frontier (lower X, higher Score)
-      const sorted = [...modelStats].sort((a, b) => getX(a) - getX(b));
+      // Compute Pareto non-dominated frontier (lower X, strictly higher Score)
+      const sortedByX = [...modelStats].sort((a, b) => getX(a) - getX(b) || (b.avgScore ?? 0) - (a.avgScore ?? 0));
       const frontier = [];
+      const frontierSet = new Set();
       let bestScore = -1;
-      for (const m of sorted) {
+      for (const m of sortedByX) {
         const sc = m.avgScore ?? 0;
-        if (sc > bestScore) { frontier.push(m); bestScore = sc; }
+        if (sc > bestScore) {
+          frontier.push(m);
+          frontierSet.add(m.model);
+          bestScore = sc;
+        }
       }
-      const frontierSvg = (state.showFrontier && frontier.length > 1)
-        ? `<polyline points="${frontier.map((m) => `${xScale(getX(m)).toFixed(1)},${yScale(m.avgScore ?? 0).toFixed(1)}`).join(" ")}" fill="none" stroke="${palette[0]}" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.75"/>`
-        : "";
 
-      const points = modelStats.map((m, idx) => {
+      let frontierSvg = "";
+      if (state.showFrontier && frontier.length > 1) {
+        const fPts = frontier.map((m) => [xScale(getX(m)), yScale(m.avgScore ?? 0)]);
+        const lineStr = fPts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+        const areaStr = `${fPts[0][0].toFixed(1)},${(H - padB).toFixed(1)} ${lineStr} ${fPts[fPts.length - 1][0].toFixed(1)},${(H - padB).toFixed(1)}`;
+        frontierSvg = `
+          <defs>
+            <linearGradient id="paretoGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${accentCol}" stop-opacity="0.11"/>
+              <stop offset="100%" stop-color="${accentCol}" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          <polygon points="${areaStr}" fill="url(#paretoGrad)"/>
+          <polyline points="${lineStr}" fill="none" stroke="${accentCol}" stroke-width="2" stroke-dasharray="6 4" opacity="0.72"/>`;
+      }
+
+      // 2D Force-Directed Label Placement Solver (zero overlapping labels!)
+      const nodes = modelStats.map((m, idx) => {
         const cx = xScale(getX(m));
         const cy = yScale(m.avgScore ?? 0);
-        const col = palette[idx % palette.length];
-        const isHi = state.hoveredModel === m.model;
-        const anchor = cx > W - 210 ? "end" : "start";
-        const dx = anchor === "end" ? -14 : 14;
+        const shortName = modelLabel(m.model).replace(/ Omni /, " ");
+        const text = `${shortName} (${(m.avgScore ?? 0).toFixed(1)}%)`;
+        const bw = Math.max(88, text.length * 6.8 + 16);
+        const bh = 22;
+        const onRight = cx < W - padR - bw - 22;
+        const lx = onRight ? cx + 14 + bw / 2 : cx - 14 - bw / 2;
+        const ly = cy;
+        return { m, idx, cx, cy, lx, ly, bw, bh, text, col: palette[idx % palette.length], isPareto: frontierSet.has(m.model) };
+      });
+
+      const minLx = (n) => padL + 8 + n.bw / 2;
+      const maxLx = (n) => W - padR - 8 - n.bw / 2;
+      const minLy = padT + 14;
+      const maxLy = H - padB - 14;
+
+      for (let iter = 0; iter < 85; iter++) {
+        // Repel overlapping label boxes
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const a = nodes[i], b = nodes[j];
+            const ox = (a.bw + b.bw) / 2 + 8 - Math.abs(a.lx - b.lx);
+            const oy = (a.bh + b.bh) / 2 + 6 - Math.abs(a.ly - b.ly);
+            if (ox > 0 && oy > 0) {
+              // Prefer vertical separation for horizontally nearby points
+              if (oy < ox * 1.6) {
+                const dir = a.ly <= b.ly ? -1 : 1;
+                const push = oy * 0.55;
+                a.ly += dir * push;
+                b.ly -= dir * push;
+              } else {
+                const dir = a.lx <= b.lx ? -1 : 1;
+                const push = ox * 0.35;
+                a.lx += dir * push;
+                b.lx -= dir * push;
+              }
+            }
+          }
+        }
+        // Keep label boxes from covering ANY data dot
+        for (const n of nodes) {
+          for (const other of nodes) {
+            const dx = n.lx - other.cx;
+            const dy = n.ly - other.cy;
+            const rx = n.bw / 2 + 12;
+            const ry = n.bh / 2 + 11;
+            if (Math.abs(dx) < rx && Math.abs(dy) < ry) {
+              const pushY = (ry - Math.abs(dy)) * 0.6;
+              n.ly += (dy >= 0 ? 1 : -1) * pushY;
+            }
+          }
+          // Gentle spring back toward ideal offset beside own dot
+          const idealX = n.cx < W - padR - n.bw - 24 ? n.cx + 15 + n.bw / 2 : n.cx - 15 - n.bw / 2;
+          n.lx += (idealX - n.lx) * 0.08;
+          n.ly += (n.cy - n.ly) * 0.04;
+          n.lx = Math.max(minLx(n), Math.min(maxLx(n), n.lx));
+          n.ly = Math.max(minLy, Math.min(maxLy, n.ly));
+        }
+      }
+
+      const pointsSvg = nodes.map((n) => {
+        const edgeX = n.lx >= n.cx ? (n.lx - n.bw / 2) : (n.lx + n.bw / 2);
+        const edgeY = n.ly;
+        const dist = Math.hypot(edgeX - n.cx, edgeY - n.cy);
+        const leader = dist > 12
+          ? `<line x1="${n.cx.toFixed(1)}" y1="${n.cy.toFixed(1)}" x2="${edgeX.toFixed(1)}" y2="${edgeY.toFixed(1)}" stroke="${n.col}" stroke-width="1.15" stroke-opacity="0.5"/>`
+          : "";
         return `
-          <g class="pareto-pt" data-model="${esc(m.model)}" data-idx="${idx}" style="cursor:pointer">
-            ${isHi ? `<line x1="${padL}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="${col}" stroke-dasharray="3 3" opacity="0.7"/>
-              <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${H - padB}" stroke="${col}" stroke-dasharray="3 3" opacity="0.7"/>
-              <circle cx="${cx}" cy="${cy}" r="14" fill="${col}" fill-opacity="0.16"/>` : ""}
-            <circle cx="${cx}" cy="${cy}" r="${isHi ? 9.5 : 8}" fill="${col}" stroke="${bgCol}" stroke-width="2"/>
-            <text x="${cx + dx}" y="${cy + 4}" fill="${inkCol}" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="${isHi ? 700 : 600}" text-anchor="${anchor}">${esc(m.model)} (${(m.avgScore ?? 0).toFixed(1)}%)</text>
+          <g class="pareto-pt" data-model="${esc(n.m.model)}" data-idx="${n.idx}">
+            <g class="pt-crosshair">
+              <line x1="${padL}" y1="${n.cy.toFixed(1)}" x2="${n.cx.toFixed(1)}" y2="${n.cy.toFixed(1)}" stroke="${n.col}" stroke-dasharray="3 3" stroke-width="1.2"/>
+              <line x1="${n.cx.toFixed(1)}" y1="${n.cy.toFixed(1)}" x2="${n.cx.toFixed(1)}" y2="${H - padB}" stroke="${n.col}" stroke-dasharray="3 3" stroke-width="1.2"/>
+            </g>
+            ${leader}
+            <circle class="pt-halo" cx="${n.cx.toFixed(1)}" cy="${n.cy.toFixed(1)}" r="15" fill="${n.col}" fill-opacity="0.16"/>
+            ${n.isPareto ? `<circle cx="${n.cx.toFixed(1)}" cy="${n.cy.toFixed(1)}" r="10.5" fill="none" stroke="${n.col}" stroke-width="1.4" stroke-opacity="0.55"/>` : ""}
+            <circle cx="${n.cx.toFixed(1)}" cy="${n.cy.toFixed(1)}" r="7.2" fill="${n.col}" stroke="${bgCol}" stroke-width="2"/>
+            <rect x="${(n.lx - n.bw / 2).toFixed(1)}" y="${(n.ly - n.bh / 2).toFixed(1)}" width="${n.bw.toFixed(1)}" height="${n.bh}" rx="5" fill="${surfaceCol}" fill-opacity="0.93" stroke="${n.isPareto ? n.col : gridCol}" stroke-opacity="${n.isPareto ? "0.55" : "0.85"}" stroke-width="1"/>
+            <text x="${n.lx.toFixed(1)}" y="${(n.ly + 4).toFixed(1)}" fill="${inkCol}" font-family="IBM Plex Sans, sans-serif" font-size="11.5" font-weight="600" text-anchor="middle">${esc(n.text)}</text>
           </g>`;
       }).join("");
 
       chartEl.innerHTML = `
-        <svg id="paretoSvg" viewBox="0 0 ${W} ${H}" style="width:100%; max-width:960px; height:auto; background:${bgCol}; border:1px solid var(--border); border-radius:8px; display:block;">
-          ${gridY}${xTicks}
-          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="${axisCol}"/>
-          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="${axisCol}"/>
+        <svg id="paretoSvg" class="pareto-svg" viewBox="0 0 ${W} ${H}">
+          ${gridY}${gridX}
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="${axisCol}" stroke-width="1.2"/>
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="${axisCol}" stroke-width="1.2"/>
+          <text x="${padL + 10}" y="${padT + 14}" fill="${labelCol}" font-family="IBM Plex Mono, monospace" font-size="10" opacity="0.72">↖ BETTER (HIGHER SCORE · LOWER ${axis === "tokens" ? "TOKENS" : axis === "latency" ? "LATENCY" : "THINKING"})</text>
           ${frontierSvg}
-          <text x="${W / 2}" y="${H - 11}" fill="${labelCol}" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">${xLabel}</text>
-          <text x="16" y="${H / 2}" fill="${labelCol}" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle" transform="rotate(-90 16 ${H / 2})">Overall Score (%)</text>
-          ${points}
+          <text x="${padL + plotW / 2}" y="${H - 12}" fill="${labelCol}" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle">${xLabel}</text>
+          <text x="18" y="${padT + plotH / 2}" fill="${labelCol}" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle" transform="rotate(-90 18 ${padT + plotH / 2})">Overall Score (%)</text>
+          ${pointsSvg}
         </svg>`;
 
-      const showTip = (m, ev) => {
+      const svg = $("paretoSvg");
+      const showTip = (n, ev) => {
+        const m = n.m;
         const wrapRect = chartEl.parentElement.getBoundingClientRect();
         tt.innerHTML = `
-          <div class="tt-title">${esc(m.model)}</div>
+          <div class="tt-head">
+            <div class="tt-title">${esc(modelLabel(m.model))}</div>
+            ${n.isPareto ? `<span class="pill warn">Frontier ★</span>` : ""}
+          </div>
           <div class="tt-grid">
             <span class="tt-k">Overall Score</span><span class="tt-v" style="color:${scoreColor(m.avgScore != null ? m.avgScore / 100 : null)}">${m.avgScore != null ? m.avgScore.toFixed(1) + "%" : "—"}</span>
             <span class="tt-k">Auto-Verified</span><span class="tt-v">${m.autoTotal ? `${m.autoPass}/${m.autoTotal}` : "—"}</span>
@@ -1831,49 +2062,67 @@
             <span class="tt-k">Avg Latency</span><span class="tt-v">${m.avgLat.toFixed(1)}s${m.avgTps ? ` · ${m.avgTps} t/s` : ""}</span>
             <span class="tt-k">Truncated</span><span class="tt-v">${m.truncCount}</span>
           </div>`;
-        const relX = ev ? ev.clientX - wrapRect.left : 120;
-        const relY = ev ? ev.clientY - wrapRect.top : 40;
-        tt.style.left = `${Math.min(wrapRect.width - 235, Math.max(12, relX + 16))}px`;
-        tt.style.top = `${Math.max(8, relY - 30)}px`;
+        let relX, relY;
+        if (ev) {
+          relX = ev.clientX - wrapRect.left;
+          relY = ev.clientY - wrapRect.top;
+        } else {
+          const svgRect = svg.getBoundingClientRect();
+          relX = (n.cx / W) * svgRect.width;
+          relY = (n.cy / H) * svgRect.height;
+        }
+        const tipW = 248, tipH = 156;
+        const left = relX + 18 + tipW > wrapRect.width ? Math.max(10, relX - tipW - 16) : Math.max(10, relX + 18);
+        const top = relY + tipH > wrapRect.height ? Math.max(8, relY - tipH + 10) : Math.max(8, relY - 24);
+        tt.style.left = `${left}px`;
+        tt.style.top = `${top}px`;
         tt.classList.add("show");
       };
 
-      chartEl.querySelectorAll(".pareto-pt").forEach((g) => {
-        const m = modelStats[Number(g.dataset.idx)];
-        g.addEventListener("mouseenter", (ev) => {
-          state.hoveredModel = m.model;
-          showTip(m, ev);
-          legendEl.querySelectorAll(".legend-pill").forEach((p) => p.classList.toggle("hi", p.dataset.model === m.model));
-        });
-        g.addEventListener("mousemove", (ev) => showTip(m, ev));
-        g.addEventListener("mouseleave", () => {
-          state.hoveredModel = null;
-          tt.classList.remove("show");
+      const setHover = (modelName, ev) => {
+        state.hoveredModel = modelName;
+        if (!modelName) {
+          svg.classList.remove("has-hover");
+          svg.querySelectorAll(".pareto-pt").forEach((el) => el.classList.remove("is-active"));
           legendEl.querySelectorAll(".legend-pill").forEach((p) => p.classList.remove("hi"));
-        });
+          tt.classList.remove("show");
+          return;
+        }
+        svg.classList.add("has-hover");
+        svg.querySelectorAll(".pareto-pt").forEach((el) => el.classList.toggle("is-active", el.dataset.model === modelName));
+        legendEl.querySelectorAll(".legend-pill").forEach((p) => p.classList.toggle("hi", p.dataset.model === modelName));
+        const node = nodes.find((x) => x.m.model === modelName);
+        if (node) showTip(node, ev);
+      };
+
+      svg.querySelectorAll(".pareto-pt").forEach((g) => {
+        const n = nodes[Number(g.dataset.idx)];
+        g.addEventListener("mouseenter", (ev) => setHover(n.m.model, ev));
+        g.addEventListener("mousemove", (ev) => showTip(n, ev));
+        g.addEventListener("mouseleave", () => setHover(null));
         g.addEventListener("click", () => {
-          state.selectedModel = m.model;
-          $("modelSelect").value = m.model;
+          state.selectedModel = n.m.model;
+          $("modelSelect").value = n.m.model;
           renderShowcase();
           switchTab("overview");
-          toast(`Switched to ${m.model}`);
+          toast(`Switched to ${modelLabel(n.m.model)}`);
         });
       });
 
-      legendEl.innerHTML = modelStats.map((m, idx) => `
-          <button type="button" class="legend-pill" data-model="${esc(m.model)}" data-idx="${idx}">
-            <span class="legend-dot" style="background:${palette[idx % palette.length]}"></span>
-            <span>${esc(m.model)}</span>
-            <span style="font-family:var(--mono); color:var(--muted);">${(m.avgScore ?? 0).toFixed(1)}% · ${fmtX(getX(m))}</span>
+      legendEl.innerHTML = nodes.map((n) => `
+          <button type="button" class="legend-pill ${n.isPareto ? "is-pareto" : ""}" data-model="${esc(n.m.model)}" data-idx="${n.idx}">
+            <span class="legend-dot" style="background:${n.col}"></span>
+            <span>${esc(modelLabel(n.m.model))}</span>
+            <span style="font-family:var(--mono); color:var(--muted);">${(n.m.avgScore ?? 0).toFixed(1)}% · ${fmtX(getX(n.m))}</span>
           </button>`).join("");
 
       legendEl.querySelectorAll(".legend-pill").forEach((btn) => {
-        const m = modelStats[Number(btn.dataset.idx)];
-        btn.onmouseenter = () => { state.hoveredModel = m.model; renderParetoChart(modelStats); };
-        btn.onmouseleave = () => { state.hoveredModel = null; renderParetoChart(modelStats); };
+        const n = nodes[Number(btn.dataset.idx)];
+        btn.onmouseenter = () => setHover(n.m.model, null);
+        btn.onmouseleave = () => setHover(null);
         btn.onclick = () => {
-          state.selectedModel = m.model;
-          $("modelSelect").value = m.model;
+          state.selectedModel = n.m.model;
+          $("modelSelect").value = n.m.model;
           renderShowcase();
           switchTab("overview");
         };
@@ -1881,16 +2130,16 @@
     }
 
     function renderMatrix() {
-      const allModels = [...new Set(state.results.map((r) => r.model_name))];
       const eloMap = Object.fromEntries((state.votes.elo || []).map((e) => [e.model, e]));
-      const modelStats = allModels.map((m) => {
+      const rawModels = [...new Set(state.results.map((r) => r.model_name))];
+      const modelStats = rawModels.map((m) => {
         const items = state.results.filter((r) => r.model_name === m);
         const scores = items.map((r) => r.final_score).filter((x) => x != null);
         const avgScore = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length) * 100 : null;
         const auto = items.filter((r) => r.verification && r.verification.passed != null);
         const ap = auto.filter((r) => r.verification.passed).length;
         const j = items.filter((r) => r.judge && !r.judge.error).map((r) => r.judge.overall_score);
-        const avgJ = j.length ? (j.reduce((a, b) => a + b, 0) / j.length).toFixed(1) + "/10" : "—";
+        const avgJ = j.length ? (j.reduce((a, b) => a + b, 0) / j.length).toFixed(2) + "/10" : "—";
         const avgTok = items.length ? items.reduce((a, r) => a + (r.usage?.completion_tokens || 0), 0) / items.length : 0;
         const avgThink = items.length ? items.reduce((a, r) => a + (r.usage?.reasoning_tokens || 0), 0) / items.length : 0;
         const thinkPct = avgTok ? Math.round((avgThink / avgTok) * 100) : 0;
@@ -1899,15 +2148,16 @@
         const avgTps = tps.length ? Math.round(tps.reduce((a, b) => a + b, 0) / tps.length) : null;
         const truncCount = items.filter((r) => r.truncated).length;
         return { model: m, count: items.length, avgScore, autoPass: ap, autoTotal: auto.length, avgJ, avgTok, thinkPct, avgLat, avgTps, truncCount, elo: eloMap[m] };
-      });
+      }).sort((a, b) => (b.avgScore ?? -1) - (a.avgScore ?? -1));
+      const allModels = modelStats.map((s) => s.model);
       renderParetoChart(modelStats);
 
       $("leaderboardTable").innerHTML = `
         <thead><tr><th>Model</th><th>Tasks</th><th>Avg Score</th><th>Auto Pass</th><th>VLM Judge</th><th>Arena Elo</th><th>Avg Out Tok</th><th>Avg Latency</th></tr></thead>
         <tbody>
           ${modelStats.map((s) => `
-            <tr>
-              <td><b>${esc(s.model)}</b></td>
+            <tr style="cursor:pointer" data-jump-model="${esc(s.model)}">
+              <td><b>${esc(modelLabel(s.model))}</b></td>
               <td style="font-family:var(--mono)">${s.count}</td>
               <td style="color:${scoreColor(s.avgScore != null ? s.avgScore / 100 : null)}; font-family:var(--mono); font-weight:600">${s.avgScore != null ? s.avgScore.toFixed(1) + "%" : "—"}</td>
               <td style="font-family:var(--mono)">${s.autoTotal ? s.autoPass + "/" + s.autoTotal : "—"}</td>
@@ -1917,6 +2167,14 @@
               <td style="font-family:var(--mono)">${s.avgLat.toFixed(1)}s</td>
             </tr>`).join("") || `<tr><td colspan="8" style="color:var(--muted); text-align:center;">No completed runs yet.</td></tr>`}
         </tbody>`;
+      $("leaderboardTable").querySelectorAll("[data-jump-model]").forEach((tr) => {
+        tr.onclick = () => {
+          state.selectedModel = tr.dataset.jumpModel;
+          $("modelSelect").value = state.selectedModel;
+          renderShowcase();
+          switchTab("overview");
+        };
+      });
 
       // Scalable Model × Task Matrix
       const visibleModels = allModels.filter((m) => !state.matrixHiddenModels.has(m));
@@ -1927,7 +2185,7 @@
       if (allModels.length > 1) {
         pillsEl.classList.remove("hidden");
         pillsEl.innerHTML = `<span class="eyebrow" style="margin-right:4px;">Columns:</span>` +
-          allModels.map((m) => `<button type="button" class="chip ${activeModels.includes(m) ? "active" : ""}" data-toggle-model="${esc(m)}">${esc(m)}</button>`).join("");
+          allModels.map((m) => `<button type="button" class="chip ${activeModels.includes(m) ? "active" : ""}" data-toggle-model="${esc(m)}">${esc(modelLabel(m))}</button>`).join("");
         pillsEl.querySelectorAll("[data-toggle-model]").forEach((b) => {
           b.onclick = () => {
             const m = b.dataset.toggleModel;
@@ -2001,7 +2259,7 @@
             <th class="col-task">Task</th>
             ${activeModels.map((m) => {
               const st = statsByModel[m];
-              return `<th class="col-model"><div style="color:var(--ink); font-family:var(--sans); font-size:12px; font-weight:700; text-transform:none; letter-spacing:0;">${esc(m)}</div><div style="margin-top:2px; color:${scoreColor(st?.avgScore != null ? st.avgScore / 100 : null)};">${st?.avgScore != null ? st.avgScore.toFixed(1) + "%" : "—"}</div></th>`;
+              return `<th class="col-model"><div style="color:var(--ink); font-family:var(--sans); font-size:12px; font-weight:700; text-transform:none; letter-spacing:0;">${esc(modelLabel(m))}</div><div style="margin-top:2px; color:${scoreColor(st?.avgScore != null ? st.avgScore / 100 : null)};">${st?.avgScore != null ? st.avgScore.toFixed(1) + "%" : "—"}</div></th>`;
             }).join("")}
           </tr>
         </thead>
@@ -2020,8 +2278,8 @@
         const title = taskMap[tid]?.title;
         return `<option value="${esc(tid)}">${esc(title ? `${tid} — ${title}` : tid)}</option>`;
       }).join("");
-      $("arenaModelA").innerHTML = models.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
-      $("arenaModelB").innerHTML = models.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+      $("arenaModelA").innerHTML = models.map((m) => `<option value="${esc(m)}">${esc(modelLabel(m))}</option>`).join("");
+      $("arenaModelB").innerHTML = models.map((m) => `<option value="${esc(m)}">${esc(modelLabel(m))}</option>`).join("");
       if (models.length > 1) $("arenaModelB").value = models[1];
       renderArenaStage();
     }
@@ -2066,7 +2324,7 @@
           </div>`;
       };
 
-      $("arenaStage").innerHTML = pane(blind ? "Candidate A" : mA, rA) + pane(blind ? "Candidate B" : mB, rB);
+      $("arenaStage").innerHTML = pane(blind ? "Candidate A" : modelLabel(mA), rA) + pane(blind ? "Candidate B" : modelLabel(mB), rB);
       hydrateRemoteIframes($("arenaStage"));
       $("arenaVoteBar").innerHTML = (IS_DEV && rA && rB && mA !== mB) ? `
         <button class="primary" type="button" onclick="castVote('a')">${blind ? "Candidate A" : esc(mA)} Wins</button>
@@ -2241,14 +2499,22 @@
 
     const setParetoAxis = (axis) => {
       state.paretoAxis = axis;
-      $("paretoTokBtn").classList.toggle("primary", axis === "tokens");
-      $("paretoLatBtn").classList.toggle("primary", axis === "latency");
-      $("paretoThinkBtn").classList.toggle("primary", axis === "think");
+      $("paretoTokBtn").classList.toggle("active", axis === "tokens");
+      $("paretoLatBtn").classList.toggle("active", axis === "latency");
+      $("paretoThinkBtn").classList.toggle("active", axis === "think");
+      renderMatrix();
+    };
+    const setParetoScale = (scale) => {
+      state.paretoScale = scale;
+      $("paretoLogBtn").classList.toggle("active", scale === "log");
+      $("paretoLinBtn").classList.toggle("active", scale === "linear");
       renderMatrix();
     };
     $("paretoTokBtn").onclick = () => setParetoAxis("tokens");
     $("paretoLatBtn").onclick = () => setParetoAxis("latency");
     $("paretoThinkBtn").onclick = () => setParetoAxis("think");
+    $("paretoLogBtn").onclick = () => setParetoScale("log");
+    $("paretoLinBtn").onclick = () => setParetoScale("linear");
     $("paretoFrontierToggle").onchange = (e) => { state.showFrontier = e.target.checked; renderMatrix(); };
 
     $("matrixSearch").addEventListener("input", (e) => { state.matrixSearch = e.target.value; renderMatrix(); });
