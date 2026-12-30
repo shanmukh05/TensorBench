@@ -1,0 +1,599 @@
+@font-face {
+  font-family: Manrope;
+  src: url("@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: JetBrains;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+::selection {
+  background: #fad3dc;
+}
+.mission {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 5%;
+  align-items: center;
+  padding: 58px 0 44px;
+}
+.mission h1 {
+  font-size: clamp(52px, 5.65vw, 83px);
+  line-height: 1.06;
+  margin: 22px 0;
+}
+.mission em {
+  color: var(--berry);
+  font-style: normal;
+}
+.mission p,
+.purpose > p,
+.publichead p {
+  font-size: 18px;
+  max-width: 32em;
+  line-height: 1.65;
+}
+.instrument {
+  width: 100%;
+  display: block;
+}
+.mission figcaption {
+  margin-top: 8px;
+}
+.mission .pip {
+  background: #d2d8ca;
+  padding: 4px;
+  border: 0;
+}
+.mission .live {
+  background: var(--berry);
+}
+.lab,
+.purpose,
+.comparisons {
+  padding: 45px 0;
+  border-top: 1px solid var(--line);
+}
+.lab h2,
+.purpose h2 {
+  margin: 12px 0 24px;
+  font-size: clamp(28px, 3vw, 44px);
+}
+.bench,
+.example,
+.paths,
+.plotgrid {
+  display: grid;
+  gap: 26px;
+  grid-template-columns: 1fr 1fr;
+}
+.bench {
+  grid-template-columns: 1fr 2.6fr;
+}
+.bench button {
+  width: 100%;
+  padding: 16px 12px;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+}
+.bench button svg:last-child {
+  margin-left: auto;
+}
+.bench .chosen {
+  color: var(--berry);
+  border-color: currentColor;
+}
+.example {
+  align-items: center;
+  background: #e3ecd9;
+  border-radius: 18px;
+  padding: 28px;
+  grid-template-columns: 1fr 1.4fr;
+}
+.example p {
+  margin: 10px 0 16px;
+  line-height: 1.6;
+}
+.example a,
+.readout {
+  color: var(--berry);
+  font-weight: 700;
+}
+.purpose > p {
+  max-width: 800px;
+}
+.paths {
+  margin: 30px 0;
+}
+.paths a {
+  display: block;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 28px;
+}
+.paths p {
+  margin-top: 9px;
+}
+.flow {
+  display: flex;
+  gap: 9px;
+  margin-bottom: 20px;
+}
+.flow i {
+  width: 18px;
+  height: 18px;
+  background: var(--berry);
+  border-radius: 50%;
+}
+.paths a:last-child i {
+  background: var(--ink);
+  border-radius: 3px;
+}
+.purpose summary {
+  font-weight: 700;
+  padding: 15px 0;
+}
+.purpose .method {
+  padding: 0;
+}
+.method h2 {
+  font-size: 23px;
+}
+.publichead {
+  padding: 44px 0 0;
+}
+.publichead h1 {
+  font-size: clamp(36px, 4.7vw, 66px);
+  margin: 10px 0 16px;
+}
+.publichead p {
+  max-width: 720px;
+  font-size: 16px;
+}
+.viewtabs {
+  display: flex;
+  gap: 30px;
+  margin-top: 24px;
+}
+.viewtabs button {
+  padding: 12px 0;
+  font-weight: 720;
+  border-bottom: 3px solid transparent;
+}
+.viewtabs [aria-pressed="true"] {
+  color: var(--berry);
+  border-color: currentColor;
+}
+.gallery {
+  padding: 30px 0 48px;
+}
+.taskchooser {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 20px 0;
+}
+.taskchooser > button {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-bottom: 20px;
+}
+.grid h3 {
+  font-size: 16px;
+  margin: 14px 0;
+}
+.output {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  overflow: hidden;
+}
+.outputTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 14px 17px;
+  font-size: 14px;
+  font-weight: 720;
+}
+.outputTitle strong {
+  font: 600 13px var(--mono);
+  color: var(--berry);
+  white-space: nowrap;
+}
+.outputTitle button {
+  font-size: 13px;
+}
+.thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  position: relative;
+  background: #192e26;
+  overflow: hidden;
+  text-align: left;
+  container-type: inline-size;
+}
+.thumb img,
+.largebody img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.thumb svg {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: #122f26dd;
+  color: white;
+  padding: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.output pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  font: 13px/1.65 var(--mono);
+  padding: 22px;
+  color: #f0f6e8;
+  background: #192e26;
+}
+.thumb pre {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(black 78%, transparent);
+}
+.output:has(.thumb:hover) {
+  border-color: #789785;
+  box-shadow: 0 8px 20px #254d3711;
+}
+dialog {
+  background: var(--bg);
+  color: var(--ink);
+  max-width: min(1020px, 95vw);
+  width: 100%;
+  max-height: 92vh;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  padding: 22px;
+}
+dialog::backdrop {
+  background: #0f201bcc;
+}
+.full {
+  margin: 18px 0;
+}
+.largebody {
+  max-height: 57vh;
+  overflow: auto;
+}
+.largebody img {
+  height: auto;
+}
+.plotgrid {
+  gap: 0 6%;
+}
+.plotgrid section {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  margin-top: 30px;
+  padding-top: 24px;
+}
+.plotgrid p {
+  margin: 8px 0 18px;
+  font-size: 14px;
+  min-height: 46px;
+}
+.gapline,
+.mix {
+  display: grid;
+  grid-template-columns: 100px 44px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 37px;
+  text-align: left;
+  font-size: 13px;
+}
+.gapline b {
+  font: 12px var(--mono);
+  text-align: right;
+}
+.gapline b:first-of-type {
+  color: var(--berry);
+}
+.gapline > div {
+  height: 2px;
+  background: var(--line);
+  position: relative;
+}
+.gapline i,
+.gapline u {
+  position: absolute;
+}
+.gapline i {
+  background: #7c9282;
+  height: 3px;
+}
+.gapline u {
+  transform: translate(-50%, -45%);
+  background: var(--berry);
+  width: 11px;
+  height: 11px;
+}
+.gapline u:last-child {
+  background: var(--ink);
+}
+.gapline svg {
+  height: 31px;
+  width: 100%;
+  fill: var(--ink);
+}
+.isactive,
+.lane[aria-pressed="true"],
+.outcomes button[aria-pressed="true"] {
+  background: #f2e5e6;
+  color: var(--berry);
+  border-radius: 5px;
+}
+.curve {
+  width: 100%;
+  overflow: visible;
+}
+.curve path,
+.stack i {
+  cursor: pointer;
+}
+.curve path:hover {
+  opacity: 1;
+  stroke-width: 4;
+}
+.plotgrid input {
+  width: 100%;
+  accent-color: var(--berry);
+  margin: 6px 0 14px;
+}
+.mixlegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 21px 0;
+  font-size: 12px;
+}
+.mix {
+  grid-template-columns: 105px 1fr;
+}
+.mix div {
+  display: flex;
+  gap: 1px;
+}
+.mix div button {
+  height: 16px;
+}
+.mix div button:hover {
+  outline: 2px solid #111;
+}
+.readout {
+  font-size: 13px;
+  margin-top: 16px;
+}
+.lane,
+.range {
+  width: 100%;
+  text-align: left;
+}
+.lane:hover,
+.range:hover {
+  background: #edf3e7;
+}
+.outcomes button {
+  display: block;
+  padding: 3px;
+}
+.tasklist {
+  max-height: 150px;
+  overflow: auto;
+  margin: 12px 0;
+  font-size: 13px;
+}
+.tasklist div {
+  border-bottom: 1px solid var(--line);
+  padding: 4px;
+}
+.marker {
+  position: absolute;
+  top: 6px;
+  transform: translateX(-50%);
+  border: 2px solid white;
+  width: 14px;
+  height: 14px;
+  background: #d94a72;
+}
+.duelplot a {
+  cursor: pointer;
+}
+@keyframes rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: scale(0.93) rotate(8deg);
+  }
+}
+@keyframes flow {
+  50% {
+    transform: translateY(-6px);
+    opacity: 0.45;
+  }
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cursor {
+    animation: rotate 18s linear infinite;
+  }
+  .dial {
+    animation: rotate 100s linear infinite reverse;
+  }
+  .breathe {
+    animation: breathe 8s ease-in-out infinite;
+  }
+  .wire {
+    stroke-dasharray: 390;
+    stroke-dashoffset: 390;
+    animation: dash 1.6s ease-out forwards;
+  }
+  .flow i {
+    animation: flow 2s ease-in-out infinite;
+  }
+  .flow i:nth-child(2) {
+    animation-delay: 0.25s;
+  }
+  .flow i:nth-child(3) {
+    animation-delay: 0.5s;
+  }
+}
+@media (max-width: 980px) {
+  .plotgrid,
+  .bench {
+    grid-template-columns: 1fr;
+  }
+  .bench > div:first-child {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .bench button {
+    width: auto;
+  }
+  .gapline svg {
+    max-width: 100%;
+  }
+  .bench button svg:last-child {
+    display: none;
+  }
+  .mission {
+    gap: 15px;
+  }
+  .mission p {
+    font-size: 16px;
+  }
+  .mission h1 {
+    font-size: 5.65vw;
+  }
+  .outputTitle {
+    font-size: 12px;
+    padding: 12px;
+  }
+  .outputTitle small {
+    font-size: 10px;
+  }
+  .outcomes {
+    gap: 10%;
+  }
+}
+@media (max-width: 700px) {
+  .grid,
+  .paths,
+  .mission,
+  .example {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mission {
+    padding: 34px 0;
+  }
+  .mission h1 {
+    font-size: clamp(42px, 11vw, 56px);
+  }
+  .instrument {
+    max-height: 290px;
+  }
+  .lab,
+  .purpose {
+    padding: 30px 0;
+  }
+  .example {
+    padding: 22px;
+  }
+  .sketch svg {
+    display: block;
+    max-height: 135px;
+    margin: auto;
+  }
+  .bench button {
+    width: 50%;
+    font-size: 13px;
+    gap: 6px;
+    padding: 12px 4px;
+  }
+  .gallery h2 {
+    font-size: 19px;
+  }
+  .gapline {
+    grid-template-columns: 80px 37px 1fr 37px;
+    gap: 5px;
+  }
+  .mix {
+    grid-template-columns: 80px 1fr;
+  }
+  .gapline,
+  .mix,
+  .readout {
+    font-size: 11px;
+  }
+  .gapline b {
+    font-size: 11px;
+  }
+  .plotgrid .between strong {
+    font-size: 12px;
+  }
+  .publichead {
+    padding: 28px 0 0;
+  }
+  .taskchooser {
+    gap: 6px;
+  }
+  .gallery {
+    padding-top: 18px;
+  }
+  .paths,
+  .grid {
+    gap: 14px;
+  }
+  .output pre {
+    font-size: 11px;
+    padding: 15px;
+  }
+  .largebody {
+    max-height: 50vh;
+  }
+  .purpose > p {
+    font-size: 16px;
+  }
+  .stats small {
+    font-size: 10px;
+  }
+  dialog {
+    padding: 12px;
+  }
+}

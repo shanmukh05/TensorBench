@@ -36,3 +36,5 @@ design_docs/
 /leaderboard.json
 /.board-*
 /TensorBench-Private/
+
+/studio/public/pilot/

@@ -1,0 +1,31 @@
+{
+  "name": "tensorbench-studio",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "node studio/prepare.mjs && vite build studio",
+    "dev": "node studio/prepare.mjs && vite studio --host 127.0.0.1",
+    "preview": "vite preview studio",
+    "sync:labs": "node studio/track.mjs --sync",
+    "build:site": "node studio/prepare.mjs && node studio/site.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.2",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "d3-scale": "^4.0.3",
+    "d3-shape": "^3.2.1",
+    "lucide-preact": "^1.97.0",
+    "motion": "^15.0.4",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "vite": "^8.4.6"
+  },
+  "private": true
+}
