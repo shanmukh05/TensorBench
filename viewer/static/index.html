@@ -1948,64 +1948,73 @@
           <polyline points="${lineStr}" fill="none" stroke="${accentCol}" stroke-width="2" stroke-dasharray="6 4" opacity="0.72"/>`;
       }
 
-      // 2D Force-Directed Label Placement Solver (zero overlapping labels!)
+      // 2D Force-Directed Label Placement Solver (zero overlapping labels or occluded dots!)
+      const rawCoords = modelStats.map((m) => ({ cx: xScale(getX(m)), cy: yScale(m.avgScore ?? 0) }));
       const nodes = modelStats.map((m, idx) => {
-        const cx = xScale(getX(m));
-        const cy = yScale(m.avgScore ?? 0);
+        const { cx, cy } = rawCoords[idx];
         const shortName = modelLabel(m.model).replace(/ Omni /, " ");
         const text = `${shortName} (${(m.avgScore ?? 0).toFixed(1)}%)`;
         const bw = Math.max(88, text.length * 6.8 + 16);
         const bh = 22;
-        const onRight = cx < W - padR - bw - 22;
-        const lx = onRight ? cx + 14 + bw / 2 : cx - 14 - bw / 2;
+        // Count nearby dots to the right vs left so leftmost cluster members place labels into open left space
+        const crowdRight = rawCoords.filter((p, j) => j !== idx && p.cx > cx - 4 && p.cx < cx + bw + 26 && Math.abs(p.cy - cy) < 42).length;
+        const crowdLeft = rawCoords.filter((p, j) => j !== idx && p.cx < cx + 4 && p.cx > cx - bw - 26 && Math.abs(p.cy - cy) < 42).length;
+        const fitsRight = cx < W - padR - bw - 20;
+        const fitsLeft = cx > padL + bw + 20;
+        const preferRight = fitsRight && (!fitsLeft || crowdRight <= crowdLeft);
+        const lx = preferRight ? cx + 16 + bw / 2 : cx - 16 - bw / 2;
         const ly = cy;
-        return { m, idx, cx, cy, lx, ly, bw, bh, text, col: palette[idx % palette.length], isPareto: frontierSet.has(m.model) };
+        return { m, idx, cx, cy, lx, ly, bw, bh, preferRight, text, col: palette[idx % palette.length], isPareto: frontierSet.has(m.model) };
       });
 
       const minLx = (n) => padL + 8 + n.bw / 2;
       const maxLx = (n) => W - padR - 8 - n.bw / 2;
-      const minLy = padT + 14;
+      const minLy = padT + 22;
       const maxLy = H - padB - 14;
 
-      for (let iter = 0; iter < 85; iter++) {
+      for (let iter = 0; iter < 110; iter++) {
         // Repel overlapping label boxes
         for (let i = 0; i < nodes.length; i++) {
           for (let j = i + 1; j < nodes.length; j++) {
             const a = nodes[i], b = nodes[j];
-            const ox = (a.bw + b.bw) / 2 + 8 - Math.abs(a.lx - b.lx);
-            const oy = (a.bh + b.bh) / 2 + 6 - Math.abs(a.ly - b.ly);
+            const ox = (a.bw + b.bw) / 2 + 10 - Math.abs(a.lx - b.lx);
+            const oy = (a.bh + b.bh) / 2 + 7 - Math.abs(a.ly - b.ly);
             if (ox > 0 && oy > 0) {
-              // Prefer vertical separation for horizontally nearby points
-              if (oy < ox * 1.6) {
+              if (oy < ox * 1.8) {
                 const dir = a.ly <= b.ly ? -1 : 1;
-                const push = oy * 0.55;
+                const push = oy * 0.58;
                 a.ly += dir * push;
                 b.ly -= dir * push;
               } else {
                 const dir = a.lx <= b.lx ? -1 : 1;
-                const push = ox * 0.35;
+                const push = ox * 0.4;
                 a.lx += dir * push;
                 b.lx -= dir * push;
               }
             }
           }
         }
-        // Keep label boxes from covering ANY data dot
+        // Hard-repel label boxes away from EVERY data dot so no dot is ever covered
         for (const n of nodes) {
           for (const other of nodes) {
             const dx = n.lx - other.cx;
             const dy = n.ly - other.cy;
-            const rx = n.bw / 2 + 12;
-            const ry = n.bh / 2 + 11;
+            const rx = n.bw / 2 + 16;
+            const ry = n.bh / 2 + 15;
             if (Math.abs(dx) < rx && Math.abs(dy) < ry) {
-              const pushY = (ry - Math.abs(dy)) * 0.6;
-              n.ly += (dy >= 0 ? 1 : -1) * pushY;
+              const penX = rx - Math.abs(dx);
+              const penY = ry - Math.abs(dy);
+              if (penY <= penX) {
+                n.ly += (dy >= 0 ? 1 : -1) * penY * 0.92;
+              } else {
+                n.lx += (dx >= 0 ? 1 : -1) * penX * 0.92;
+              }
             }
           }
           // Gentle spring back toward ideal offset beside own dot
-          const idealX = n.cx < W - padR - n.bw - 24 ? n.cx + 15 + n.bw / 2 : n.cx - 15 - n.bw / 2;
-          n.lx += (idealX - n.lx) * 0.08;
-          n.ly += (n.cy - n.ly) * 0.04;
+          const idealX = n.preferRight ? n.cx + 16 + n.bw / 2 : n.cx - 16 - n.bw / 2;
+          n.lx += (idealX - n.lx) * 0.05;
+          n.ly += (n.cy - n.ly) * 0.03;
           n.lx = Math.max(minLx(n), Math.min(maxLx(n), n.lx));
           n.ly = Math.max(minLy, Math.min(maxLy, n.ly));
         }
