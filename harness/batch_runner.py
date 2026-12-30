@@ -227,8 +227,13 @@ async def _run_openai_batch(
             job_state_file.write_text(json.dumps(batch, indent=2), encoding="utf-8")
             log(f"  [OpenAI Batch] Submitted {batch_id} ({len(prepared)} tasks) for {cfg.name}")
 
+        await asyncio.sleep(poll_interval)
         while True:
             st = await client.get(f"{base_url}/batches/{batch_id}", headers=headers)
+            if st.status_code in {404, 429, 500, 502, 503, 504}:
+                log(f"  [OpenAI Batch] {cfg.name} {batch_id}: transient HTTP {st.status_code}, retrying...")
+                await asyncio.sleep(poll_interval)
+                continue
             if st.status_code >= 400:
                 raise RuntimeError(f"OpenAI batch poll HTTP {st.status_code}: {st.text[:300]}")
             batch = st.json()
@@ -334,8 +339,13 @@ async def _run_openrouter_batch(
                 raise RuntimeError(f"OpenRouter batch create returned no id: {str(batch)[:300]}")
             log(f"  [OpenRouter Batch] Submitted {batch_id} ({len(prepared)} tasks) for {cfg.name}")
 
+        await asyncio.sleep(poll_interval)
         while True:
             st = await client.get(f"{base_url}/batches/{batch_id}", headers=headers)
+            if st.status_code in {404, 429, 500, 502, 503, 504}:
+                log(f"  [OpenRouter Batch] {cfg.name} {batch_id}: transient HTTP {st.status_code} (propagating), retrying...")
+                await asyncio.sleep(poll_interval)
+                continue
             if st.status_code >= 400:
                 raise RuntimeError(f"OpenRouter batch poll HTTP {st.status_code}: {st.text[:300]}")
             batch = st.json()
@@ -721,8 +731,13 @@ async def run_gemini_batch_judge(
         # Poll all judge chunks until done
         for idx, (op_name, ch) in enumerate(op_chunks, start=1):
             state_path = jobs_dir / f"gemini_judge_{run_dir.name}_c{idx}.json"
+            await asyncio.sleep(poll_interval)
             while True:
                 r = await client.get(f"{base_url}/{op_name}", headers=headers)
+                if r.status_code in {404, 429, 500, 502, 503, 504}:
+                    log(f"  [Gemini Batch Judge] Chunk {idx} transient HTTP {r.status_code}, retrying...")
+                    await asyncio.sleep(poll_interval)
+                    continue
                 if r.status_code >= 400:
                     raise RuntimeError(f"Gemini batch poll HTTP {r.status_code}: {r.text[:300]}")
                 op = r.json()
@@ -957,8 +972,13 @@ async def run_openrouter_batch_judge(
                 batch_id = batch.get("id") or (batch.get("data") or {}).get("id")
                 log(f"  [OpenRouter Batch Judge] Submitted {batch_id} ({len(group)} tasks) for {m_name}")
 
+            await asyncio.sleep(poll_interval)
             while True:
                 st = await client.get(f"{base_url}/batches/{batch_id}", headers=headers)
+                if st.status_code in {404, 429, 500, 502, 503, 504}:
+                    log(f"  [OpenRouter Batch Judge] {m_name} {batch_id}: transient HTTP {st.status_code}, retrying...")
+                    await asyncio.sleep(poll_interval)
+                    continue
                 st.raise_for_status()
                 batch = st.json()
                 state_file.write_text(json.dumps(batch, indent=2), encoding="utf-8")
