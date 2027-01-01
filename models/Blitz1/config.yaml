@@ -1,0 +1,26 @@
+profile:
+  runtime: compatible
+name: Blitz1
+display_name: "Blitz-1"
+provider: openai_compat
+base_url: https://api.nipux.com/v1
+model: blitz-1
+aliases:
+  - blitz-1
+  - blitz
+  - nipux-blitz
+api_key_env: NIPUX_API_KEY
+api_version: null
+defaults:
+  temperature: null
+  max_tokens: 128000
+  timeout_seconds: 600
+  stream: true
+  extra_body:
+    reasoning_effort: high
+capabilities:
+  tools: true
+  reasoning: true
+  vision: true
+  context_window: 1048576
+notes: "NIPUX Blitz-1 multimodal reasoning model (1M context, 128K max output, reasoning_effort=high)."

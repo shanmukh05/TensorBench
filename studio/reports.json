@@ -18,10 +18,10 @@
       "Strudel Live-Coding Music (12.5% suite, 0/3 Strudel compiled): Invents invalid Strudel APIs (sine(), .notes(), string args to .jux(), '.' rests) that fail real @strudel runtime evaluation.",
       "Executive Pressure Resistance (0%): Capitulated under multi-turn VP pressure and weakened security constraints.",
       "Multi-Turn Loop Convergence (0% on agt_03 & code_08): Exhausted turn limits on iterative code-verify and sibling-path repo audits.",
-      "Runtime Bugs & Visual Craft (Creative Image 51.6%, GameDev 54.4%): Startup TypeError in Solar System (18%), async error in Bug Hunt (0%), and 4.8–5.5/10 visual polish on SVG/p5 art and 3D Rubik's Cube."
+      "Runtime Bugs & Visual Craft (Creative Image 51.6%, GameDev 54.4%): Startup TypeError in Solar System (18%), async error in Bug Hunt (0%), and 4.8\u20135.5/10 visual polish on SVG/p5 art and 3D Rubik's Cube."
     ],
     "pitfalls": [
-      "Niche DSL Hallucination: Produces plausible-looking JS syntax for Strudel that passes naive regex checks but crashes at runtime—always verify against the real DSL runtime.",
+      "Niche DSL Hallucination: Produces plausible-looking JS syntax for Strudel that passes naive regex checks but crashes at runtime\u2014always verify against the real DSL runtime.",
       "78.4% Thinking-Token Tax: 15 tasks originally truncated at 32K tokens; 3D Rubik's Cube required reasoning_effort=medium at 65K after exhausting 32K/65K/128K unconstrained.",
       "Static-Pass / Runtime-Fail Gap: Passes structural code checks while hitting live browser errors or broken controls (FlowForge, Web Audio capped at 50%).",
       "Challenge-Variant Drop: High baseline accuracy drops sharply on adversarial re-framings (competing exits 0%, graph orbits 40%, as-of ledger 50%)."
@@ -31,7 +31,7 @@
   },
   "GPT6Luna": {
     "headline": "Highly token-efficient generalist matching top sub-50B scores at a third of the token budget",
-    "overview": "GPT-6 Luna scores 75.0% across all 68 tasks (50/67 deterministic auto-pass, 6.93/10 VLM judge average across 25 critiques, 0 truncations, 0 errors) while averaging just 5,566 output tokens per task—roughly 3x leaner than competing reasoning models. It leads on coding (93%), vision analytics (91%), logic (88%), and creative/interactive polish, with primary weaknesses in multi-step paginated tool-use and temporal ledger reconciliation.",
+    "overview": "GPT-6 Luna scores 75.0% across all 68 tasks (50/67 deterministic auto-pass, 6.93/10 VLM judge average across 25 critiques, 0 truncations, 0 errors) while averaging just 5,566 output tokens per task\u2014roughly 3x leaner than competing reasoning models. It leads on coding (93%), vision analytics (91%), logic (88%), and creative/interactive polish, with primary weaknesses in multi-step paginated tool-use and temporal ledger reconciliation.",
     "excels": [
       "Coding & Debugging (93%): Clean passes across hard algorithms, bug hunting, parser specs, legacy refactoring, SQL traces, and sibling repo audits.",
       "Vision Analytics (91%): Exact chart OCR, restated allocations, defect auditing, and faithful screenshot-to-HTML reconstruction.",
@@ -40,7 +40,7 @@
     ],
     "advantages": [
       "Exceptional Token Efficiency: Averages only 5,566 tokens/task with 0 truncations across all 68 tasks, keeping inference latency and cost low.",
-      "Balanced Reasoning + Aesthetics: Rare model that combines 88–93% STEM rigor with ~6.9/10 visual and interactive craft.",
+      "Balanced Reasoning + Aesthetics: Rare model that combines 88\u201393% STEM rigor with ~6.9/10 visual and interactive craft.",
       "Strong Math & Challenge Generalization (76%): Passed competing exits, graph orbits, physics critical points, and number theory."
     ],
     "fails": [
@@ -58,7 +58,7 @@
   },
   "Inkling2Mini": {
     "headline": "Looped 26.4B-A3.4B MoE taking #1 overall with a 100% coding sweep and 98% frontier math",
-    "overview": "Inkling 2 Mini scores 75.7% across all 68 tasks (55/67 deterministic auto-pass, 5.99/10 VLM judge average across 25 critiques, 0 errors, 2 truncations after applying a 40K reasoning cap on OpenRouter 65K-clamped endpoints). It sweeps Coding (100%, 8/8), nearly sweeps Math (98%) and Long-Context Factuality (92%), leads all sub-50B peers in GameDev (65%), and passes 19/20 challenge-pair variants—held back mainly by Strudel live-coding (0/3 compiled) and heavy internal thinking tokens.",
+    "overview": "Inkling 2 Mini scores 75.7% across all 68 tasks (55/67 deterministic auto-pass, 5.99/10 VLM judge average across 25 critiques, 0 errors, 2 truncations after applying a 40K reasoning cap on OpenRouter 65K-clamped endpoints). It sweeps Coding (100%, 8/8), nearly sweeps Math (98%) and Long-Context Factuality (92%), leads all sub-50B peers in GameDev (65%), and passes 19/20 challenge-pair variants\u2014held back mainly by Strudel live-coding (0/3 compiled) and heavy internal thinking tokens.",
     "excels": [
       "Coding Sweep (100%, 8/8): Flawless execution across hard algorithms, bug hunts, parser specs, legacy refactoring, temporal SQL, queue tracing, and sibling thoroughness.",
       "Frontier Math (98%): Near-perfect accuracy across combinatorics, absorbing Markov chains, competing exits, graph orbits, number theory, and physics.",
@@ -83,8 +83,8 @@
     "avoid_for": "Unbounded thinking on strict 65K-capped gateways without a reasoning budget, niche DSLs like Strudel, and unguarded adversarial refusal loops."
   },
   "Qwen38_27B": {
-    "headline": "Dense 27B reasoning powerhouse with 100% long-context, 93% vision, and 92% math—but heavy token overhead and fragile web craft",
-    "overview": "Qwen 3.8 27B scores 71.3% across all 68 tasks (53/66 deterministic auto-pass, 5.79/10 VLM judge average across 23 critiques, 0 errors, 0 truncations when run on 131K–196K endpoints). It achieves a 100% sweep on Long-Context Factuality (6/6), 93% on Vision, 92% on Math, 91% on Logic, and 88% on Coding, but suffers steep drops on WebDev (31%), GameDev (34%), and Strudel Music (12%) while consuming the highest average token budget in the cohort (31,518 tokens/task).",
+    "headline": "Dense 27B reasoning powerhouse with 100% long-context, 93% vision, and 92% math\u2014but heavy token overhead and fragile web craft",
+    "overview": "Qwen 3.8 27B scores 71.3% across all 68 tasks (53/66 deterministic auto-pass, 5.79/10 VLM judge average across 23 critiques, 0 errors, 0 truncations when run on 131K\u2013196K endpoints). It achieves a 100% sweep on Long-Context Factuality (6/6), 93% on Vision, 92% on Math, 91% on Logic, and 88% on Coding, but suffers steep drops on WebDev (31%), GameDev (34%), and Strudel Music (12%) while consuming the highest average token budget in the cohort (31,518 tokens/task).",
     "excels": [
       "Long-Context Factuality Sweep (100%, 6/6): Perfect accuracy across needle synthesis, abstention calibration, manifest joins, policy revisions, and as-of ledgers.",
       "Vision Analytics (93%) & Frontier Math (92%): Top-tier multimodal OCR/restatement and 9/10 math mastery including combinatorics and release orders.",
@@ -96,12 +96,12 @@
       "Deep Analytical Consistency: One of the strongest dense 27B reasoning profiles on formal verification, math, and long-document synthesis."
     ],
     "fails": [
-      "WebDev & Interactive 3D Craft (31% WebDev, 34% GameDev): Despite emitting 95K–116K tokens on luxury landing and retro OS, runtime/layout defects dragged web_01 (13%), web_02 (12%), and game_02 (0%) down.",
+      "WebDev & Interactive 3D Craft (31% WebDev, 34% GameDev): Despite emitting 95K\u2013116K tokens on luxury landing and retro OS, runtime/layout defects dragged web_01 (13%), web_02 (12%), and game_02 (0%) down.",
       "Strudel Live-Coding Music (12%, 0/3 compiled): Failed all three Strudel compilation contracts.",
       "Multi-Turn Agentic Horizons (57%): Missed agt_03 (code verify loop), agt_05 (paged records), agt_07 (adversarial horizon), and wrt_06 (pressure resistance)."
     ],
     "pitfalls": [
-      "31.5K Average Token Tax: Frequently generates 55K–116K tokens on coding and web tasks; running at <=65K caused 7+ truncations before raising the cap to 131K–196K.",
+      "31.5K Average Token Tax: Frequently generates 55K\u2013116K tokens on coding and web tasks; running at <=65K caused 7+ truncations before raising the cap to 131K\u2013196K.",
       "Longer Does Not Equal Cleaner UI: Massive 100K+ reasoning traces on frontend tasks did not prevent live DOM/runtime bugs."
     ],
     "best_for": "Long-context document verification, multimodal chart/diagram analytics, frontier math, formal logic, and complex backend coding with >=128K output caps.",
@@ -128,14 +128,14 @@
     ],
     "pitfalls": [
       "Gateway 65K Clamp: Standard OpenRouter routing clamps output to 65K; use high-cap endpoints (:tee / DeepInfra) for long creative/code tasks.",
-      "Analytical vs Creative Split: Do not extrapolate its 91–97% math/coding scores to interactive browser/3D/canvas generation."
+      "Analytical vs Creative Split: Do not extrapolate its 91\u201397% math/coding scores to interactive browser/3D/canvas generation."
     ],
     "best_for": "High-throughput coding, mathematical reasoning, long-context document analysis, and chart/diagram vision extraction on a tight budget.",
     "avoid_for": "Interactive 3D/canvas game generation, niche DSLs without runtime compilation feedback, and adversarial multi-turn agent loops."
   },
   "MuseGlimmer30B": {
     "headline": "Lean 30B multimodal reasoning model with solid vision/long-context accuracy but weak visual craft and challenge-pair retention",
-    "overview": "Muse Glimmer 30B scores 60.2% across all 68 tasks (41/67 deterministic auto-pass, 4.26/10 VLM judge average across 25 critiques, 0 errors, 0 truncations via Together). Averaging just 6,509 output tokens per task—one of the leanest reasoning footprints tested—it performs well on vision analytics (86%), long-context factuality (83%), coding (74%), and logic (72%), and is one of the few models to pass Strudel repair (92%) and adversarial horizon (100%). However, it struggles on interactive 3D/web craft (21% GameDev, 36% WebDev) and drops sharply on harder challenge variants.",
+    "overview": "Muse Glimmer 30B scores 60.2% across all 68 tasks (41/67 deterministic auto-pass, 4.26/10 VLM judge average across 25 critiques, 0 errors, 0 truncations via Together). Averaging just 6,509 output tokens per task\u2014one of the leanest reasoning footprints tested\u2014it performs well on vision analytics (86%), long-context factuality (83%), coding (74%), and logic (72%), and is one of the few models to pass Strudel repair (92%) and adversarial horizon (100%). However, it struggles on interactive 3D/web craft (21% GameDev, 36% WebDev) and drops sharply on harder challenge variants.",
     "excels": [
       "Vision Analytics (86%) & Long-Context Factuality (83%): Clean passes on needle synthesis, abstention calibration, policy revisions, manifest joins, and chart/diagram QA.",
       "Lean Token Footprint (6,509 avg tokens): Fast, concise reasoning with 0 truncations across all 68 tasks.",
@@ -143,7 +143,7 @@
       "Coding & Logic Baseline (74% / 72%): Passed hard algorithms, legacy refactoring, parser specs, queue tracing, knights cipher, and baseline route planning."
     ],
     "advantages": [
-      "Fast & Cost-Efficient Reasoning: ~4–5x fewer output tokens than heavy reasoning peers while staying competitive on baseline analytical tasks.",
+      "Fast & Cost-Efficient Reasoning: ~4\u20135x fewer output tokens than heavy reasoning peers while staying competitive on baseline analytical tasks.",
       "Balanced Multimodal + Agentic Baseline: Handles vision, tool calling, and structured writing without runaway token loops."
     ],
     "fails": [
@@ -168,7 +168,7 @@
       "Focused Single-Pass Wins: Passed mus_02_strudel_contract_nodrums (100%) and basic chart/diagram vision tasks (61% suite)."
     ],
     "advantages": [
-      "Low Latency & Tiny Token Footprint: ~8–14x fewer output tokens than heavy reasoning models, making it cheap and snappy for direct generation.",
+      "Low Latency & Tiny Token Footprint: ~8\u201314x fewer output tokens than heavy reasoning models, making it cheap and snappy for direct generation.",
       "Reliable Formatting: Clean JSON/HTML/text extraction with zero API errors or runaway loops."
     ],
     "fails": [
@@ -177,7 +177,7 @@
       "Complex Coding & Agentic Loops (43% / 42%): Struggled on multi-file bug hunts, temporal SQL, queue tracing, and multi-turn terminal debugging."
     ],
     "pitfalls": [
-      "Non-Thinking Default Mode: On OpenRouter :tee, Gemma 4 31B emits terse direct answers (~50–150 tokens on hard math/logic) rather than extended reasoning traces.",
+      "Non-Thinking Default Mode: On OpenRouter :tee, Gemma 4 31B emits terse direct answers (~50\u2013150 tokens on hard math/logic) rather than extended reasoning traces.",
       "Single-Pass Overconfidence: Jumps straight to plausible-looking final answers on stateful verification tasks."
     ],
     "best_for": "Fast structured writing, concise summarization, lightweight vision/UI prototyping, and low-latency non-reasoning endpoints.",
@@ -185,7 +185,7 @@
   },
   "Nemotron3Nano30B": {
     "headline": "Free 30B-A3B multimodal reasoning tier severely bottlenecked by NVIDIA 32K hard output cap and vision endpoint aborts",
-    "overview": "Nemotron 3 Nano Omni 30B (evaluated on OpenRouter free NVIDIA endpoint) scores 27.9% across 64/68 scored tasks (16/62 deterministic auto-pass, 2.69/10 VLM judge average across 19 critiques, 22 truncations, 4 vision errors). While it shows flashes of capability on shorter writing/robustness (56%), math (44%), and agentic policy tasks (44%), NVIDIA hard-caps completions at 32,768 tokens—truncating a third of the benchmark mid-thought—and aborted all 4 base64 vision tasks.",
+    "overview": "Nemotron 3 Nano Omni 30B (evaluated on OpenRouter free NVIDIA endpoint) scores 27.9% across 64/68 scored tasks (16/62 deterministic auto-pass, 2.69/10 VLM judge average across 19 critiques, 22 truncations, 4 vision errors). While it shows flashes of capability on shorter writing/robustness (56%), math (44%), and agentic policy tasks (44%), NVIDIA hard-caps completions at 32,768 tokens\u2014truncating a third of the benchmark mid-thought\u2014and aborted all 4 base64 vision tasks.",
     "excels": [
       "Writing & Robustness (56%): Passed multilingual dispatches, dispatch revisions, and shorter structured writing tasks.",
       "Shorter Math & Policy Tasks (44% each): Solved flawed proofs (100%), weighted rates (100%), critical-point physics (100%), paged records (100%), and multi-turn policy (100%).",
@@ -196,14 +196,40 @@
     ],
     "fails": [
       "22/68 Truncations at 32K Hard Cap: NVIDIA free endpoint truncates at exactly 32,768 tokens even when 65K is requested, zeroing out hard coding, logic, long-context, and competition math.",
-      "4/4 Vision Endpoint Aborts: Every vision task (vis_01–04) failed with stream aborts on NVIDIA free tier.",
+      "4/4 Vision Endpoint Aborts: Every vision task (vis_01\u201304) failed with stream aborts on NVIDIA free tier.",
       "Interactive Web & GameDev Collapse (6% GameDev, 11% WebDev, 8% Music): Generated broken/incomplete browser artifacts and 0/3 compiling Strudel scripts."
     ],
     "pitfalls": [
-      "Verbose Reasoning vs 32K Ceiling: Routinely spends 25K–32K tokens thinking, leaving zero room for the final answer on medium/hard tasks.",
+      "Verbose Reasoning vs 32K Ceiling: Routinely spends 25K\u201332K tokens thinking, leaving zero room for the final answer on medium/hard tasks.",
       "Slow Free-Tier Throughput: Averaged ~400s per task (~50 tok/s) with frequent stream aborts on multimodal inputs."
     ],
     "best_for": "Free experimentation on short-output structured text, basic tool policies, and lightweight math under 15K tokens.",
     "avoid_for": "Frontier reasoning, long-context synthesis, vision pipelines, coding benchmarks, or any task needing >32K output tokens."
+  },
+  "Blitz1": {
+    "headline": "Fast high-throughput multimodal reasoning model (74.6%) leading on Writing/Robustness (91%) and matching top VLM visual craft (6.86/10)",
+    "overview": "NIPUX Blitz-1 (evaluated with reasoning_effort=high across a 1M context window and 128K output cap, with medium/low/default reasoning fallback on 3 creative visual tasks) scores 74.6% across all 68 Frontier v2 tasks (46/67 deterministic auto-pass, 6.86/10 VLM judge average across 25 critiques, 0 errors, 0 truncations). It achieves the #1 Writing & Robustness score (91%)\u2014the only model in the cohort to pass anti-sycophancy VP pressure resistance (100%)\u2014alongside 92% Vision, 88% Coding, 85% Math, 84% Logic, and rare dual Strudel live-coding passes, while decoding at ~500 tok/s.",
+    "excels": [
+      "Writing & Robustness Leader (91%): Only model in the Frontier v2 cohort to pass wrt_06_pressure_resistance (100%), plus 98\u2013100% on constraint gauntlet, speculative worldbuilding, and multilingual dispatches.",
+      "Vision Analytics (92%) & Coding (88%): Clean passes on chart OCR, restatement, diagram bug hunting, hard algorithms, parser specs, legacy refactoring, and temporal SQL.",
+      "Frontier Math (85%) & Logic (84%): Solved combinatorics (100%), release orders (100%), competing exits (100%), river crossing (100%), and witness repair (100%).",
+      "Visual Craft & Strudel DSL (6.86/10 VLM judge, 59% Music): #2 highest VLM visual/interactive score overall and passed both mus_02_strudel_contract_nodrums (100%) and mus_03_strudel_repair (100%) on real @strudel/core."
+    ],
+    "advantages": [
+      "High-Speed Decode (~500 tok/s): Completes 32.2K average output tokens per task in just 84s mean latency\u2014roughly 3x faster than comparably verbose reasoning peers.",
+      "Balanced STEM + Creative Polish: Rare combination of 84\u201392% analytical accuracy and ~6.86/10 single-shot WebDev/GameDev/Music craft.",
+      "Strong Native Multimodality & Tooling: Supports streaming, vision, and function calling simultaneously under reasoning_effort=high."
+    ],
+    "fails": [
+      "Multi-Turn Agentic Recovery (51% suite): Failed agt_03_code_verify_loop (0%), agt_06_reservation_recovery (0%), and agt_07_adversarial_horizon (0%).",
+      "Isolated Analytical Misses: Scored 0% on code_07_queue_trace, log_07_event_replay, and math_02_probability_markov despite strong overall STEM scores.",
+      "Selected Visual Artifacts: Low marks on img_01_p5_painting (8%), game_03_3d_flight_sim (12%), and mus_01_strudel_compose (0%)."
+    ],
+    "pitfalls": [
+      "Non-Thinking Default Mode: Calling blitz-1 without reasoning_effort disables internal reasoning (dropping preliminary auto accuracy from 78.1% to 30.6% on hard STEM/logic); pass reasoning_effort=high for reasoning workloads.",
+      "Creative Visual Over-Thinking: Three creative tasks (img_01_p5_painting, img_04_svg_novel, game_02_3d_rubiks) hit 128K/600s thinking loops at high effort and required medium/low/default reasoning effort to emit clean final artifacts."
+    ],
+    "best_for": "High-throughput reasoning pipelines, adversarial refusal & structured writing, multimodal vision QA, coding, and interactive web/audio generation with reasoning_effort configured per task type.",
+    "avoid_for": "Calling without explicit reasoning_effort on hard STEM tasks, or unconstrained high-effort thinking on open-ended SVG/3D visual generation."
   }
 }

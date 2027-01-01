@@ -23,6 +23,7 @@ const short = [
   "Muse",
   "Gemma 4",
   "Nemotron",
+  "Blitz-1",
 ];
 const suites = {
   coding: "Coding",

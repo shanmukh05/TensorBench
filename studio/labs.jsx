@@ -11,6 +11,7 @@ const aliases = {
 export const labels = {
   sabi: "Sabi",
   openai: "OpenAI",
+  nipux: "NIPUX",
   "thinking-machines": "Thinking Machines",
   qwen: "Qwen",
   meta: "Meta",
