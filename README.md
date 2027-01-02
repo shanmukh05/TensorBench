@@ -12,7 +12,7 @@ Explore **74 public tasks across 14 suites**, including 34 generated prompts. Ma
 
 ## Two ways to use TensorBench
 
-**Public showcase** lets contributors reproduce open tasks, compare outputs and inspect artifacts. All historical runs, including `frontier_v2`, belong here.
+[**Public showcase**](https://tinkerability.com/tensorbench) lets contributors reproduce open tasks, compare outputs and inspect artifacts. All historical runs, including `frontier_v2`, belong here.
 
 **Official leaderboard** ranks models exclusively on fresh private holdouts. Only the release label, model names and aggregate scores reach Studio. The board stays empty until an operator approves a complete cohort. [Scoring rules and release workflow](docs/leaderboard.md)
 
